@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.1 | Product owner | 2026-11-27 |
+| Approved | 1.2 | Product owner | 2026-11-27 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -610,6 +610,7 @@ as a provisional name ("tạm gọi là").
   existing code (three separate tables and three logins) does not match.
   The exact list of staff roles and their permissions belongs to the roles
   and permissions matrix.
+  - *Amended by `DEC-166`: team members also hold labelled test accounts, each with its own email address (FR-ACC-007, FR-ACC-032).*
 
 ### DEC-011 — No individual health data
 - **Date:** 2026-11-24
@@ -759,6 +760,7 @@ as a provisional name ("tạm gọi là").
   - *Extended by `DEC-117`: administrators can reinstate a suspended account.*
   - *Consent records are kept as a minimal record until 1 year after withdrawal or deletion (`DEC-126`).*
   - *Anonymisation rule defined by `DEC-134` (NFR-059).*
+  - *Amended by `DEC-159`: ratings, flags, reviews, help-request answers and content versions are kept without a link to the account; pending connection requests, contact messages sent and alert logs are deleted; only a pseudonymous internal identifier remains.*
 
 ### DEC-022 — School records: representatives propose, moderators approve
 - **Date:** 2026-11-24
@@ -773,6 +775,7 @@ as a provisional name ("tạm gọi là").
   (`D1:L0080`, `DEC-008`).
 - **Consequences:** Basic-record changes are a review type alongside
   progress submissions (area `SUB`).
+  - *Amended by `DEC-165`: one pending proposal per school, reviewed as a whole and withdrawable; an outdated proposal is closed.*
 
 ### DEC-023 — A participating school is a school with a representative
 - **Date:** 2026-11-24
@@ -786,6 +789,7 @@ as a provisional name ("tạm gọi là").
   part (`DEC-006`).
 - **Consequences:** Glossary *participating school* refined (v1.1).
   - *Refined by `DEC-134`: a school stays participating while it temporarily has no representative; within a demonstration session a school with a test representative counts as participating.*
+  - *Amended by `DEC-158`: the date a school becomes participating is recorded; it stays participating until deactivated.*
 
 ### DEC-024 — School situation: six items, mandatory, reviewed, internal
 - **Date:** 2026-11-24
@@ -805,6 +809,9 @@ as a provisional name ("tạm gọi là").
 - **Consequences:** Value types of each item are *to be specified*. The
   earlier draft showing the school situation at each map point
   (`D2:L0013–L0020`) is `Rejected`.
+  - *Amended by `DEC-139` (applied by `DEC-167`): visible to moderators and operators and the school's own representatives; editors and administrators do not see it.*
+  - *Amended by `DEC-157`: each change is a school-situation change holding all six items, not part of a submission.*
+  - *Amended by `DEC-165`: value types set (number; multiple choice; yes / no; yes / no; number; long text); a rejected change does not unlock submissions.*
 
 ### DEC-025 — Demonstrator uses real schools with public information only
 - **Date:** 2026-11-24
@@ -861,6 +868,7 @@ as a provisional name ("tạm gọi là").
 - **Rationale:** Matches "update one item at a time, no need to fill every
   item" (`D2:L0415–L0416`) without forcing one submission per group.
 - **Consequences:** A review state is held per group within a submission.
+  - *Amended by `DEC-157`: each group of a submission is a group update, at most one per group (`DEC-158`).*
 
 ### DEC-029 — Review states and resubmission
 - **Date:** 2026-11-24
@@ -898,6 +906,8 @@ as a provisional name ("tạm gọi là").
   (`D2:L0437`). Difficulties are for support, not inspection (`D1:L0172`).
 - **Consequences:** Never public, so they create no ranking.
   - *Refined by `DEC-112`: the categories are an initial list managed by administrators. Refined by `DEC-134`: also visible to the school's own representatives.*
+  - *Amended by `DEC-139` (applied by `DEC-167`): visible to operators, moderators and own representatives; administrators see counts only.*
+  - *Amended by `DEC-165`: a difficulty report stays with operators whatever the review outcome; its follow-up is a dated log of notes.*
 
 ### DEC-032 — Group 1 check: internal note against the Hanoi directives
 - **Date:** 2026-11-24
@@ -1159,6 +1169,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** A school representative submits a success story from "My school"; a moderator reviews it through the submission workflow. Approved success stories appear on the school page and in a "Success stories" list in the handbook. They have no comments.
 - **Rationale:** Product owner's choice; reuses the review workflow (`DEC-029`); the no-comment rule of the baseline (`D1:L0098`) is kept.
 - **Consequences:** The like-and-comment model of `D3:L0106` is `Rejected`.
+  - *Amended by `DEC-164`: title up to 120 characters, text up to 5,000, up to 5 images and 2 video links. Amended by `DEC-165`: hidden while its group is retired or no longer verified.*
 
 ### DEC-062 — Handbook articles are rated with 1–5 stars
 - **Date:** 2026-11-24
@@ -1194,6 +1205,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** Articles submitted by a school representative are reviewed by an editor with the states *pending*, *approved*, *changes requested* and *rejected* (as `DEC-029`). Articles written by an editor are saved as drafts and published by that editor without a second review.
 - **Rationale:** Simple for a small editorial team.
 - **Consequences:** —
+  - *Amended by `DEC-162`: an editor's approval publishes the article; editing a published article keeps it published and adds a version.*
 
 ### DEC-067 — Visitors may leave an optional email
 - **Date:** 2026-11-24
@@ -1208,6 +1220,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** The public feedback board accepts two categories: (1) pollution causes around a school (construction site, traffic, waste burning, industry, other) and (2) difficulties in implementing a solution. Problems with the website, requests from schools wishing to take part (`DEC-059`) and general questions go through a separate private contact form handled by staff.
 - **Rationale:** Keeps the public board on its purpose (`D1:L0023`); website issues need no public visibility (`D1:L0033`, D1 proposal).
 - **Consequences:** —
+  - *Amended by `DEC-163`: contact messages have a type, including "request about my data".*
 
 ### DEC-069 — Moderation before publication; published reports labelled unverified
 - **Date:** 2026-11-24
@@ -1215,6 +1228,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** A moderator checks each report before publication against the community standards: no personal data, no insults, no naming of individuals, no advertising, on topic, not a duplicate. A published report is labelled "Unverified report" until operators have checked the facts.
 - **Rationale:** "Accepted if it does not break community standards" (`D1:L0101`); the team cannot certify facts (`CON-004`).
 - **Consequences:** Report states: *pending*, *published*, *rejected*.
+  - *Amended by `DEC-163`: moderation states are pending, published, rejected and unpublished (`DEC-147`); an unpublished report is closed.*
 
 ### DEC-070 — Opinion options: Support, Need, Innovate, "I have seen this too"
 - **Date:** 2026-11-24
@@ -1244,6 +1258,7 @@ as a provisional name ("tạm gọi là").
 - **Rationale:** `D1:L0121–L0124`.
 - **Consequences:** —
   - *Refined by `DEC-114`: *resolved* and *cannot be resolved now* close a report.*
+  - *Amended by `DEC-163`: the first reply is the first private reply or the first public progress summary or status change; the status "received" is set at publication.*
 
 ### DEC-074 — User-written content may be Vietnamese
 - **Date:** 2026-11-24
@@ -1296,6 +1311,7 @@ as a provisional name ("tạm gọi là").
 - **Consequences:** Email sending → area `NOTIF`.
   - *Refined by `DEC-099`: at most one alert email per threshold per day; no "back to normal" email.*
   - *Amended by `DEC-134`: the banner follows the current level at any hour; only emails are limited to 06:00–18:00.*
+  - *Amended by `DEC-157`: an alert also appears as an item in the notification list.*
 
 ### DEC-081 — No placeholder blocks on the dashboard
 - **Date:** 2026-11-25
@@ -1332,6 +1348,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** When a request is accepted, each representative receives the other's account email address; they continue outside the platform.
 - **Rationale:** The proposal's consent-based email sharing (`D1:L0128`), made symmetric.
 - **Consequences:** The acceptance is the consent; it is recorded.
+  - *Amended by `DEC-158`: "My school" shows the current emails of the two accounts, hidden once an account is deleted.*
 
 ### DEC-086 — Private escalation to operators after 14 days
 - **Date:** 2026-11-25
@@ -1339,6 +1356,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** If a request has no answer after 14 days, the requesting representative can ask the operators privately ("Ask the operators"); an operator reminds the school but cannot force it to help.
 - **Rationale:** `D1:L0133` without making the request public on the feedback board.
 - **Consequences:** Escalation through the public feedback board is `Rejected`.
+  - *Amended by `DEC-164`: the school can still accept or refuse an escalated request; the operator closes the escalation as answered or no response.*
 
 ### DEC-087 — A help request targets one verified solution group
 - **Date:** 2026-11-25
@@ -1354,6 +1372,7 @@ as a provisional name ("tạm gọi là").
 - **Rationale:** Same rule as other public school content (`DEC-030`).
 - **Consequences:** —
   - *Refined by `DEC-117`: help offers use the review states of `DEC-029`.*
+  - *Amended by `DEC-164`: at most one active offer per school and group, up to 500 characters. Amended by `DEC-165`: hidden while its group is retired or no longer verified.*
 
 ### DEC-089 — M7 in the demonstrator: live, then deleted
 - **Date:** 2026-11-25
@@ -1375,6 +1394,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** Every notified event appears in the recipient's notification list. An event is also emailed at once when the recipient has something to do or to read that concerns them (for example: new help request, *changes requested* or *rejected*, a new item waiting for staff, an operator's reply); other events are in the list only. There is no digest.
 - **Rationale:** `D2:L0296` ("automatic per-account notifications"), `D1:L0080` ("admin receives a notification").
 - **Consequences:** Extends the list of `DEC-082`: it now also holds new help requests (FR-HELP-015) and staff items. FR-DASH-020 annotated.
+  - *Amended by `DEC-166`: account and security events appear in the list only when the recipient has an active account.*
 
 ### DEC-092 — Three kinds of email; one-click unsubscribe; consent recorded
 - **Date:** 2026-11-25
@@ -1382,6 +1402,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) *Account and security* emails (verification, invitation, password reset, password changed, account deleted) are always sent and have no unsubscribe link. (2) *Workflow* emails are on by default and can be switched off per type in the user's settings. (3) *Alert* emails are sent only to users who opted in (`DEC-080`). Every workflow and alert email has a one-click unsubscribe link that works without signing in. The date, channel and wording of each opt-in and withdrawal are recorded. Switching off an email never removes the item from the notification list.
 - **Rationale:** `CON-001`; external fact-check A6 Item 7 (consent).
 - **Consequences:** —
+  - *Amended by `DEC-166`: workflow emails are switched in four groups (reviews, help, reports, staff), not recorded as consent; only the alert opt-in and its withdrawal are consents.*
 
 ### DEC-093 — Staff notifications: all holders of the role, then the assignee
 - **Date:** 2026-11-25
@@ -1467,6 +1488,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** Release 1 has an analytics page (Should) for administrators and operators: number of participating schools; share of schools with at least one verified solution group; share with groups 2 and 3 verified (from public statuses, not the internal school situation); verified updates per month; pending items per role; reports handled and time to first reply; articles published; help requests; 7-day average AQI per station. "Top active schools", article views and tracking of user behaviour are not provided. In the demonstrator the figures are labelled "Sample".
 - **Rationale:** `D3:L0124–L0131`; Vision & Scope §2.2 (pilot metrics); `DEC-039` (schools are never ranked), `DEC-011`.
 - **Consequences:** The pilot metric "articles … read" has no data; Vision & Scope v1.5 updated.
+  - *Amended by `DEC-167`: also difficulty reports by category and solution group, help-request acceptances and connections.*
 
 ### DEC-105 — Partner reports: aggregate CSV export by administrators
 - **Date:** 2026-11-26
@@ -1483,6 +1505,7 @@ as a provisional name ("tạm gọi là").
 - **Rationale:** `DEC-025`, `DEC-089`; FR-SCH-025.
 - **Consequences:** —
   - *Amended by `DEC-133`: "End and delete" keeps the session's audit-log entries.*
+  - *Amended by `DEC-161`: the tagged items are those of FR-ADM-033 (completed by `DEC-134` and `DEC-161`); one open session at a time; the test accounts' consent records are deleted too.*
 
 ### DEC-107 — Live-demonstration data is visible to test accounts and staff only
 - **Date:** 2026-11-26
@@ -1519,6 +1542,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** Contact-form messages go to the administrators' queue, with states *new*, *answered*, *closed*. An administrator can pass a message to the operators', moderators' or editors' queue. The handler replies in the platform; the reply is emailed from the no-reply address to the address the sender entered. To continue, the sender uses the form again.
 - **Rationale:** `D1:L0033`; `DEC-068`, `DEC-093`, `DEC-100`.
 - **Consequences:** Clarifies "staff handle them" in FR-FBK-027.
+  - *Amended by `DEC-163`: any handler of the current queue may reply several times and close; new may go straight to closed; no reopening; data requests stay with administrators.*
 
 ### DEC-112 — Reference lists
 - **Date:** 2026-11-26
@@ -1533,6 +1557,8 @@ as a provisional name ("tạm gọi là").
 - **Decision:** Editors edit in the platform the health advice per VN_AQI level, the general response scenarios and the daily-recommendation texts; previous versions are kept. Only an administrator can remove the "Draft — not yet reviewed by experts" label, by recording the reviewing expert and the date; any later edit brings the label back. The about block is edited by administrators only (`DEC-058`). In the demonstrator, the rule table that selects recommendations is fixed in code.
 - **Rationale:** `D1:L0041`; `CON-007`; `DEC-047`, `DEC-056`, `DEC-058`, `DEC-077`, `DEC-079`.
 - **Consequences:** Amends `DEC-056` for the about block.
+  - *Amended by `DEC-162`: versions of articles are kept too; the expert's name and qualification are recorded with consent and shown publicly.*
+  - *Amended by `DEC-167`: daily-recommendation texts have fixed keys from the coded rules; editors change their wording only.*
 
 ### DEC-114 — Closing a feedback report
 - **Date:** 2026-11-26
@@ -1540,6 +1566,8 @@ as a provisional name ("tạm gọi là").
 - **Decision:** *Resolved* and *cannot be resolved now* are closing states, and a rejected report is also closed. On closing, the visitor's final email is sent, the visitor's address is deleted and the closing time is recorded. An operator can reopen a report, but the visitor's address is no longer available.
 - **Rationale:** `DEC-067`, `DEC-073`, `DEC-096`; FR-FBK-004, FR-FBK-023.
 - **Consequences:** —
+  - *Amended by `DEC-147` (applied by `DEC-167`): operators reopen only reports closed as resolved or cannot be resolved now, never rejected ones.*
+  - *Amended by `DEC-163`: reopening returns the report to in progress.*
 
 ### DEC-115 — Test representatives are assigned directly within a session
 - **Date:** 2026-11-26
@@ -1619,6 +1647,8 @@ as a provisional name ("tạm gọi là").
 - **Decision:** Verification links last 48 hours, password-reset links 1 hour, invitations 14 days; each link works once and is invalidated when a new one is sent; unsubscribe links do not expire. Limits: 3 verification resends per hour per account; 3 reset requests per hour per address, with a neutral answer; 20 invitations per day per administrator; 5 feedback reports per hour per IP; 3 contact messages per hour per IP. An account is temporarily locked after 10 failed sign-ins, with a notice email. Public forms have a honeypot field; no CAPTCHA unless abuse appears.
 - **Rationale:** New — proposed by Claude; NIST SP 800-63B-4 (failed-attempt limits).
 - **Consequences:** —
+  - *Amended by `DEC-166`: the temporary lock lasts 15 minutes; a password reset lifts it at once.*
+  - *Amended by `DEC-160`: unsubscribe tokens are kept and reusable until the account is deleted.*
 
 ### DEC-126 — Retention decided now
 - **Date:** 2026-11-26
@@ -1626,6 +1656,8 @@ as a provisional name ("tạm gọi là").
 - **Decision:** Unverified accounts are deleted after 7 days; rejected reports and their photos 30 days after rejection; attachments of rejected or withdrawn submissions 30 days after the decision; notification-list items after 12 months; alert logs after 30 days; email send logs after 30 days; server logs after 30 days. Daily recommendations are computed on display, not stored. Tokens and sessions are purged at use or expiry. Air-quality history follows WAQI's answer (`DEC-050`), 2 years meanwhile. Consent records are kept as a minimal record until 1 year after withdrawal or account deletion. Other periods (published reports, audit log, contact messages, help requests, connections, accounts without sign-in) are decided at the pilot. The privacy notice states that backups keep deleted data up to 89 days.
 - **Rationale:** `CON-001`; Railway backup retention (fact-check).
 - **Consequences:** Amends FR-NOTIF-015 for consent records.
+  - *Amended by `DEC-160`: rejected or withdrawn reviewable items deleted 30 days after the decision; unsubscribe tokens kept until account deletion; masked addresses in send logs; blocked addresses hashed.*
+  - *Amended by `DEC-161`: the test accounts' consent records are deleted by "End and delete".*
 
 ### DEC-127 — Accessibility
 - **Date:** 2026-11-26
@@ -1654,6 +1686,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** A transactional email service with a Singapore or EU region if offered, on a free tier sufficient for under 100 emails a day, sends from the team's domain with SPF, DKIM and DMARC. A hard bounce or spam complaint marks the address invalid and stops sending to it. "Frequent failures" (FR-ADM-049) means 5 failures in one hour or more than 10 % of emails in 24 hours. Every email footer reads "AirConnect Hanoi — independent student project" with a link to the contact form. In the demonstrator, a technical allow-list makes it impossible to send to any address outside the team's list (FR-NOTIF-046).
 - **Rationale:** Gmail and Yahoo sender requirements (fact-check); `DEC-092`, `DEC-100`, `DEC-101`.
 - **Consequences:** The provider is chosen during development and recorded in an ADR.
+  - *Amended by `DEC-166`: bounced addresses of accounts, visitors and contact-form senders go to a blocked-address list, stored as a hash (`DEC-160`); the allow-list is configuration outside the interface.*
 
 ### DEC-131 — Operations
 - **Date:** 2026-11-26
@@ -1823,6 +1856,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** Each user who receives a connection request answers *Agree* or *Decline* in the notification. When both agree, the emails are exchanged and the agreement is recorded as consent. There is no reminder; a decline is final.
 - **Rationale:** Simplest flow that records consent (NFR-006).
 - **Consequences:** New FR-NOTIF-051.
+  - *Amended by `DEC-163`: a connection request links one Need and one Support user (`DEC-158`), has no expiry and is cancelled if either user no longer holds that opinion or is deleted, or the report is unpublished.*
 
 ### DEC-155 — Roles and permissions matrix adopted
 - **Date:** 2026-11-27
@@ -1837,6 +1871,90 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) Requests about one's own data can also be sent by email to an address of the team given in the privacy notice; this channel is not limited to test accounts, and administrators answer within 15 days. (2) Interpretations made while writing the matrix are confirmed: administrators do not see which account submitted a school's items; administrators view but do not edit other people's email address and linked school; operators do not see the emails exchanged in a Need / Support connection.
 - **Rationale:** In the online demonstrator the contact form accepts only test accounts and allow-listed addresses (`DEC-118`), so people outside the team need another channel (`CON-001`). Least privilege (`DEC-140`, `DEC-142`, FR-NOTIF-040).
 - **Consequences:** Amends NFR-010; the privacy notice (`DEC-132`) gives the address.
+
+### DEC-157 — Domain model adopted; entity boundaries and naming
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-01–DQ-05, DQ-07–DQ-11, DQ-13, DQ-14, DQ-20, DQ-48; C-01, C-14)
+- **Decision:** (1) The domain model is logical: entities, attributes, relationships and lifecycles, drawn as Mermaid diagrams, with a data classification for each entity (public, internal, personal, sensitive personal). It is built from the approved product documents only and is not compared with the existing code. (2) The school situation is kept apart from the school record; each change, including the first completion, is a *school-situation change* holding all six items, reviewed like a submission but not part of one. (3) The part of a submission about one solution group is a *group update*. (4) One kind of review record serves every reviewable item (group updates, school-record proposals, school-situation changes, success stories, help offers, representatives' articles); a resend edits the same item and the next decision adds a new review, so earlier reviews are kept. (5) An opinion is one record per user and report, holding one of the four values. (6) A help escalation is part of its help request (at most one per request) and is handled as a work-queue item. (7) Health advice per VN_AQI level, general response scenarios and daily-recommendation texts are one kind of content, *guidance text*, with a kind. (8) Work-queue items are one kind of record pointing to the staff item: one per submission and one per resubmission; first-reply reminders are notifications, not items. An item leaves the queue when the decision or follow-up it calls for is recorded (review or moderation decision, report closed, difficulty report closed, escalation outcome, contact message closed). (9) The general-user role is implicit for every account and is not stored as a grant. (10) The confirmation of the person in charge is recorded on each invitation; a new invitation needs a new confirmation. (11) Pollution levels, US EPA category descriptions and air-quality sources are stored reference data, not fixed in code. (12) The interface terms *group update*, *guidance text*, *contact message* and *flag* are added to the glossary; the other provisional names (uploaded file, content version, article rating, home content block, forwarded-to unit, private reply, contact reply, email send log entry, blocked and allow-listed email address) stay technical names of the domain model. (13) A solution group has a name, a description, a display order and a fixed marker for the response-scenario group (group 1), so a rename does not break the group-1 rules. (14) An alert is recorded per user and threshold crossing and appears as an item in the notification list; the dashboard banner is derived from the current level.
+- **Rationale:** Product owner's choices on the open questions of the domain-model candidates: one record and one rule set per concept, matching the glossary; FR-SUB-008 needs the school situation to be sent before, and apart from, the first submission.
+- **Consequences:** New document `domain-model.md` (Draft 0.1). Amends FR-ACC-024, FR-SCH-018, FR-SUB-001, FR-SUB-005, FR-SUB-026, FR-SUB-028, FR-AQ-009, FR-ADM-002. Glossary v2.0: *submission* and *alert* amended; *group update*, *guidance text*, *contact message* and *flag* added. Annotates `DEC-024`, `DEC-028`, `DEC-080`.
+
+### DEC-158 — Stored and derived values; cardinalities
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-16–DQ-18, DQ-28, DQ-33–DQ-35, DQ-37, DQ-38)
+- **Decision:** (1) A school records the date it became participating (first accepted invitation) and stays participating until it is deactivated. (2) A school's nearest station is stored and recomputed when the station list changes, a station is hidden or the school's location changes. (3) A group status is not stored: it is derived from the latest approved group update of that group, so deleting a session's group updates returns the school to *not reported*. (4) A school code is unique when present; without a code, records with the same name, ward / commune and school level are duplicates on import. (5) A connection request links exactly two users of a report: one who chose *Need* and one who chose *Support*. (6) A school has at most one active help offer per solution group (`DEC-164`). (7) A solution group appears at most once in a submission. (8) Ended representative assignments are kept with their start and end dates. (9) After a help request is accepted, "My school" shows the current account emails of the two representatives who requested and accepted it; an email is hidden once its account is deleted.
+- **Rationale:** One source of truth per value; the only reading of "participating" consistent with `DEC-134`; the cardinalities follow the wording of the rows ("both agree", "for each group in a submission"); the consent was given by those two people, so no extra copy of their emails is kept.
+- **Consequences:** Amends FR-ACC-026, FR-SCH-006, FR-SCH-009, FR-SUB-005, FR-AQ-016, FR-FBK-018, FR-HELP-009, FR-ADM-027. Annotates `DEC-023`, `DEC-028`, `DEC-085`.
+
+### DEC-159 — Account deletion: effects and residues
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-31, DQ-53, DQ-54; C-12)
+- **Decision:** (1) A suspension reason is kept on the account. A deletion reason is recorded as a category (at the person's request, breach of the platform's rules, under 16, other) in the audit entry, without free text. (2) On deletion every link from kept items to the account is removed: feedback reports and opinions (shown as "Former user", NFR-059), article ratings, flags, reviews, help-request answers, content versions, and the school's submissions and other school content. Pending connection requests involving the account, the contact messages it sent and its alert log entries are deleted, with its notifications and settings (FR-NOTIF-015). (3) The only residue of a deleted account is a pseudonymous internal identifier, kept in audit entries (FR-ADM-042) and consent records; consent records also keep the email address so that the person can be recognised in a later request. The privacy notice says so.
+- **Rationale:** Keeps the erasure promise (FR-ACC-031) and the rule that the audit log copies no user-written text (FR-ADM-040), while school history and averages stay meaningful and no kept item points to the person.
+- **Consequences:** Amends FR-ACC-031, FR-ADM-023, NFR-005, NFR-015. Annotates `DEC-021`.
+
+### DEC-160 — Retention additions
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-55, DQ-57, DQ-58; C-09)
+- **Decision:** (1) Rejected or withdrawn reviewable items — group updates with their attachments, school-record proposals, school-situation changes, success stories, help offers and representatives' articles — are deleted 30 days after the decision. Retention of the other records with no period (school-situation history, difficulty reports, reviews, representative assignments and invitations, private replies, flags, content versions, work-queue items, job runs, blocked addresses, deactivated schools) is decided at the pilot with NFR-016. (2) Unsubscribe tokens are kept and reusable until the account is deleted; other tokens are purged at use or expiry. (3) Email send logs store addresses masked, and the blocked-address list stores a one-way hash, so a visitor's address is really deleted when the report is closed.
+- **Rationale:** Reuses the agreed 30-day period for the same kind of data (`DEC-126`); a one-click unsubscribe link from an old email must still work (NFR-020); the promise that a visitor's address is deleted (FR-FBK-004) stays true. Review decisions stay in the audit log (FR-ADM-040).
+- **Consequences:** Amends NFR-012, NFR-016, NFR-028. Annotates `DEC-125`, `DEC-126`, `DEC-130`.
+
+### DEC-161 — Demonstration sessions: one at a time, everything deleted
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-36, DQ-56; C-10, C-15)
+- **Decision:** (1) At most one demonstration session is open at a time. (2) Everything created in a session is tagged with it: the items listed in FR-ADM-033 and also feedback reports, flags, connection requests, the test accounts' consent records, alert log entries, work-queue items, email send log entries and contact messages. "End and delete" deletes all of it, including the test accounts' consent records — test data, not real consent — as an exception to NFR-015. Only the session log and the session's audit entries are kept. (3) The tagged list of FR-ADM-033 replaces the shorter list of `DEC-106`.
+- **Rationale:** Simplest deletion and visibility, enough for partner reviews; test accounts belong to the team.
+- **Consequences:** Amends FR-ADM-033, FR-ADM-034, NFR-015. Annotates `DEC-106`, `DEC-126`.
+
+### DEC-162 — Editorial content: health-related flag, expert review, publication, versions
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-26, DQ-27, DQ-43, DQ-59; C-20)
+- **Decision:** (1) The editor marks an article as health-related; health-related articles carry the draft-expert label (FR-HBK-013). A named person's consent to be credited is noted on the article as text. (2) To remove the draft-expert label, the administrator records the reviewing expert's name and qualification, with the expert's consent, and the date; the name and qualification are shown publicly with the content. (3) An editor's approval of a representative's article publishes it. Editing a published article keeps it published, adds a version and, for a health-related article, brings back the draft-expert label. (4) Previous versions are kept for guidance texts, the home infographic and articles; editors see them and administrators read them.
+- **Rationale:** The label's value comes from showing who reviewed; the expert's identity is personal data, hence consent. Fewest steps for a small editorial team; the rule "any later edit brings the label back" needs to know what changed. The person named is not an account holder, so no new consent-record type.
+- **Consequences:** Amends FR-HBK-006, FR-HBK-007, FR-HBK-009, FR-HBK-013, FR-ADM-016, FR-ADM-017. Annotates `DEC-066`, `DEC-113`.
+
+### DEC-163 — Feedback reports, flags, connections and contact messages
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-06, DQ-12, DQ-21–DQ-24, DQ-32, DQ-39, DQ-40, DQ-42, DQ-49; C-04, C-16, C-18)
+- **Decision:** (1) A "difficulty in implementing a solution" feedback report has no link to a solution group or a difficulty category in the demonstrator; to revisit at the pilot. (2) Requests about one's own data are contact messages of the type "request about my data"; an administrator enters those received by email. (3) Classifying a report means correcting its category and pollution-cause type. (4) The progress summary is one current text, with the forwarded-to unit and the expected timing (free text) as separate fields; changes are traced in the audit log. (5) The first reply is the first private reply or the first public progress summary or status change, whichever comes first. (6) A contact message has a type — website problem, school wishing to take part, general question, request about my data, other — and is linked to the sender's account when sent signed in; the school's name and ward / commune are asked for the type "school wishing to take part". (7) A report's open flags are decided together: one moderation decision per report, keep or unpublish, with a reason for both outcomes. (8) A report has a moderation state (*pending*, *published*, *rejected*, *unpublished*) and, once published, a follow-up status that starts at *received* and may change in any order; reopening returns it to *in progress*; an unpublished report is closed. The acknowledgment of receipt sent to a visitor concerns the report before moderation and is not the public status *received*. (9) Sending a rejected report again creates a new report, which may be prefilled. (10) A connection request has no expiry; it is cancelled if either user no longer holds the *Need* or *Support* opinion or is deleted, or if the report is unpublished. (11) Any handler of the current queue may reply to a contact message several times and close it; *new* may go straight to *closed*; a closed message is not reopened; requests about one's own data stay with administrators (`DEC-144`). (12) First-reply reminders are notifications about the report's queue item, not separate staff items.
+- **Rationale:** Keeps moderators' and operators' decisions apart, as the matrix does; visitors without an email see only the public summary; one decision per report avoids contradictory outcomes; data requests get the 15-day deadline and the administrators-only rule without a new record type; consent stays meaningful without a timer.
+- **Consequences:** Amends FR-FBK-019, FR-FBK-020, FR-FBK-022, FR-FBK-023, FR-FBK-027, FR-FBK-028, FR-FBK-030, FR-NOTIF-025, FR-NOTIF-051, FR-NOTIF-035, FR-NOTIF-038, FR-ADM-009, FR-ADM-010, FR-ADM-053, FR-ADM-012, FR-ADM-015, NFR-010. Glossary v2.0: *contact message* and *flag* added. Annotates `DEC-068`, `DEC-069`, `DEC-073`, `DEC-111`, `DEC-114`, `DEC-154`.
+
+### DEC-164 — Help offers, help requests and success stories
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-25, DQ-34, DQ-41; C-17)
+- **Decision:** (1) A success story has a title of up to 120 characters, a text of up to 5,000 characters, up to 5 images and up to 2 video links. (2) A help offer is a text of up to 500 characters; a school has at most one active offer per solution group, and editing replaces it. (3) An escalated help request can still be accepted or refused by the receiving school. The operator closes the escalation with the outcome *answered* or *no response*; with *no response* the request ends as *closed*. An escalated request does not expire.
+- **Rationale:** Shareable pages need a title, and "short" needs a number for the form; one statement per group on the school page; the operator's reminder only makes sense if the school can still answer.
+- **Consequences:** Amends FR-HBK-016, FR-HELP-001, FR-HELP-010, FR-HELP-011, FR-HELP-012. Annotates `DEC-061`, `DEC-086`, `DEC-088`.
+
+### DEC-165 — Schools, school situation, submissions and invitations
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-19, DQ-44–DQ-47, DQ-50–DQ-52; C-19, C-21)
+- **Decision:** (1) Value types of the school situation: classrooms with an air purifier — number; monitoring method — multiple choice among on-site, online, none; indoor exercise facilities — yes / no; written air-quality policy — yes / no; aggregate number of sensitive pupils — number; difficulties and support needs — long text. (2) Withdrawing a submission withdraws only its group updates still *pending*; decided ones are kept. A submission's state is derived: *pending* while any of its group updates is pending. (3) When a solution group is retired, pending group updates on it are closed as *withdrawn by the system*; help offers and success stories on a group that is retired, or no longer *implemented (verified)* at the school, are hidden; open help requests on it stay open. (4) Invitation states are *pending*, *accepted*, *expired* and *revoked*; there is no *declined* state; an expired invitation is replaced by a new one. (5) Deactivating a school keeps its representative but blocks "My school", revokes its pending invitation, withdraws its pending help requests and makes its users' links inactive; an administrator can reactivate it, which restores the representative's access and the links. A retired solution group can be reinstated. (6) A school has at most one pending school-record proposal, reviewed as a whole; the representative may withdraw it; a proposal made outdated by an administrator's direct edit is closed and must be proposed again. (7) The first completion of the school situation is reviewed like any change; FR-SUB-008's "sent" means a school-situation change that is pending or approved, so a rejected one does not unlock submissions. (8) A difficulty report stays with operators whatever the review of its group update; resending the group update with changes updates it; its follow-up is a dated log of notes.
+- **Rationale:** Needed by the recommendation rules; never undoes a moderator's decision; the public page must not show offers on groups it no longer shows; deactivation stays reversible and loses nothing personal; mirrors one pending invitation per school; operators' support does not depend on the moderator's decision.
+- **Consequences:** Amends FR-SCH-011, FR-SCH-013, FR-SCH-016, FR-SCH-018, FR-SUB-001, FR-SUB-002, FR-SUB-008, FR-SUB-010, FR-SUB-021, FR-SUB-022, FR-HBK-018, FR-HELP-002, FR-NOTIF-018, FR-ADM-024, FR-ADM-025, FR-ADM-029. Annotates `DEC-022`, `DEC-024`, `DEC-031`, `DEC-061`, `DEC-088`.
+
+### DEC-166 — Account security, email settings and email addresses
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-15, DQ-29, DQ-30, DQ-62; C-07, C-08, C-13)
+- **Decision:** (1) The demonstrator's email allow-list is technical configuration kept by the team outside the interface. A bounced or complained address — of an account, a visitor or a contact-form sender — goes to a stored blocked-address list. (2) Workflow emails are set in four groups — reviews, help, reports, staff — each on by default and switchable; these switches are settings, not consents. Only the alert-email opt-in and its withdrawal are recorded as consent. Account and security emails cannot be switched off. (3) A temporary sign-in lock lasts 15 minutes; a password reset unlocks the account at once. (4) Account and security events also appear in the notification list when the recipient has an active account (for example password changed, temporary lock). (5) Besides the profile, an account holds the test-account label, its state (unverified, active, suspended) and suspension reason, a pending new email address and the failed sign-in count. (6) Exception to one account per person: team members also hold labelled test accounts, one per role demonstrated, each with its own email address.
+- **Rationale:** Workflow emails are not consent-based (FR-NOTIF-003); no staff workload for locks; a useful security trace where a list exists; covers visitor and contact addresses without a new administrator screen; several rows needed account data that FR-ACC-009 did not list, and team members hold one test account per role (FR-ACC-032).
+- **Consequences:** Amends FR-ACC-007, FR-ACC-009, FR-ACC-032, FR-NOTIF-002, FR-NOTIF-003, FR-NOTIF-004, FR-NOTIF-006, FR-NOTIF-011, NFR-021, NFR-028, NFR-031. Glossary v2.0: *account* amended. Annotates `DEC-010`, `DEC-091`, `DEC-092`, `DEC-125`, `DEC-130`.
+
+### DEC-167 — Analytics, recommendation texts and consistency fixes
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, DQ-60, DQ-61; C-02, C-03, C-05, C-06, C-11, C-22)
+- **Decision:** (1) The analytics page also shows difficulty reports by difficulty category and solution group (counts only) and help-request acceptances and connections, as the export and FR-HELP-016 already do. (2) Daily-recommendation texts have fixed keys defined by the rule table in code; editors change their wording only. (3) Older text is aligned with later decisions: `DEC-024` and `DEC-031` follow `DEC-139` for visibility; `DEC-114` follows `DEC-147` for reopening; the note of FR-FBK-002 states that the two report categories are fixed and only pollution-cause types are managed by administrators (`DEC-112`).
+- **Rationale:** Aligns the analytics page with the CSV export and the matrix (`DEC-105`, `DEC-139`, `DEC-148`); the only reading compatible with FR-ADM-019; later decisions take precedence over earlier text.
+- **Consequences:** Amends FR-FBK-002 (note), FR-HELP-016, FR-ADM-019, FR-ADM-044. Annotates `DEC-024`, `DEC-031`, `DEC-104`, `DEC-113`, `DEC-114`.
+
+### DEC-168 — Domain-model interpretations and air-quality alert edge cases
+- **Date:** 2026-11-27
+- **Closes:** — (domain model, remaining gaps)
+- **Decision:** (1) A rejected reviewable item can be resent only within the 30 days before it is deleted. (2) Unpublishing a feedback report is final (no republishing or reopening), and the "Facts checked by the platform team" label cannot be removed. (3) Each account can flag a report once, ever; after a "keep" decision it cannot flag that report again. (4) An escalated help request cannot be withdrawn; the operator closes it without a fixed delay. (5) Changing as well as removing a *Need* or *Support* opinion cancels a pending connection request. (6) An approved help offer that is edited is hidden until it is approved again. (7) An editor can republish an unpublished article; an administrator can delete an unpublished article. (8) Deletion-reason categories: at the person's request, breach of the platform's rules, under 16, other. (9) Notices of a role granted or removed and of a suspension or reinstatement are account and security emails and cannot be switched off. (10) PDF documents are accepted only on group updates. (11) When an edit brings back the draft-expert label, the recorded expert details are cleared. (12) Air-quality alerts: one hourly update that goes from below 151 to 301 or above gives one alert, at the highest threshold reached; a period of out-of-date data does not end the "at or above" state, so fresh data still above is not a new crossing; the alert state is kept per account and threshold, not per station, so a change of nearest station does not by itself create an alert.
+- **Rationale:** Direct consequences of `DEC-157`–`DEC-167` (30-day deletion, "nobody edits", "a decline is final", least privilege); fewest alert emails within `DEC-099`.
+- **Consequences:** Notes on FR-ADM-053, FR-FBK-030, FR-HELP-002, FR-HELP-010, FR-NOTIF-051, FR-HBK-006, FR-ADM-017, FR-ADM-023, FR-NOTIF-012, NFR-012, NFR-023; FR-DASH-018 amended; domain model has no remaining gaps.
 
 ---
 
