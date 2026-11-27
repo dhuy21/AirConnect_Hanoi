@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.0 | Product owner | 2026-11-27 |
+| Approved | 2.0 | Product owner | 2026-11-27 |
+
+**Changes in 2.0** (`DEC-181`): merged confirmation methods and note rule (E04); about block without partner organisation (E27); step-down and deletion requests received by email entered as contact messages (E35, §4.16); "in demonstrator mode" for switchable behaviour; backup retention set in the hosting ADR; the model is the basis of the rewrite (`DEC-170`).
 
 This document is the *logical* domain model of the platform: the entities, their
 attributes, relationships, invariants, lifecycles and data classification. It is
@@ -12,8 +14,8 @@ built from [`requirements-register.md`](requirements-register.md) v1.2,
 [`decision-log.md`](decision-log.md) (`DEC-157`…`DEC-168` record the decisions
 this model needed). Terms are used as defined in [`glossary.md`](glossary.md).
 Who may do and see what is stated in `roles-and-permissions.md`; each entity
-below links to the rows that govern it. The model has not been compared with
-the current code — that comparison is the gap analysis (`DEC-157`).
+below links to the rows that govern it. The model is the basis of the new
+implementation (Angular and Spring Boot rewrite, `DEC-170`).
 
 **Conventions.**
 
@@ -193,11 +195,11 @@ role is implicit and not stored (`DEC-157`).
 - Usable only after email verification, without staff approval (FR-ACC-006, `DEC-018`); self-registration gives only the general-user role (FR-ACC-008).
 - The first administrator is created at installation; the last administrator can neither lose the role nor delete their own account (FR-ACC-020, FR-ACC-033, NFR-026).
 - A suspended account cannot sign in, keeps its roles and published content, and receives only account-and-security emails and the suspension notice (FR-ACC-035, FR-NOTIF-014, `DEC-151`).
-- Online demonstrator: only test accounts register and sign in (NFR-001, `DEC-118`).
+- In demonstrator mode only test accounts register and sign in (NFR-001, `DEC-118`).
 
 *Data.*
 - **Classification:** Personal — email address, pending email address, display name, password hash, linked school, age confirmation date, created at, last sign-in, suspension reason.
-- **Retention:** unverified accounts deleted after 7 days (NFR-012); accounts without sign-in decided at the pilot (NFR-016); backups keep deleted data up to 89 days (NFR-005).
+- **Retention:** unverified accounts deleted after 7 days (NFR-012); accounts without sign-in decided at the pilot (NFR-016); backups keep deleted data for the backup retention of the host, set in the hosting ADR (NFR-005).
 - **On account deletion:** erased; only the internal identifier survives, in audit entries, consent records and session logs (FR-ACC-031, FR-ADM-042, `DEC-159`). Effects on linked items are stated on each entity.
 - **On "End and delete":** test accounts are kept; their session items are deleted and the test representative role removed (FR-ADM-034).
 - **Sample:** no (test accounts carry the test-account label instead, FR-ACC-032).
@@ -280,9 +282,9 @@ person in charge (`DEC-157`).
 | School | ref → School | Req | | FR-ACC-021 |
 | Invited email address | email address | Req | May belong to no account yet. | FR-ACC-021, FR-NOTIF-011 |
 | Inviting administrator | ref → Account | Cond | Required while the account exists. Told in the list when the invitation is accepted or expires. | FR-NOTIF-013, `DEC-159` |
-| Confirmation method | enum{phone call to the school's public number, official letter, meeting in person, email from the school's general address} | Req | Recorded before inviting; a new invitation needs a new confirmation. | FR-ACC-024, FR-ADM-026, `DEC-157` |
+| Confirmation method | enum{phone call to the school's public number, email from the school's general address or official domain, official letter or letter from the head of school, meeting in person, other} | Req | Recorded before inviting; a new invitation needs a new confirmation. | FR-ACC-024, FR-ADM-026, `DEC-157`, `DEC-179` |
 | Confirmation date | date | Req | | FR-ADM-026 |
-| Confirmation note | long text | Opt | | FR-ADM-026 |
+| Confirmation note | long text | Cond | Optional; required when the confirmation method is *other*. | FR-ADM-026, `DEC-181` |
 | State | enum{pending, accepted, expired, revoked} | Req | | FR-ADM-024, FR-ADM-025, `DEC-165` |
 | Sent at | date-time | Req | Latest (re)send; the link is valid 14 days from it. | NFR-020 |
 | Accepted at | date-time | Cond | State = accepted. | FR-ACC-022 |
@@ -401,11 +403,11 @@ hour per address, with a neutral answer (NFR-021).
 *Invariants.*
 - No two schools with the same official school code; without a code, no two schools with the same official name, ward / commune and level. The spreadsheet import preview flags such records as duplicates (FR-ADM-027, FR-SCH-008, `DEC-158`).
 - A school is *participating* while it has a participating-since date and is active; it stays participating without a representative (FR-SCH-009, `DEC-134`, `DEC-158`).
-- Outside the demonstrator only participating, active schools appear on the map; in the demonstrator real active schools without a representative appear, labelled "Public information only — this school does not report on the platform" (FR-SCH-009, FR-SCH-024, FR-MAP-001, FR-MAP-005).
+- Outside demonstrator mode only participating, active schools appear on the map; in demonstrator mode real active schools without a representative appear, labelled "Public information only — this school does not report on the platform" (FR-SCH-009, FR-SCH-024, FR-MAP-001, FR-MAP-005).
 - Public fields are exactly: official name, address, ward / commune, level, ownership type, location, and the general email and phone when available (FR-SCH-021).
 - A representative's changes become public only after a moderator approves a proposal; administrators edit directly, except for a school they represent (FR-SCH-013, FR-SCH-014, FR-ADM-052).
 - Deactivation: the school leaves the map; its items are kept; its representative keeps the assignment but cannot use "My school"; pending invitations are revoked; pending help requests to or from it are withdrawn; linked users keep the link but receive no content or alerts for it, and are told (FR-SCH-011, FR-NOTIF-043, `DEC-075`, `DEC-165`). Reactivation restores all of this except the revoked invitations and withdrawn requests.
-- Demonstrator: real schools with public information only; every group *not reported*; no situation, progress or difficulty outside a session (FR-SCH-023, FR-ADM-039); about 30–60 schools of 2–3 wards / communes (FR-ADM-028).
+- Demonstrator mode: real schools with public information only; every group *not reported*; no situation, progress or difficulty outside a session (FR-SCH-023, FR-ADM-039); about 30–60 schools of 2–3 wards / communes (FR-ADM-028).
 - Never sorted or ranked by completion score in any public view (FR-MAP-012, FR-HOME-021).
 
 *Data.*
@@ -490,7 +492,7 @@ approved one).
 *Invariants.*
 - Never public; visible only to moderators, operators and the school's own representative (FR-SCH-019, `DEC-139`).
 - Used only for daily recommendations, which never reveal an item; not an input to the completion score (FR-SCH-019, FR-DASH-011, FR-DASH-012).
-- Demonstrator: no situation on a real school outside a session (FR-SCH-023, FR-DASH-024).
+- Demonstrator mode: no situation on a real school outside a session (FR-SCH-023, FR-DASH-024).
 
 *Data.*
 - **Classification:** Internal (restricted). No personal data by design; the number of sensitive pupils is health-related and stays an aggregate (FR-SCH-020).
@@ -890,7 +892,7 @@ material from providers, experts or the research team (glossary *Article*).
 | Translated from Vietnamese | boolean | Req | Said on the page. | FR-HBK-004 |
 | Health-related | boolean | Req | Set by an editor (also on a representative's article during review). | FR-HBK-013, `DEC-162` |
 | Licence or permission | text | Cond | Summaries of third-party texts. | NFR-054 |
-| *(includes SG-3 Expert-review label)* | | Cond | Health-related articles; in the demonstrator also research and policy summaries. | FR-HBK-013, FR-HBK-014 |
+| *(includes SG-3 Expert-review label)* | | Cond | Health-related articles; in demonstrator mode also research and policy summaries. | FR-HBK-013, FR-HBK-014 |
 | *(includes SG-2 Sample label)* | | | Fictitious examples. | FR-HBK-014 |
 | *(includes SG-1 Session tag)* | | | | FR-ADM-033 |
 
@@ -990,7 +992,7 @@ after a moderator's review; shown on the school page and listed in the handbook
 *Invariants.*
 - Shown only while its group is current and *implemented (verified)* for the school (§5); a pending story is withdrawn by the system when the group is retired or stops being verified (`DEC-165`).
 - No comments, no star ratings; shareable link (FR-HBK-021, FR-HBK-022, FR-HBK-023).
-- The moderator does not represent the school (FR-ADM-004); in the demonstrator stories exist only inside a session (FR-HBK-019).
+- The moderator does not represent the school (FR-ADM-004); in demonstrator mode stories exist only inside a session (FR-HBK-019).
 
 *Data.*
 - **Classification:** Public when approved and shown; Internal before. Personal: submitting-account link; possible faces in images (moderated).
@@ -1008,7 +1010,7 @@ infographic (FR-HOME-007, FR-HOME-016, FR-HOME-023).
 | Attribute | Type | Req. | Rules | Source |
 |---|---|---|---|---|
 | Kind | enum{about block, infographic} | Req | One of each. | FR-HOME-007, FR-HOME-016 |
-| Content | rich text | Req | Infographic: three points, illustrations, "read more" link to the handbook. About: independent student platform, origin stated without claiming a partnership, "Demonstrator — some content is sample or draft". | FR-HOME-007, FR-HOME-016, `DEC-058` |
+| Content | rich text | Req | Infographic: three points, illustrations, "read more" link to the handbook. About: independent student platform that grew out of research on air pollution in Hanoi carried out in 2025, naming no partner organisation; in demonstrator mode also "Demonstrator — some content is sample or draft". | FR-HOME-007, FR-HOME-016, `DEC-058`, `DEC-178` |
 | Cited sources | list of text | Cond | Infographic. | FR-HOME-016 |
 | *(includes SG-3 Expert-review label)* | | Cond | Infographic only. | FR-HOME-017 |
 
@@ -1043,7 +1045,7 @@ a solution group or a difficulty category (`DEC-163`).
 | Ward / commune | ref → Ward / commune | Req | | FR-FBK-003 |
 | Related school | ref → School | Opt | Drives the conflict-of-interest rule. | FR-FBK-003, FR-ADM-052 |
 | Date observed | date | Opt | | FR-FBK-003 |
-| Visitor contact email | email address | Opt | Visitors only; visible to operators only; deleted when the report is closed; online demonstrator: allow-listed addresses only. | FR-FBK-004, FR-ADM-012, NFR-001 |
+| Visitor contact email | email address | Opt | Visitors only; visible to operators only; deleted when the report is closed; in demonstrator mode: allow-listed addresses only. | FR-FBK-004, FR-ADM-012, NFR-001 |
 | Submitter account | ref → Account | Opt | Hidden from all staff (administrators: moderator-raised abuse case only, logged); removed on account deletion. | FR-FBK-024, FR-FBK-033, NFR-059, `DEC-143` |
 | Moderation state | enum{pending, published, rejected, unpublished} | Req | | `DEC-069`, FR-FBK-008, FR-ADM-009, FR-ADM-053, `DEC-163` |
 | Rejection reason | long text | Cond | When rejected; sent to the submitter (by email to a visitor). | FR-FBK-010, FR-ADM-010, FR-NOTIF-025 |
@@ -1061,7 +1063,7 @@ a solution group or a difficulty category (`DEC-163`).
 | Rejected at | date-time | Cond | Starts the 30-day deletion. | NFR-012 |
 | Closed at | date-time | Cond | Set on rejection, unpublishing, or status *resolved* / *cannot be resolved now*; cleared on reopening. | FR-FBK-023, FR-ADM-012, `DEC-163` |
 | Featured at | date-time | Opt | Set while featured in the home highlights. | FR-HOME-020, FR-ADM-014 |
-| *(includes SG-2 Sample label)* | | | Demonstrator reports are samples naming no real school. | FR-FBK-031 |
+| *(includes SG-2 Sample label)* | | | In demonstrator mode reports are samples naming no real school. | FR-FBK-031 |
 | *(includes SG-1 Session tag)* | | | | `DEC-161` |
 
 *Relationships.* Pollution-cause type: 0..n — 0..1. Ward / commune: 0..n — 1.
@@ -1071,7 +1073,7 @@ Connection request: 1 — 0..n each. Work-queue item: 1 — 0..n (to moderate, t
 follow up, flagged).
 
 *Invariants.*
-- Anyone may submit (online demonstrator: test accounts or allow-listed emails); 5 per hour per IP; the form asks for no pupil or teacher capacity and reminds not to include personal data (FR-FBK-001, FR-FBK-003, FR-FBK-005, NFR-001, NFR-021).
+- Anyone may submit (in demonstrator mode: test accounts or allow-listed emails); 5 per hour per IP; the form asks for no pupil or teacher capacity and reminds not to include personal data (FR-FBK-001, FR-FBK-003, FR-FBK-005, NFR-001, NFR-021).
 - The visitor's receipt acknowledgment is an email, not a follow-up status (FR-NOTIF-025, `DEC-163`).
 - Published only after a moderator's check against the community standards; photos checked for faces, plates and names (FR-FBK-006, FR-FBK-008).
 - Public views show no personal information about the submitter or about people who reacted (FR-FBK-012); no comments; shareable link (FR-FBK-013, FR-FBK-014).
@@ -1260,20 +1262,21 @@ Work-queue item: the report's open flags share one item (moderators).
 #### E35 Contact message
 
 *Definition.* A message sent through the private contact form, or a request
-about one's own data received by email and entered by an administrator
-(FR-FBK-027, NFR-010; term *contact message*, `DEC-157`).
+received by email and entered by an administrator — about one's own data, to
+step down as representative, or to delete a suspended account (FR-FBK-027,
+NFR-010, FR-ACC-035, FR-ACC-037; term *contact message*, `DEC-157`, `DEC-181`).
 
 | Attribute | Type | Req. | Rules | Source |
 |---|---|---|---|---|
-| Request type | enum{website problem, school wishing to take part, general question, request about my data, other} | Req | Chosen by the sender. | FR-FBK-027, FR-FBK-028, `DEC-163` |
+| Request type | enum{website problem, school wishing to take part, general question, request about my account or data, other} | Req | Chosen by the sender. | FR-FBK-027, FR-FBK-028, `DEC-163` |
 | Message | long text | Req | | FR-FBK-028 |
-| Reply email address | email address | Req | Never shown to handlers; replies are sent by the system; online demonstrator: allow-listed or a test account's. | FR-FBK-028, FR-ADM-015, `DEC-144`, NFR-001 |
+| Reply email address | email address | Req | Never shown to handlers; replies are sent by the system; in demonstrator mode: allow-listed or a test account's. | FR-FBK-028, FR-ADM-015, `DEC-144`, NFR-001 |
 | School name | text | Cond | Request type = school wishing to take part. | FR-FBK-028, `DEC-163` |
 | Ward / commune | ref → Ward / commune | Cond | As the school name. | FR-FBK-028 |
 | Sender account | ref → Account | Opt | Linked when the sender is signed in. | `DEC-163` |
-| Received by email | boolean | Req | True when an administrator entered a data request received by email. | NFR-010, `DEC-156`, `DEC-163` |
+| Received by email | boolean | Req | True when an administrator entered a request received by email (data, step-down or suspended-account deletion request). | NFR-010, FR-ACC-035, FR-ACC-037, `DEC-156`, `DEC-163`, `DEC-181` |
 | State | enum{new, answered, closed} | Req | | FR-ADM-015, `DEC-111` |
-| Current queue | enum{administrators, operators, moderators, editors} | Req | Starts with administrators; only administrators pass it on; *request about my data* is never passed. | FR-ADM-015, `DEC-111`, `DEC-144` |
+| Current queue | enum{administrators, operators, moderators, editors} | Req | Starts with administrators; only administrators pass it on; *request about my account or data* is never passed. | FR-ADM-015, `DEC-111`, `DEC-144` |
 | Received at | date-time | Req | A data request is answered within 15 days of it. | NFR-010 |
 | *(includes SG-1 Session tag)* | | | | `DEC-161` |
 
@@ -1284,7 +1287,7 @@ lead to a representative invitation; this is not a stored link (FR-FBK-027).
 *Invariants.*
 - 3 messages per hour per IP; honeypot field (NFR-021).
 - A handler of the current queue may reply several times and may close it, with or without a reply; a closed message is not reopened — the sender writes again (FR-ADM-015, `DEC-111`, `DEC-163`).
-- Step-down and account-deletion requests are sent with this form (FR-ACC-035, FR-ACC-037); they stay with administrators unless passed on.
+- Step-down and account-deletion requests of suspended accounts are sent with this form, or by email to the team's contact address and entered by an administrator as a contact message of the matching type (FR-ACC-035, FR-ACC-037, `DEC-171`, `DEC-181`); they stay with administrators unless passed on.
 
 *Data.*
 - **Classification:** Personal (reply email; the text may contain personal data).
@@ -1340,7 +1343,7 @@ with a kind (`DEC-157`).
 | Text | long text | Req | Child-focused; consistent with the VN_AQI 151 and 301 directives. | FR-AQ-025, FR-AQ-027, FR-DASH-008 |
 | Cited sources | list of text | Req | Ministry of Health advice (December 2025), CV 5095/SGDĐT; research-team material credited when entered. | FR-AQ-025, FR-DASH-008, FR-DASH-014 |
 | *(includes SG-3 Expert-review label)* | | Req | | FR-AQ-025, FR-DASH-008 |
-| *(includes SG-2 Sample label)* | | | Daily-recommendation texts are "Sample" in the demonstrator. | FR-DASH-011 |
+| *(includes SG-2 Sample label)* | | | Daily-recommendation texts are "Sample" in demonstrator mode. | FR-DASH-011 |
 
 *Relationships.* Pollution level (by position): 0..n — 0..1. Content version:
 1 — 0..n.
@@ -1474,7 +1477,7 @@ Consent record: 1 — 0..1 (acceptance). Work-queue item (operators): 1 — 0..1
 ### 2.9 Notifications and email
 
 The allow-list of team-controlled addresses — the only addresses the
-demonstrator may email and the only addresses accepted on forms used without
+platform may email in demonstrator mode and the only addresses accepted on forms used without
 signing in — is configuration maintained by the team outside the interface,
 not a domain entity (NFR-001, NFR-031, FR-NOTIF-046, `DEC-166`).
 
@@ -1490,7 +1493,7 @@ says so (glossary *Notification*).
 | Event type | enum (catalogue below) | Req | | FR-NOTIF-011 to FR-NOTIF-051 |
 | Related item | ref → any item | Opt | The link opens the item, after sign-in. | FR-NOTIF-045, FR-ADM-002 |
 | Read | boolean | Req | "Mark all as read". | FR-DASH-020, FR-NOTIF-045 |
-| Emailed | boolean | Req | Per the event's rule and the recipient's email settings; subject marked "[Demonstrator]" in the demonstrator. | FR-NOTIF-002, FR-NOTIF-004, FR-NOTIF-046 |
+| Emailed | boolean | Req | Per the event's rule and the recipient's email settings; subject marked "[Demonstrator]" in demonstrator mode. | FR-NOTIF-002, FR-NOTIF-004, FR-NOTIF-046 |
 | *(includes SG-1 Session tag)* | | | | FR-ADM-033, FR-NOTIF-047 |
 
 *Event catalogue.* "Group" is the email-settings group that can switch the
@@ -1553,7 +1556,7 @@ email off (E05); *account and security* emails are always sent.
 | Delivery outcome | enum{sent, failed, hard bounce, spam complaint} | Req | Drives "frequent failures": 5 in 1 h or more than 10 % in 24 h. | NFR-028, NFR-029, FR-ADM-048 |
 | *(includes SG-1 Session tag)* | | | | `DEC-161` |
 
-*Invariants.* In the demonstrator it is technically impossible to send outside
+*Invariants.* In demonstrator mode it is technically impossible to send outside
 the allow-list (NFR-031, FR-NOTIF-046).
 
 *Data.*
@@ -1697,7 +1700,7 @@ session log and the audit entries (glossary *Demonstration session*).
 - At most one open session at a time (`DEC-161`).
 - Chosen schools are real schools; chosen accounts are labelled test accounts; both are chosen when opening (FR-ADM-033, FR-ADM-035).
 - Inside a session every role keeps its limits; only the chosen test accounts and staff see its data; visitors and other users see the schools as before (FR-ADM-036, `DEC-146`). Session data never appears on the home (FR-HOME-018).
-- In the demonstrator the representative role exists only inside a session, on a labelled test account; a school with a test representative counts as participating within the session (FR-ADM-035, FR-HELP-005, `DEC-134`).
+- In demonstrator mode the representative role exists only inside a session, on a labelled test account; a school with a test representative counts as participating within the session (FR-ADM-035, FR-HELP-005, `DEC-134`).
 - "End and delete" deletes every SG-1 item, including the test accounts' consent records — an exception to NFR-015 for test data — removes the test representatives' role, returns the schools to *not reported*, and keeps only the session log (opened by / at, ended by / at) and the audit entries (FR-ADM-034, `DEC-133`, `DEC-161`).
 
 *Data.*
@@ -1711,7 +1714,7 @@ session log and the audit entries (glossary *Demonstration session*).
 ### 2.12 Consent
 
 The legal pages (NFR-057) are static content. Requests about one's own data are
-contact messages of type *request about my data* (E35, `DEC-163`).
+contact messages of type *request about my account or data* (E35, `DEC-163`).
 
 #### E48 Consent record
 
@@ -2285,7 +2288,7 @@ stateDiagram-v2
   Deactivated --> Participating : Administrator reactivates a school with a participating-since date (DEC-165)
 ```
 
-The effects of deactivation are listed under School (E07). In the demonstrator,
+The effects of deactivation are listed under School (E07). In demonstrator mode,
 real schools appear on the map while *not participating* (FR-SCH-024); inside a
 session a school with a test representative counts as participating
 (`DEC-134`).
@@ -2410,7 +2413,7 @@ stateDiagram-v2
   Reviewed --> Labelled : Editor edits the content, label back, expert fields cleared (FR-ADM-017, DEC-162)
 ```
 
-Applies to health-related articles (in the demonstrator also research and
+Applies to health-related articles (in demonstrator mode also research and
 policy summaries), guidance texts and the infographic.
 
 ### 4.12 Success story
@@ -2497,7 +2500,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
   [*] --> New : Sender submits the contact form (FR-FBK-027, FR-FBK-028)
-  [*] --> New : Administrator enters a data request received by email (NFR-010, DEC-163)
+  [*] --> New : Administrator enters a data, step-down or suspended-account deletion request received by email (NFR-010, FR-ACC-035, FR-ACC-037, DEC-163, DEC-181)
   New --> New : Administrator passes it to another queue (FR-ADM-015, DEC-111)
   New --> Answered : Handler replies, the reply is emailed (FR-ADM-015)
   Answered --> Answered : Handler replies again (DEC-163)
@@ -2641,10 +2644,10 @@ required to be computed (NFR-013, NFR-060).
 | Daily recommendation — **must not be stored** | The coded rule table selects a daily-recommendation text from the current level and the linked school's situation. | NFR-013, FR-DASH-011, FR-ADM-019, `DEC-134` |
 | Home highlights: newly verified groups (30 days), 3 latest articles | From approvals and publication dates. | FR-HOME-018, FR-HOME-019 |
 | "Live demonstration — Sample" label | From the session tag. | FR-ADM-036 |
-| "Public information only — this school does not report on the platform" | Demonstrator, real school shown without representative. | FR-MAP-005 |
+| "Public information only — this school does not report on the platform" | Demonstrator mode, real school shown without representative. | FR-MAP-005 |
 | Overdue flag; pending counts per queue | Entered queue more than 7 days ago; count of items not yet left. | FR-ADM-007, FR-ADM-002 |
 | Unread count | Unread notifications. | FR-NOTIF-045 |
-| Analytics figures — **must not be stored** | The FR-ADM-044 list, including difficulty reports by category and solution group, and help requests, acceptances and connections; "Sample" in the demonstrator. | NFR-060, FR-ADM-044, FR-ADM-047, FR-HELP-016, `DEC-167` |
+| Analytics figures — **must not be stored** | The FR-ADM-044 list, including difficulty reports by category and solution group, and help requests, acceptances and connections; "Sample" in demonstrator mode. | NFR-060, FR-ADM-044, FR-ADM-047, FR-HELP-016, `DEC-167` |
 | CSV export — **must not be stored** | Generated on demand; cells under 5 suppressed; no contact details. | NFR-024, FR-ADM-046 |
 | Spreadsheet import preview (new and duplicate records) | Transient. | FR-ADM-027, `DEC-158` |
 | Status page: feed freshness, frequent email failures | From job runs, readings and email send log entries. | FR-ADM-048 |
@@ -2709,7 +2712,7 @@ building the model, with the decision that settled each.
 | DQ-09, C-16 | `DEC-157`, `DEC-163` | One work-queue entity; one item per submission sending and resending; first-reply reminders are notifications. |
 | DQ-10 | `DEC-157` | The general-user role is implicit and not stored. |
 | DQ-11 | `DEC-157` | The confirmation of the person in charge is part of the invitation; a new invitation needs a new one. |
-| DQ-12 | `DEC-163` | Data requests are contact messages of type *request about my data*; requests received by email are entered by an administrator. |
+| DQ-12 | `DEC-163` | Data requests are contact messages of type *request about my account or data*; requests received by email are entered by an administrator. |
 | DQ-13 | `DEC-157` | Pollution levels, US EPA descriptions and air-quality sources are stored reference data. |
 | DQ-14 | `DEC-157` | *Group update*, *guidance text*, *contact message* and *flag* join the glossary; the other entity names are technical. |
 | DQ-15 | `DEC-166` | The allow-list is configuration kept by the team; blocked addresses are a stored list covering every kind of address. |

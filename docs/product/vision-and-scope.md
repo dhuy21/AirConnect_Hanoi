@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.7 | Product owner | 2026-11-27 |
+| Approved | 2.0 | Product owner | 2026-11-27 |
+
+**Changes in 2.0** (baseline validation for the rewrite, in progress; last approved version 1.7): SC-6 added (`DEC-170`); demonstrator mode named in §4.2 and link to the roles and permissions matrix (§3.1) (`DEC-181`).
 
 **Changes in 1.7** (`DEC-134`): moderator and operator duties completed (§3.1); solution providers send material to editors (§3.2); risk 6 uses the wording "No verified group yet".
 
@@ -101,6 +103,7 @@ Notes:
 | SC-3 | Every air-quality value shows its source, its index and its time of measurement (`DEC-009`). |
 | SC-4 | No personal health data is collected and no individual user data is shown to schools (`DEC-011`), except the email exchange on an accepted help request and Need / Support connections that the people concerned agree to (`DEC-085`, `DEC-072`). |
 | SC-5 | The product owner and the partner can review it in English (`DEC-012`). |
+| SC-6 | The demonstrator is built as the base of the real product: opening it to real users requires configuration, content and the pilot-gate decisions, not a rebuild (`DEC-002`, `DEC-170`). |
 
 **Later pilot (proposed, targets not set).** Number of participating
 schools; share of schools with at least one verified solution group;
@@ -126,7 +129,7 @@ set when the pilot is decided.
 
 Accounts are for people aged 16 or older; younger pupils use the public
 modules as visitors (`DEC-013`). The exact staff roles and permissions are
-defined in the roles and permissions matrix (later document).
+defined in [`roles-and-permissions.md`](roles-and-permissions.md).
 
 ### 3.2 Stakeholders
 
@@ -172,6 +175,11 @@ administrators (`DEC-007`).
 | Handbook articles and health advice | Sample or draft, labelled; not presented as expert advice until reviewed |
 | Daily recommendations (M6) | Sample, labelled |
 | Users | Test accounts only: the online demonstrator is readable by everyone, but registration and forms are limited to test accounts (`DEC-118`) |
+
+These demonstrator-only mechanisms — test accounts, demonstration sessions,
+Sample labels, the demonstrator band, forms limited to test accounts and
+allow-listed addresses — form *demonstrator mode* (FR-ACC-038), switched off
+by configuration when the platform opens to real users (SC-6).
 
 ### 4.3 Later releases
 

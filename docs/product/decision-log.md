@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.3 | Product owner | 2026-11-27 |
+| Approved | 2.0 | Product owner | 2026-11-27 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -1148,6 +1148,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** The home has a short about block: an independent platform developed by a student team, which grew out of research on air pollution with UNDP Vietnam and UN Volunteers in 2025 — stated as a fact, without claiming a partnership — and the line "Demonstrator — some content is sample or draft".
 - **Rationale:** `DEC-003`; the research origin is stated in `D1:L0009` but could not be publicly verified (`A6`).
 - **Consequences:** Wording changes only after a formal partner agreement.
+  - *Amended by `DEC-178`: the about block names no partner organisation (FR-HOME-007); this replaces the consequence "wording changes only after a formal partner agreement".*
 
 ### DEC-059 — Calls to action: join, and a contact for schools
 - **Date:** 2026-11-24
@@ -1559,6 +1560,7 @@ as a provisional name ("tạm gọi là").
 - **Consequences:** Amends `DEC-056` for the about block.
   - *Amended by `DEC-162`: versions of articles are kept too; the expert's name and qualification are recorded with consent and shown publicly.*
   - *Amended by `DEC-167`: daily-recommendation texts have fixed keys from the coded rules; editors change their wording only.*
+  - *Amended by `DEC-176`: the rule table is fixed in code in every mode.*
 
 ### DEC-114 — Closing a feedback report
 - **Date:** 2026-11-26
@@ -1612,6 +1614,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** The team buys a neutral .org or .com domain it controls, used for the site and for sending email. The platform stays on Railway, in the Singapore region. The privacy notice states that data is stored and processed outside Vietnam. A .vn domain and hosting in Vietnam are reconsidered at the pilot.
 - **Rationale:** FR-NOTIF-008; Railway regions and DPA (fact-check).
 - **Consequences:** Region recorded in an architecture decision record (ADR).
+  - *Amended by `DEC-180`: a provider-neutral managed host in the Singapore region; the provider is chosen in an ADR (NFR-032).*
 
 ### DEC-121 — Legal pages in English only
 - **Date:** 2026-11-26
@@ -1640,6 +1643,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** Sign-in issues a JWT access token valid 15 minutes and a rotating refresh token, both in HttpOnly, Secure, SameSite cookies, never in browser storage. Refresh lifetime: general users 30 days with "remember me"; staff 12 hours, ending after 2 hours of inactivity. Each account has a token version checked on every request (cached in Redis); changing the password, removing a role, suspending or deleting the account increments it, so all existing tokens are refused at once.
 - **Rationale:** Existing code: 7-day token in `localStorage` and a non-HttpOnly cookie, carrying the role.
 - **Consequences:** —
+  - *Amended by `DEC-180`: where the token version is stored is decided in the session ADR, instead of "cached in Redis".*
 
 ### DEC-125 — Link lifetimes and rate limits
 - **Date:** 2026-11-26
@@ -1659,6 +1663,7 @@ as a provisional name ("tạm gọi là").
   - *Amended by `DEC-160`: rejected or withdrawn reviewable items deleted 30 days after the decision; unsubscribe tokens kept until account deletion; masked addresses in send logs; blocked addresses hashed.*
   - *Amended by `DEC-161`: the test accounts' consent records are deleted by "End and delete".*
   - *Refined by `DEC-169`: in the demonstrator, data is deleted on request and when the demonstrator ends; these periods apply once real users are admitted.*
+  - *Amended by `DEC-180`, `DEC-181`: backup retention follows the host chosen in the hosting ADR, not the 89 days of the former host.*
 
 ### DEC-127 — Accessibility
 - **Date:** 2026-11-26
@@ -1696,6 +1701,7 @@ as a provisional name ("tạm gọi là").
 - **Rationale:** Existing code and Railway configuration; `DEC-011`, `DEC-050`.
 - **Consequences:** —
   - *Refined by `DEC-134`: "guaranteed during partner reviews" means a production checklist within 24 hours before, no deployment in those 24 hours, one team member on call.*
+  - *Amended by `DEC-180`: backups and the go-live checklist are rewritten provider-neutral; no old fields to remove — the rewrite starts from an empty database (NFR-037, `DEC-181`).*
 
 ### DEC-132 — Demonstrator banner, footer and legal pages
 - **Date:** 2026-11-26
@@ -1822,6 +1828,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** A representative asks to step down through the contact form and an administrator removes the role; access ends at once with the role. The current representative sees earlier items as "submitted by the school's representative", without the account.
 - **Rationale:** One path for role changes (FR-ACC-026); keeps FR-ACC-011.
 - **Consequences:** New FR-ACC-037.
+  - *Amended by `DEC-171`: the request is written to the team's contact address given in the privacy notice, or sent through the contact form; a request received by email is entered by an administrator as a contact message (`DEC-181`).*
 
 ### DEC-150 — Managing one's own account
 - **Date:** 2026-11-27
@@ -1836,6 +1843,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** A suspended account cannot sign in and sees a suspension message. It keeps its roles and published content and may request deletion through the contact form. Reinstatement restores everything.
 - **Rationale:** Matches the immediate refusal of tokens (NFR-019) and keeps reinstatement simple.
 - **Consequences:** New FR-ACC-035.
+  - *Amended by `DEC-171`: deletion is requested by writing to the team's contact address given in the privacy notice, or through the contact form; a request received by email is entered by an administrator as a contact message (`DEC-181`).*
 
 ### DEC-152 — Acting on queue items
 - **Date:** 2026-11-27
@@ -1963,6 +1971,94 @@ as a provisional name ("tạm gọi là").
 - **Decision:** While the platform is a demonstrator, the privacy notice describes the processing that actually takes place (test accounts, technical logs, map tiles, no tracking cookies) rather than the retention periods of `DEC-126`, whose automatic deletion jobs are not built yet. Data is deleted within 15 days on request (`DEC-156`), and all demonstrator data is deleted when the demonstrator ends. The detailed periods of `DEC-126` apply once the platform opens to real users, and the notice is updated first. The public contact form is closed in the online demonstrator (`CONTACT_FORM_ENABLED`, default off), like registration (`DEC-118`).
 - **Rationale:** A privacy notice must not promise deletions that the system does not perform; the demonstrator holds only test accounts and sample content.
 - **Consequences:** Privacy notice wording (W-06); `DEC-126` applies from the opening to real users.
+  - *Amended by `DEC-181`: the contact form is open in demonstrator mode, limited to test accounts and allow-listed addresses (`DEC-175`); there is no separate switch.*
+
+### DEC-170 — Baseline validation for the rewrite: vision and scope confirmed
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 1: Vision & Scope)
+- **Decision:** The platform is rewritten from scratch (Angular with TypeScript for the frontend, Spring Boot for the backend) on a new branch; the current code is discarded, and technology choices are recorded in architecture decision records. Before design, the product documents are validated with the product owner, module by module, and baselined as version 2.0. Round 1 confirms Vision & Scope: the first release remains a demonstrator for UNDP Vietnam (`DEC-002`), built as the base of the real product so that opening it to real users needs no rebuild (new SC-6); all seven modules M1–M7 stay in the first release (`DEC-004`); the interface stays English only (`DEC-012`); schools from primary to upper secondary in Hanoi (`DEC-001`, `DEC-005`), accounts from 16 years (`DEC-013`), the public completion score (`DEC-033`) and the six solution groups (`DEC-007`) are kept.
+- **Rationale:** The product owner judged the documents not yet fully consistent; validating the requirements before architecture is the least costly point to correct them.
+- **Consequences:** Vision & Scope SC-6. The gap analysis, the work packages W-xx and the go-live runbook describe the discarded code and do not apply to the rewrite; the MVP and roadmap are redone after the baseline.
+
+### DEC-171 — Baseline validation, round 2: accounts and roles
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 2: `ACC` and the roles and permissions matrix)
+- **Decision:** (1) The rights of a person over their own account and data are Must, since the demonstrator is the base of the real product (SC-6, `CON-001`): own deletion and its effects (FR-ACC-029, FR-ACC-031), viewing and correcting one's data (FR-ACC-034), suspension behaviour (FR-ACC-035). (2) The rules the roles matrix relies on are Must: several staff roles (FR-ACC-018), conflict of interest (FR-ACC-019), confirmation of the person in charge (FR-ACC-024), self-actions and the last administrator (FR-ACC-033), stepping down (FR-ACC-037). (3) FR-ACC-030 duplicates FR-ADM-021 and FR-ACC-015 is covered by NFR-017; both are kept for traceability. (4) Stepping down and deletion requests of suspended accounts go to the team's contact address given in the privacy notice, or through the contact form when it is open (`DEC-156`, `DEC-169`). (5) The administrator records the confirmation method: call to the school's public phone number, email from the school's official domain, letter from the head of school, or other, with a note. (6) One representative per school is kept (`DEC-017`). (7) The roles and permissions matrix v1.0 is kept unchanged; its per-module details are rechecked in each module's round. (8) The demonstrator-only mechanisms form one demonstrator mode switched by configuration (new FR-ACC-038).
+- **Rationale:** Validation with the product owner; consistency with SC-6.
+- **Consequences:** Register `ACC` amended (Changes in 2.0).
+  - *Amended by `DEC-179`, `DEC-181`: one merged method list (FR-ADM-026); the note is required only for "other".*
+  - *Amended by `DEC-181`: point (4) amends the roles and permissions matrix (rule 10, the stepping-down and suspended-account rows, Q-18, Q-20), contrary to point (7); requests received by email are entered by an administrator as contact messages.*
+
+### DEC-172 — Baseline validation, round 3: school records, submission and review
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 3: `SCH`, `SUB`)
+- **Decision:** (1) Rows that Must rows already rely on are raised to Must: attachments (FR-SUB-007), the public date of the last approved update (FR-SUB-017, approved during the PRD review), review history (FR-SUB-018), the effects of retiring a solution group (FR-SUB-002), and operators' follow-up of difficulty reports (FR-SUB-021, FR-SUB-022). (2) The demonstrator rows FR-SCH-023 to FR-SCH-026 and FR-SUB-034 apply when demonstrator mode is on (FR-ACC-038); with it off, only participating schools appear on the map (FR-SCH-009, `DEC-023` confirmed). (3) All other rules of school records, school situation, submissions, group status, the public completion score and per-group review are confirmed unchanged.
+- **Rationale:** Validation with the product owner; the core loop of M5 must be complete in the MVP.
+- **Consequences:** Register `SCH` and `SUB` amended (Changes in 2.0).
+
+### DEC-173 — Baseline validation, round 4: school map, school page and air quality
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 4: `MAP`, `AQ`)
+- **Decision:** (1) Rows that Must rows rely on are raised to Must: marker colour by completion score (FR-MAP-006) and its distinct palette with the "No verified group yet" marker (FR-MAP-007), explained by the legend (FR-MAP-008); the nearest-station rule (FR-AQ-016) and the distance warning (FR-AQ-015); the out-of-date rule (FR-AQ-020) used by the city headline (FR-AQ-019); the health texts next to VN_AQI and US AQI values (FR-AQ-025, FR-AQ-026). FR-MAP-006, FR-AQ-015, FR-AQ-020, FR-AQ-025 and FR-AQ-026 had been approved during the PRD review. (2) FR-MAP-005 applies when demonstrator mode is on (FR-ACC-038). (3) AQICN stays the interim source until an official VN_AQI feed is obtained through a partner (`DEC-043`, `DEC-009`); WAQI is notified before its data is shown (FR-AQ-007). (4) All other rules of the map, the school page and air quality are confirmed unchanged.
+- **Rationale:** Validation with the product owner.
+- **Consequences:** Register `MAP` and `AQ` amended (Changes in 2.0).
+
+### DEC-174 — Baseline validation, round 5: handbook
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 5: `HBK`)
+- **Decision:** (1) Success stories are Must as a whole: submission (FR-HBK-016, approved during the PRD review), only for verified groups (FR-HBK-017), display on the school page and in the handbook (FR-HBK-018), no star ratings (FR-HBK-021); FR-HBK-001 and FR-HBK-019 rely on them. (2) The MVP handbook matches the scope of M3 in Vision & Scope §4.1: articles linked to solution groups (FR-HBK-002, needed by the article page FR-HBK-003), articles submitted by school representatives and reviewed by editors (FR-HBK-007) and their credit after a change of representative (FR-HBK-010), star ratings of articles (FR-HBK-020) and sharing (FR-HBK-023) are Must. (3) FR-HBK-014 and FR-HBK-019 apply when demonstrator mode is on (FR-ACC-038). (4) All other handbook rules are confirmed unchanged.
+- **Rationale:** Validation with the product owner; register priorities aligned with Vision & Scope.
+- **Consequences:** Register `HBK` amended (Changes in 2.0).
+
+### DEC-175 — Baseline validation, round 6: feedback board and contact form
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 6: `FBK`)
+- **Decision:** (1) The core of M4 is Must: the public board list (FR-FBK-011), public opinion counts (FR-FBK-016), the moderator's photo check (FR-FBK-006), rate limits and flags with one decision per flagged report (FR-FBK-030, FR-ADM-009), the visitor's optional email and the emails it receives (FR-FBK-004, FR-NOTIF-025, approved during the PRD review), rejection reasons, private replies and "My reports" (FR-FBK-010, FR-FBK-021, FR-FBK-024), which FR-FBK-033 and FR-ADM-012 rely on. (2) Need / Support connections are kept and Must (FR-FBK-018, FR-NOTIF-029, FR-NOTIF-051), so that FR-FBK-017 has its purpose. (3) The private contact form is Must (FR-FBK-027, FR-FBK-028, FR-ADM-015, FR-HOME-009) as the channel for schools wishing to take part; in demonstrator mode it stays limited by NFR-001. (4) Sharing of reports is Must, like articles (FR-FBK-013, FR-HBK-023). (5) FR-FBK-031 applies when demonstrator mode is on (FR-ACC-038). (6) All other rules are confirmed: reports without an account, moderation before publication, the "Unverified report" label, four opinions, no comments, public follow-up statuses; the 7-day first-reply target stays Should.
+- **Rationale:** Validation with the product owner; the public board, the submitter's feedback loop and the protection of personal data in photos must be complete in the MVP.
+- **Consequences:** Register `FBK`, `ADM`, `HOME` and `NOTIF` rows amended (Changes in 2.0).
+
+### DEC-176 — Baseline validation, round 7: personal dashboard
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 7: `DASH`)
+- **Decision:** (1) The content of M6 described in Vision & Scope §4.1 is Must: the linked-school block and the dashboard without a linked school (FR-DASH-004, FR-DASH-006, FR-DASH-007); response scenarios (FR-DASH-008, FR-DASH-009, FR-DASH-010, FR-DASH-014) and the editorial tools for guidance texts (FR-ADM-016); the daily recommendation (FR-DASH-011, FR-DASH-013, FR-ADM-019); alerts (FR-DASH-016 to FR-DASH-019, FR-NOTIF-031 to FR-NOTIF-033) with email settings (FR-NOTIF-004); the notification list (FR-DASH-020), which FR-NOTIF-002 and FR-NOTIF-030 rely on. The block order (FR-DASH-003) stays Should and is settled in the wireframes. (2) The rule table selecting daily recommendations stays fixed in code in every mode; editors change the wording only (FR-ADM-019, `DEC-167`); revisited at the pilot. (3) FR-DASH-024 applies when demonstrator mode is on (FR-ACC-038). (4) All other dashboard rules are confirmed unchanged.
+- **Rationale:** Validation with the product owner; register priorities aligned with Vision & Scope and FR-DASH-024.
+- **Consequences:** Register `DASH`, `ADM` and `NOTIF` rows amended (Changes in 2.0).
+
+### DEC-177 — Baseline validation, round 8: school-to-school help
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 8: `HELP`)
+- **Decision:** (1) The core of the help-request flow is Must: the note explaining the need (FR-HELP-006), the limits on pending requests (FR-HELP-007), the request states (FR-HELP-010), the transfer to a new representative (FR-HELP-013), the list in "My school" where the receiving school answers (FR-HELP-014), the notifications (FR-HELP-015) and the absence of any public list or badge (FR-HELP-017). (2) Escalation to operators after 14 days without an answer is Must (FR-HELP-011, FR-HELP-016, FR-NOTIF-023, FR-NOTIF-024), as Vision & Scope §3.1 gives operators this duty. (3) Editing and withdrawing a help offer is Must (FR-HELP-003). Expiry after 30 days (FR-HELP-012) and the withdrawal and expiry notices (FR-NOTIF-022) stay Could. (4) FR-HELP-018 applies when demonstrator mode is on (FR-ACC-038). (5) All other rules are confirmed: requests by representatives only, on verified groups, email exchange on acceptance only, operators never see the emails, no automatic matching.
+- **Rationale:** Validation with the product owner; the M7 flow must be complete in the MVP.
+- **Consequences:** Register `HELP` and `NOTIF` rows amended (Changes in 2.0).
+
+### DEC-178 — Baseline validation, round 9: public home
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 9: `HOME`)
+- **Decision:** (1) The content of M1 described in Vision & Scope §4.1 is Must: the health text of the headline station (FR-HOME-012) and the pollution banner (FR-HOME-014), the infographic (FR-HOME-016, approved during the PRD review), the three highlights (FR-HOME-018 to FR-HOME-020), the editing tools for the home text blocks (FR-HOME-023), the "Join" call to action (FR-HOME-008), and the rules that the home is the same for everyone (FR-HOME-004) and lists stations without a station map (FR-HOME-015). The section order (FR-HOME-005) stays Should and is settled in the wireframes. FR-HOME-013 is covered by FR-AQ-019. (2) The about block names no partner organisation: the platform "grew out of research on air pollution in Hanoi carried out in 2025", consistent with the legal About page; Vision & Scope keeps the background as an internal document. (3) The demonstrator sentence of FR-HOME-007, the empty highlights of FR-HOME-018 and FR-HOME-024 apply when demonstrator mode is on (FR-ACC-038). (4) All other home rules are confirmed unchanged.
+- **Rationale:** Validation with the product owner; avoid implying an affiliation before any agreement (`DEC-003`, CON-004).
+- **Consequences:** Register `HOME` amended (Changes in 2.0).
+
+### DEC-179 — Baseline validation, round 10: notifications and staff tools
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 10: `NOTIF`, `ADM`)
+- **Decision:** (1) Raised to Must: the rows Must rows rely on — audit log (FR-ADM-040 to FR-ADM-042), routing and notification of staff items (FR-NOTIF-034 to FR-NOTIF-036, FR-ADM-051), conflict of interest in queues (FR-ADM-004, FR-ADM-005, FR-ADM-052), Sample marking (FR-ADM-038); privacy and legal rows — unsubscribe links (FR-NOTIF-005), suspended and deleted accounts (FR-NOTIF-014, FR-NOTIF-015), no notifications to a school's general email (FR-NOTIF-044), staff shown by role name (FR-ADM-043), account search and reasons (FR-ADM-022, FR-ADM-023); workflow notifications (FR-NOTIF-010, FR-NOTIF-012, FR-NOTIF-017, FR-NOTIF-019, FR-NOTIF-027, FR-NOTIF-045); staff tools (FR-ADM-006, FR-ADM-010, FR-ADM-013, FR-ADM-014, FR-ADM-018, FR-ADM-020, FR-ADM-025, FR-ADM-026, FR-ADM-031, FR-ADM-032, FR-ADM-037, FR-ADM-053); the analytics page, CSV export, status page and failure alerts (FR-ADM-044, FR-ADM-046, FR-ADM-048, FR-ADM-049). (2) Could rows stay Could; the umbrella rows FR-ADM-008 and FR-ADM-016 cover the actions of the rows included in the release. (3) The confirmation methods of FR-ACC-024 (round 2) and FR-ADM-026 are merged into one list: phone call to the school's public number, email from the school's general address or official domain, official letter or letter from the head of school, meeting in person, other. (4) FR-ADM-037 applies when demonstrator mode is on (FR-ACC-038). The operators' first-reply reminders (FR-NOTIF-038) stay Should, like the 7-day target (`DEC-175`).
+- **Rationale:** Validation with the product owner; the modules already in the MVP need these tools and notifications to run; the round-2 list had been written without checking FR-ADM-026.
+- **Consequences:** Register `NOTIF`, `ADM` and FR-ACC-024 amended (Changes in 2.0).
+
+### DEC-180 — Baseline validation, round 11: non-functional requirements
+- **Date:** 2026-11-27
+- **Closes:** — (requirements validation, round 11: `NFR`)
+- **Decision:** (1) The rewrite starts from an empty database; no data is migrated from the discarded code (the school list is imported again, FR-ADM-027). Rows written for the old code become general rules: the schema never holds users' health status, birth date, sex or phone (NFR-007); no hash migration (NFR-017); no secret in the repository, secret scanning in CI, first administrator with a one-time password (NFR-026); "the map library" instead of a named library (NFR-044); no fictitious data attached to real schools in any environment (FR-ADM-039); notes about the existing code removed. (2) Hosting is written provider-neutral: a managed host in the Singapore region on the team's .org or .com domain (NFR-032, amends `DEC-120`); the provider, and the cookie set-up across the frontend and backend domains (NFR-018), are chosen in ADRs. (3) Raised to Must: data requests (NFR-010), rate limits (NFR-021), uploads (NFR-023), CSV safety (NFR-024), no third-party hosts (NFR-009), breach procedure (NFR-011), blocked addresses (NFR-028), anonymisation (NFR-059), monitoring (NFR-035), automated tests in CI (NFR-039), WCAG 2.2 AA target (NFR-041), Vietnamese sorting and date formats (NFR-048, NFR-049), values computed on display (NFR-013, NFR-060) and air-quality history (NFR-014). Performance targets (NFR-044) stay Should and are measured at the pilot. (4) NFR-001, NFR-002, NFR-031, NFR-034, NFR-055 and NFR-058 apply when demonstrator mode is on (FR-ACC-038); NFR-042 applies in every mode. (5) NFR-001 and NFR-012 are annotated with `DEC-169` (approved during the PRD review).
+- **Rationale:** Validation with the product owner; requirements made independent of the discarded code and of a hosting provider.
+- **Consequences:** Register `NFR` amended (Changes in 2.0); ADRs to write: hosting provider, session cookies across domains, email provider.
+
+### DEC-181 — Consistency corrections before baseline 2.0
+- **Date:** 2026-11-27
+- **Closes:** — (baseline 2.0 consistency review)
+- **Decision:** (1) In demonstrator mode the contact form is open but accepts only test accounts and allow-listed email addresses (NFR-001, `DEC-175`); FR-ACC-038 is the only switch — the closed-by-default form of `DEC-169` belonged to the discarded code. (2) Raised to Must: the linked school set from the school page (FR-MAP-026), the recorded dates of feedback reports, which now define the first reply (FR-FBK-023; the 7-day target FR-FBK-022 stays Should), the hourly air-quality history (FR-AQ-022) and overdue marks in queues (FR-ADM-007). The state *expired* of FR-HELP-010 exists only when FR-HELP-012 is built; FR-HELP-012 and FR-NOTIF-022 stay Could. (3) FR-ACC-032, FR-ACC-036, FR-ADM-028, FR-ADM-033 to FR-ADM-036, FR-ADM-038, FR-NOTIF-046 and FR-NOTIF-047 apply when demonstrator mode is on; FR-DASH-011 and FR-ADM-044 say "in demonstrator mode". NFR-004, NFR-037 and NFR-040 are rules of the demonstrator phase, not of the mode; NFR-004 holds until an organisation takes the data-controller role at the pilot gate, and NFR-037 lists the go-live checks of the rewrite (`DEC-180`). (4) FR-ACC-038 names the main mechanisms; the rows tagged "Applies when demonstrator mode is on" form the complete set. (5) One confirmation-method list everywhere (FR-ACC-024, FR-ADM-026, domain model E04, `DEC-179`): phone call to the school's public number, email from the school's general address or official domain, official letter or letter from the head of school, meeting in person, other; the note is optional and required when the method is "other". (6) Stepping down and deletion requests of suspended accounts go to the team's contact address given in the privacy notice, or through the contact form (`DEC-171`); a request received by email is entered by an administrator as a contact message of the matching type, like data requests (NFR-010); the roles and permissions matrix and the domain model (E35, §4.16) are amended. (7) The about block in the domain model (E27) names no partner organisation and shows the demonstrator sentence only in demonstrator mode (`DEC-178`). (8) *Demonstrator mode* is defined in the glossary and in Vision & Scope §4.2; wording that describes switchable behaviour says "in demonstrator mode" in the register, the roles and permissions matrix and the domain model. (9) Earlier decisions changed by later ones carry an "Amended by" line (`DEC-058`, `DEC-113`, `DEC-120`, `DEC-124`, `DEC-131`, `DEC-149`, `DEC-151`, `DEC-169`, `DEC-171`). (10) The privacy notice states the backup retention of the host, set in the hosting ADR, instead of 89 days (NFR-005). (11) The home shows no statistics in demonstrator mode and only real counts in every mode (FR-HOME-024); the maintenance window of NFR-034 applies in every mode. (12) References to the discarded code are removed from FR-HOME-010, the introductions of areas `NOTIF` and `ADM`, the domain model and the README; the "Source statements not carried over" tables are kept as history. (13) Versions: glossary Draft 3.0; roles and permissions and domain model Draft 2.0; the gap analysis, the MVP and roadmap v1.0 and the go-live runbook are marked Superseded (`DEC-170`).
+  (14) The contact-message type "request about my data" becomes "request about my account or data": it also covers stepping down as representative and deletion requests of suspended accounts, and stays handled by administrators only (`DEC-144`). (15) The documents are approved as baseline 2.0 (glossary 3.0).
+- **Rationale:** Consistency review before baselining the documents as version 2.0 (findings V-01 to V-21); each finding decided by the product owner.
+- **Consequences:** Register, glossary, Vision & Scope, roles and permissions, domain model and README amended (Changes in 2.0 / 3.0); `DEC-058`, `DEC-113`, `DEC-120`, `DEC-124`, `DEC-131`, `DEC-149`, `DEC-151`, `DEC-169` and `DEC-171` annotated.
 
 ---
 

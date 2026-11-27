@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.0 | Product owner | 2026-11-27 |
+| Approved | 3.0 | Product owner | 2026-11-27 |
+
+**Changes in 3.0** (`DEC-181`): *demonstrator mode* added; *demonstrator*, *sample data*, *test account*, *participating school* and *daily recommendation* refer to demonstrator mode where they describe switchable behaviour.
 
 **Changes in 2.0** (`DEC-157`, `DEC-166`): *submission* no longer includes the school situation; *account* states the test-account exception; *alert* also appears in the notification list; *group update*, *guidance text*, *contact message* and *flag* added.
 
@@ -46,9 +48,10 @@ everyone. This glossary separates them.
 |---|---|---|---|
 | **AirConnect Hanoi** | The product: a web platform connecting Hanoi schools to reduce the impact of air pollution on children's health. | Hanoi Airconnect (provisional) | `DEC-014` |
 | **Module** | One functional part of the product, numbered M1–M7 (see *public home*, *school map*, *handbook*, *feedback board*, *school submission and review*, *personal dashboard*, *school-to-school help*). Replaces the page numbers of the sources. | Trang 0–4 | `DEC-004`; Vision & Scope §4.1 |
-| **Demonstrator** | The first release: all modules working with real schools (public information only), sample content and test accounts, for review by the partner. | — | `DEC-002`, `DEC-025` |
+| **Demonstrator** | The first release: all modules working with real schools (public information only), sample content and test accounts, for review by the partner. Built as the base of the real product (SC-6); its demonstrator-only mechanisms form *demonstrator mode*. | — | `DEC-002`, `DEC-025`, `DEC-170` |
+| **Demonstrator mode** | The configuration switch that groups the demonstrator-only mechanisms — labelled test accounts, demonstration sessions, Sample labels, the demonstrator band, forms limited to test accounts and allow-listed addresses, the email allow-list, no indexing — and that is switched off when the platform opens to real users. | — | FR-ACC-038, `DEC-171`, SC-6 |
 | **Pilot** | A possible later release with volunteer schools and real users. Requires a new decision. | Giai đoạn thí điểm | `D1:L0292–L0294`; `DEC-002` |
-| **Sample data** | Fictitious data used in the demonstrator (e.g. articles, recommendations, figures). Always visibly labelled as sample. Never attached to a real school, except the data of a live-demonstration session, which is deleted at its end. | — | `DEC-002`, `DEC-025`, `DEC-106`, `DEC-133` |
+| **Sample data** | Fictitious data used in demonstrator mode (e.g. articles, recommendations, figures). Always visibly labelled as sample. Never attached to a real school, except the data of a live-demonstration session, which is deleted at its end. | — | `DEC-002`, `DEC-025`, `DEC-106`, `DEC-133` |
 | **Demonstration session** (live demonstration) | A period opened by an administrator in which test accounts act on chosen real schools; everything created is tagged and shown only to test accounts and staff, and deleted by "End and delete" except the session log. | — | `DEC-106`, `DEC-107`, `DEC-115` |
 
 ## 2. People, accounts and roles
@@ -59,7 +62,7 @@ everyone. This glossary separates them.
 | **Account** | A personal sign-in for one person aged 16 or older. One account per person; exception: team members also hold labelled *test accounts*, each with its own email address. | Tài khoản | `DEC-010`, `DEC-013`, `DEC-166` |
 | **General user** | A person with an account and no other role: pupils aged 16+, parents, teachers, school staff. Default role of every account. | Tài khoản Student | `D1:L0127`; `DEC-010` |
 | **Role** | A set of permissions granted to an account by an administrator, on top of *general user*. | — | `DEC-010` |
-| **Test account** | A labelled account, created by an administrator, held by the team or given to partner reviewers to use the demonstrator; the online forms accept only test accounts or an allow-listed email address. | — | `DEC-002`, `DEC-118`, `DEC-134`, `DEC-153` |
+| **Test account** | A labelled account, created by an administrator, held by the team or given to partner reviewers to use the demonstrator; in demonstrator mode the forms accept only test accounts or an allow-listed email address. | — | `DEC-002`, `DEC-118`, `DEC-134`, `DEC-153` |
 | **Partner reviewer** | A person from a partner who explores the demonstrator with a non-staff test account; representative and staff roles are shown to them in guided demonstrations. | — | `DEC-108` |
 | **School representative** | Role granted to a person for one specific school. Reports that school's progress and difficulties, sends and answers help requests and writes help offers. A school can have several representatives over time. | Người phụ trách vấn đề ô nhiễm không khí của trường; tài khoản School | `D1:L0128`; `DEC-010` |
 | **Staff** | Collective name for people with a staff role (*editor*, *moderator*, *operator*, *administrator*). | Ban Quản lý website (BQL), Ban Điều hành, admin | `D1:L0186–L0197`; `DEC-010` |
@@ -80,7 +83,7 @@ everyone. This glossary separates them.
 | **School** | A primary, lower-secondary or upper-secondary school in Hanoi. | Trường học | `DEC-005` |
 | **School level** | Primary (tiểu học), lower-secondary (THCS) or upper-secondary (THPT). | Cấp học | `DEC-005` |
 | **Ownership type** | Public (công lập), private (tư thục) or international (quốc tế). Separate from *school level*. | Loại hình | `D3:L0034`; `DEC-005` |
-| **Participating school** | A school for which a school representative has accepted an invitation. It stays participating while it temporarily has no representative; within a demonstration session, a school with a test representative counts as participating. Only participating schools appear on the school map (demonstrator exception: `DEC-025`). | — | `DEC-006`, `DEC-023`, `DEC-134` |
+| **Participating school** | A school for which a school representative has accepted an invitation. It stays participating while it temporarily has no representative; within a demonstration session, a school with a test representative counts as participating. Only participating schools appear on the school map (exception in demonstrator mode: `DEC-025`, FR-SCH-024). | — | `DEC-006`, `DEC-023`, `DEC-134` |
 | **Official school list** | The list of schools registered with the Hanoi Department of Education and Training (Sở GD&ĐT), imported when a partner provides it. | Các trường đăng ký với Sở GD&ĐT | `D1:L0076`; `DEC-006` |
 | **Ward / commune** | Lowest administrative unit (phường / xã); Hanoi has 126 since 2025-07-01. Used for locations instead of districts. | Phường / xã | `CON-003` |
 | **School situation** | Baseline facts about a school's conditions, in six items: classrooms with an air purifier, monitoring method, indoor exercise facilities, written air-quality policy, aggregate number of sensitive pupils, difficulties and support needs. Reviewed; visible only to moderators, operators and the school's own representatives; never public. | Hiện trạng trường | `D2:L0020`, `D2:L0023`, `D3:L0056–L0063`; `DEC-011`, `DEC-024` |
@@ -131,7 +134,7 @@ everyone. This glossary separates them.
 | **Community standards** | The rules a feedback report must respect to be published: no personal data, no insults, no naming of individuals, no advertising, on topic, not a duplicate. | Tiêu chuẩn cộng đồng | `D1:L0101`; `DEC-069` |
 | **Opinion** | The functional reaction a signed-in user can give to a published feedback report, one per report: **Support** (can help), **Need** (has the same need), **Innovate** (finds the idea interesting), **I have seen this too**. Counts are public. | Opinion | `D1:L0107–L0111`; `DEC-070`, `DEC-071` |
 | **Flag** | A signed-in user's signal to moderators that a published feedback report may break the community standards. One per user and report; the flagger is not shown to moderators; a report's open flags get one moderation decision (keep or unpublish, with a reason). | — | `DEC-145`, `DEC-163` |
-| **Contact message** | A private message sent through the contact form, separate from the feedback board, with a type: website problem, school wishing to take part, general question, request about my data, other. Handled in the administrators' queue (*new*, *answered*, *closed*); requests about one's own data stay with administrators. | — | `DEC-068`, `DEC-111`, `DEC-144`, `DEC-163` |
+| **Contact message** | A private message sent through the contact form, separate from the feedback board, with a type: website problem, school wishing to take part, general question, request about my account or data, other. Handled in the administrators' queue (*new*, *answered*, *closed*); requests about one's own data stay with administrators. | — | `DEC-068`, `DEC-111`, `DEC-144`, `DEC-163` |
 | **Progress summary** | The public note on a feedback report showing what the operators have done and plan to do. | Tóm tắt tiến độ | `D1:L0121`, `D1:L0124` |
 
 ## 8. Personal dashboard and help
@@ -140,7 +143,7 @@ everyone. This glossary separates them.
 |---|---|---|---|
 | **Personal dashboard** | The page every signed-in user lands on after signing in (module M6); it shows the linked school's information when the user has one. | Dashboard cá nhân | `D1:L0134–L0137` |
 | **Linked school** | The school a general user chooses to follow. Not shown to other users or to schools; visible to administrators (FR-ADM-022). | Trường liên kết | `D1:L0135`; `DEC-011` |
-| **Daily recommendation** | Advice for the day, combining the school situation, research-team recommendations and the current pollution level. Sample content in the demonstrator. | Khuyến nghị hằng ngày | `D3:L0093–L0100`; `DEC-004` |
+| **Daily recommendation** | Advice for the day, combining the school situation, research-team recommendations and the current pollution level. Sample content in demonstrator mode. | Khuyến nghị hằng ngày | `D3:L0093–L0100`; `DEC-004` |
 | **Guidance text** | Editor-written text shown with air-quality information: the health advice for each VN_AQI level, the general response scenario for each pollution level and the daily-recommendation texts. Previous versions are kept; labelled "Draft — not yet reviewed by experts" until an administrator records the expert review. Daily-recommendation texts have fixed keys set by the coded rules; editors change only their wording. | — | `DEC-113`, `DEC-157`, `DEC-162`, `DEC-167` |
 | **Research-team recommendations** | Reference advice per pollution level and school situation, authored by the research team. Not yet written. | Khuyến nghị từ nhóm nghiên cứu | `D2:L0064` |
 | **Alert** | A notification to a user with a linked school when the nearest station reaches the fourth level (≥ 151) or the sixth level (≥ 301) of its index: an item in the notification list, a banner on the dashboard, at any hour while the level lasts, and, only if the user opted in, an email (at most one per threshold per day, sent only 06:00–18:00 Hanoi time). | Cảnh báo; thông báo | `D3:L0100`; `DEC-080`, `DEC-099`, `DEC-134`, `DEC-157` |

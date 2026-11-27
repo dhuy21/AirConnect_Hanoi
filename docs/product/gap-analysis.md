@@ -4,6 +4,8 @@
 |---|---|---|---|
 | Approved | 1.0 | Product owner | 2026-11-27 |
 
+> **Superseded** (`DEC-170`): describes the discarded code; kept for traceability.
+
 This document is a snapshot. It compares the code at commit `a105153` (staging)
 with [`requirements-register.md`](requirements-register.md) v1.2,
 [`roles-and-permissions.md`](roles-and-permissions.md) v1.0 and

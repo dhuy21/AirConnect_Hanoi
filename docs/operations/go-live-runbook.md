@@ -4,6 +4,8 @@
 |---|---|---|---|
 | Draft | 0.1 | Product owner | 2026-11-27 |
 
+> **Superseded** (`DEC-170`): describes the discarded code; kept for traceability.
+
 How to deploy the P0 hotfixes of the [gap analysis](../product/gap-analysis.md)
 safely to **staging**, then **production**, and the go-live checklist of
 `DEC-131` / NFR-037. Commands target Railway from a developer machine, always

@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.0 | Product owner | 2026-11-27 |
+| Approved | 2.0 | Product owner | 2026-11-27 |
+
+**Changes in 2.0** (`DEC-181`): stepping down and deletion requests of suspended accounts are sent to the team's contact address or through the contact form, and requests received by email are entered by an administrator (rule 10, ACC rows, Q-18, Q-20; `DEC-171`); "in demonstrator mode" for switchable behaviour (rules 11–12, footnotes).
 
 This document states who may do and see what on the platform. It is the basis
 for the server-side permission checks and their tests: permissions are checked
@@ -34,9 +36,9 @@ defined in [`glossary.md`](glossary.md).
 7. **Conflict of interest.** Nobody reviews, moderates or follows up items of the school they represent; an administrator who represents a school does not edit that school's record directly (moderator review instead); moderators and operators do not handle feedback reports whose related school is the one they represent (FR-ACC-019, FR-ADM-004, FR-ADM-005, FR-ADM-052, `DEC-138`).
 8. **Self-actions.** Any staff member may give up their own staff role, except the last administrator; the last administrator cannot delete their own account; an administrator may grant themselves staff roles, logged; nobody requests or assigns the representative role to themselves (FR-ACC-020, FR-ACC-023, FR-ACC-033, `DEC-137`).
 9. **Work queues.** Acting on an unassigned queue item takes it; a taken item can be acted on only by its assignee — other holders reassign it first (FR-ADM-003, FR-ADM-051, `DEC-152`).
-10. **Suspended accounts.** A suspended account cannot sign in (it sees a suspension message), keeps its roles and published content, and may request deletion through the contact form; reinstatement restores everything (FR-ACC-035, NFR-019, `DEC-151`).
-11. **Test accounts, partner reviewers, online forms.** Administrators create and label test accounts; only staff mark items as *Sample*; partner reviewers hold labelled non-staff test accounts; in the online demonstrator, forms are limited to test accounts and allow-listed emails (NFR-001, `DEC-108`, `DEC-118`, FR-ACC-036, `DEC-153`).
-12. **Demonstration sessions.** Inside a session every role keeps its matrix limits; only the test accounts chosen for the session see its data; the representative role exists in the demonstrator only inside a session; the session log is read by administrators (FR-ADM-035, `DEC-115`, `DEC-146`).
+10. **Suspended accounts.** A suspended account cannot sign in (it sees a suspension message), keeps its roles and published content, and may request deletion by writing to the team's contact address given in the privacy notice or through the contact form — a request received by email is entered by an administrator as a contact message, like data requests; reinstatement restores everything (FR-ACC-035, NFR-019, `DEC-151`, `DEC-171`).
+11. **Test accounts, partner reviewers, online forms.** Administrators create and label test accounts; only staff mark items as *Sample*; partner reviewers hold labelled non-staff test accounts; in demonstrator mode, forms are limited to test accounts and allow-listed emails (NFR-001, `DEC-108`, `DEC-118`, FR-ACC-036, `DEC-153`).
+12. **Demonstration sessions.** Inside a session every role keeps its matrix limits; only the test accounts chosen for the session see its data; in demonstrator mode the representative role exists only inside a session; the session log is read by administrators (FR-ADM-035, `DEC-115`, `DEC-146`).
 13. **Privacy invariants.** No user sees another user's personal information, except the two consented email exchanges; reviewers and handlers are shown to schools and submitters by role name only; audit entries never contain Need / Support identities or visitor emails (FR-ACC-011, FR-NOTIF-040, FR-ADM-043, `DEC-142`).
 
 ## 3. Action matrix
@@ -58,7 +60,7 @@ defined in [`glossary.md`](glossary.md).
 | Own email — change | n/a | ✓⁴ | inh | inh | inh | inh | inh | FR-ACC-034, FR-ACC-006, FR-ACC-007, DEC-150 |
 | Own linked school — set / change / remove | — | ✓ | inh | inh | inh | inh | inh | FR-ACC-010, FR-MAP-026, FR-DASH-007, FR-ACC-002 |
 | Own account — delete | n/a | ✓ | inh | inh | inh | inh | inh⁵ | FR-ACC-029, FR-ACC-020, FR-ACC-033, DEC-137 |
-| Own account while suspended — request deletion (contact form) | n/a | ✓ | inh | inh | inh | inh | inh | FR-ACC-035, DEC-151 |
+| Own account while suspended — request deletion (contact address or contact form) | n/a | ✓ | inh | inh | inh | inh | inh | FR-ACC-035, DEC-151, DEC-171 |
 | Other accounts — view account data | — | — | — | — | — | — | ✓⁶ | FR-ACC-011, FR-ACC-027, FR-ADM-022, DEC-135, DEC-140 |
 | Accounts — search by email | — | — | — | — | — | — | ✓ | FR-ADM-022, DEC-135, DEC-140 |
 | Staff roles — grant to another person | — | — | — | — | — | — | ✓ | FR-ACC-017, FR-ADM-021, DEC-010 |
@@ -72,13 +74,13 @@ defined in [`glossary.md`](glossary.md).
 | Representative and invitation per school — view state | — | — | — | — | — | — | ✓ | FR-ADM-024, DEC-135 |
 | Representative invitation — accept | ✓⁸ | ✓⁸ | — | inh⁸ | inh⁸ | inh⁸ | inh⁸ | FR-ACC-022, FR-ACC-025, FR-ACC-019 |
 | Representative role — request or assign to oneself | — | — | — | — | — | — | — | FR-ACC-023, DEC-016 |
-| Representative role — ask to step down (contact form) | — | — | own | — | — | — | — | FR-ACC-037, DEC-149 |
+| Representative role — ask to step down (contact address or contact form) | — | — | own | — | — | — | — | FR-ACC-037, DEC-149, DEC-171 |
 | Representative role — remove | — | — | — | — | — | — | ✓⁹ | FR-ACC-026, FR-ACC-037, DEC-135, DEC-149 |
 | Another account — suspend / reinstate (reason recorded) | — | — | — | — | — | — | ✓¹⁰ | FR-ACC-030, FR-ACC-035, FR-ADM-021, FR-ADM-023, DEC-117, DEC-135, DEC-151 |
 | Another account — delete (reason recorded) | — | — | — | — | — | — | ✓ | FR-ACC-030, FR-ADM-021, FR-ADM-023, DEC-021, DEC-135 |
 | Test account — create and label | — | — | — | — | — | — | ✓ | FR-ACC-032, FR-ACC-036, FR-ACC-008, DEC-108, DEC-153 |
 
-1. Age 16 or older (FR-ACC-004), email confirmed before use (FR-ACC-006); in the online demonstrator, test accounts only (NFR-001, DEC-118).
+1. Age 16 or older (FR-ACC-004), email confirmed before use (FR-ACC-006); in demonstrator mode, test accounts only (NFR-001, DEC-118).
 2. A suspended account cannot sign in; it sees a suspension message (FR-ACC-035, DEC-151).
 3. Current password required (FR-ACC-034).
 4. The new address is verified before it replaces the old one (FR-ACC-034, FR-ACC-006).
@@ -219,7 +221,7 @@ defined in [`glossary.md`](glossary.md).
 | Contact message — handle (states *new / answered / closed*, reply) | — | — | — | ✓⁸⁹ | ✓⁸⁹ | ✓⁸⁹ | ✓⁹ | FR-ADM-015, FR-NOTIF-035, DEC-111, DEC-144 |
 | Contact message — pass to the operators', moderators' or editors' queue | — | — | — | — | — | — | ✓ | FR-ADM-015, DEC-111, DEC-135, DEC-144 |
 
-1. Online demonstrator: a form used without signing in is accepted only with an email address on the team's allow-list; signed-in use is by test accounts only (NFR-001, DEC-118, DEC-134); rate limits NFR-021.
+1. In demonstrator mode: a form used without signing in is accepted only with an email address on the team's allow-list; signed-in use is by test accounts only (NFR-001, DEC-118, DEC-134); rate limits NFR-021.
 2. Not for reports whose related school is the one the staff member represents (FR-ADM-052, DEC-138).
 3. Answered Agree / Decline in the notification; emails are exchanged and recorded as consent only when both users agree; no reminder; a decline is final (FR-NOTIF-051, NFR-006, DEC-154).
 4. Routed by the system to the submitter's "My reports" or contact email; the account behind the report is not shown (DEC-143).
@@ -313,12 +315,12 @@ defined in [`glossary.md`](glossary.md).
 | Object — action | Visitor | General user | School rep | Editor | Moderator | Operator | Administrator | Source |
 |---|---|---|---|---|---|---|---|---|
 | Online demonstrator — read | ✓ | ✓ | inh | inh | inh | inh | inh | NFR-001, NFR-002, DEC-118 |
-| Registration / feedback form / contact form in the online demonstrator — use | ✓¹ | ✓¹ | inh | inh | inh | inh | inh | NFR-001, DEC-118, DEC-134 |
+| Registration / feedback form / contact form in demonstrator mode — use | ✓¹ | ✓¹ | inh | inh | inh | inh | inh | NFR-001, DEC-118, DEC-134 |
 | Request about one's own data (access, correction, deletion, withdrawal) — send | ✓³ | ✓³ | inh | inh | inh | inh | inh | NFR-010, FR-FBK-027, DEC-156 |
 | Request about one's own data — answer | — | — | — | — | — | — | ✓² | NFR-010, FR-ADM-015, DEC-140, DEC-144 |
 | Any request — permission checked on the server; role removal or suspension refuses existing tokens at once | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | NFR-019, DEC-124 |
 
-1. Online demonstrator: a form used without signing in is accepted only with an allow-listed email; signed-in use is by test accounts only (NFR-001, DEC-118, DEC-134); rate limits NFR-021.
+1. In demonstrator mode: a form used without signing in is accepted only with an allow-listed email; signed-in use is by test accounts only (NFR-001, DEC-118, DEC-134); rate limits NFR-021.
 2. May open that person's account data, including age-confirmation and consent records (DEC-140, DEC-144).
 3. Through the contact form, or by email to the address in the privacy notice, which is not limited to test accounts (NFR-010, DEC-156).
 
@@ -387,9 +389,9 @@ defined in [`glossary.md`](glossary.md).
 | Q-15 | `DEC-147` | Only moderators unpublish; operators reopen only *resolved* / *cannot be resolved now* reports, never rejected ones (FR-ADM-053). |
 | Q-16 | `DEC-147` | Nobody edits a feedback report's text. |
 | Q-17 | `DEC-148` | Analytics page for administrators and operators; CSV export for administrators only. |
-| Q-18 | `DEC-149` | A representative asks to step down via the contact form; an administrator removes the role; access ends at once (FR-ACC-037). |
+| Q-18 | `DEC-149` | A representative asks to step down by writing to the team's contact address or via the contact form (`DEC-171`); an administrator removes the role; access ends at once (FR-ACC-037). |
 | Q-19 | `DEC-150` | Every user views all own data and changes display name, password (current required) and email (verified) (FR-ACC-034). |
-| Q-20 | `DEC-151` | A suspended account cannot sign in, keeps roles and content, may request deletion; reinstatement restores everything (FR-ACC-035). |
+| Q-20 | `DEC-151` | A suspended account cannot sign in, keeps roles and content, may request deletion by writing to the team's contact address or via the contact form (`DEC-171`); reinstatement restores everything (FR-ACC-035). |
 | Q-21 | `DEC-152` | Acting on an unassigned item takes it; only the assignee acts on a taken item (FR-ADM-051). |
 | Q-22 | `DEC-153` | Administrators create and label test accounts; only staff mark items as *Sample* (FR-ACC-036). |
 | Q-23 | `DEC-154` | Need / Support connection: Agree / Decline in the notification, exchange on both agreeing, recorded as consent, no reminder, decline final (FR-NOTIF-051). |

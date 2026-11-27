@@ -4,6 +4,8 @@
 |---|---|---|---|
 | Approved | 1.0 | Product owner | 2026-11-27 |
 
+> **Superseded** (`DEC-170`): describes the discarded code; kept for traceability.
+
 What the first complete demonstrator (the **MVP**) contains, and the order in
 which it is built. Built from
 [`requirements-register.md`](requirements-register.md) v1.2 (priorities),

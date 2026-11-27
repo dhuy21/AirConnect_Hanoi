@@ -13,18 +13,19 @@ conflict is raised in the decision log.
 | Document | Purpose | Status |
 |---|---|---|
 | [`sources/`](sources/README.md) | Original requirement documents (line-numbered extractions) and their analysis. Evidence only, not requirements. | Complete |
-| [`decision-log.md`](decision-log.md) | Open issues (`ISS-`) and the decisions that close them (`DEC-`). Started first and kept up to date throughout. | Approved v1.3 |
-| [`vision-and-scope.md`](vision-and-scope.md) | Problem, goals and success metrics, users, scope (in / out / later), constraints, risks. | Approved v1.7 |
-| [`glossary.md`](glossary.md) | One agreed meaning per term. | Approved v2.0 |
-| [`requirements-register.md`](requirements-register.md) | Every consolidated requirement with its status, priority and sources. | Approved v1.2 |
-| [`roles-and-permissions.md`](roles-and-permissions.md) | Who may do and see what, by role: general rules, action matrix, visibility of sensitive data. | Approved v1.0 |
-| [`domain-model.md`](domain-model.md) | Entities, attributes, relationships, lifecycles and data classification (logical). | Approved v1.0 |
-| [`gap-analysis.md`](gap-analysis.md) | Snapshot of the code at `a105153` against the register, the roles matrix and the domain model; urgent actions and prioritised work list. | Approved v1.0 |
-| [`mvp-roadmap.md`](mvp-roadmap.md) | MVP scope (all Must rows, modules M1–M7), phases ordered by dependencies, acceptance criteria, later releases. | Approved v1.0 |
+| [`decision-log.md`](decision-log.md) | Open issues (`ISS-`) and the decisions that close them (`DEC-`). Started first and kept up to date throughout. | Approved v2.0 |
+| [`vision-and-scope.md`](vision-and-scope.md) | Problem, goals and success metrics, users, scope (in / out / later), constraints, risks. | Approved v2.0 |
+| [`glossary.md`](glossary.md) | One agreed meaning per term. | Approved v3.0 |
+| [`requirements-register.md`](requirements-register.md) | Every consolidated requirement with its status, priority and sources. | Approved v2.0 |
+| [`roles-and-permissions.md`](roles-and-permissions.md) | Who may do and see what, by role: general rules, action matrix, visibility of sensitive data. | Approved v2.0 |
+| [`domain-model.md`](domain-model.md) | Entities, attributes, relationships, lifecycles and data classification (logical). | Approved v2.0 |
+| [`gap-analysis.md`](gap-analysis.md) | Snapshot of the code at `a105153` against the register, the roles matrix and the domain model; urgent actions and prioritised work list. | Superseded — describes the discarded code (`DEC-170`) |
+| [`mvp-roadmap.md`](mvp-roadmap.md) | MVP scope (all Must rows, modules M1–M7), phases ordered by dependencies, acceptance criteria, later releases. | Superseded — describes the discarded code (`DEC-170`) |
+| [`../operations/`](../operations/) | Operations documents: [go-live runbook](../operations/go-live-runbook.md) for the P0 hotfixes; [WAQI notification draft](../operations/waqi-notification.md). | Runbook: Superseded — describes the discarded code (`DEC-170`); WAQI notification draft: still valid |
 
-Later, once the above are approved: product requirements (PRD), roles and
-permissions matrix, domain model and user flows, wireframes, MVP and roadmap,
-gap analysis against the existing code.
+Later, once the baseline 2.0 is approved: product requirements (PRD), user
+flows, wireframes, architecture decision records (ADRs) and a new MVP and
+roadmap for the rewrite (`DEC-170`).
 
 ## Order of work
 
