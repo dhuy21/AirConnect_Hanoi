@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.2 | Product owner | 2026-11-27 |
+| Approved | 1.3 | Product owner | 2026-11-27 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -1658,6 +1658,7 @@ as a provisional name ("tạm gọi là").
 - **Consequences:** Amends FR-NOTIF-015 for consent records.
   - *Amended by `DEC-160`: rejected or withdrawn reviewable items deleted 30 days after the decision; unsubscribe tokens kept until account deletion; masked addresses in send logs; blocked addresses hashed.*
   - *Amended by `DEC-161`: the test accounts' consent records are deleted by "End and delete".*
+  - *Refined by `DEC-169`: in the demonstrator, data is deleted on request and when the demonstrator ends; these periods apply once real users are admitted.*
 
 ### DEC-127 — Accessibility
 - **Date:** 2026-11-26
@@ -1955,6 +1956,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) A rejected reviewable item can be resent only within the 30 days before it is deleted. (2) Unpublishing a feedback report is final (no republishing or reopening), and the "Facts checked by the platform team" label cannot be removed. (3) Each account can flag a report once, ever; after a "keep" decision it cannot flag that report again. (4) An escalated help request cannot be withdrawn; the operator closes it without a fixed delay. (5) Changing as well as removing a *Need* or *Support* opinion cancels a pending connection request. (6) An approved help offer that is edited is hidden until it is approved again. (7) An editor can republish an unpublished article; an administrator can delete an unpublished article. (8) Deletion-reason categories: at the person's request, breach of the platform's rules, under 16, other. (9) Notices of a role granted or removed and of a suspension or reinstatement are account and security emails and cannot be switched off. (10) PDF documents are accepted only on group updates. (11) When an edit brings back the draft-expert label, the recorded expert details are cleared. (12) Air-quality alerts: one hourly update that goes from below 151 to 301 or above gives one alert, at the highest threshold reached; a period of out-of-date data does not end the "at or above" state, so fresh data still above is not a new crossing; the alert state is kept per account and threshold, not per station, so a change of nearest station does not by itself create an alert.
 - **Rationale:** Direct consequences of `DEC-157`–`DEC-167` (30-day deletion, "nobody edits", "a decline is final", least privilege); fewest alert emails within `DEC-099`.
 - **Consequences:** Notes on FR-ADM-053, FR-FBK-030, FR-HELP-002, FR-HELP-010, FR-NOTIF-051, FR-HBK-006, FR-ADM-017, FR-ADM-023, FR-NOTIF-012, NFR-012, NFR-023; FR-DASH-018 amended; domain model has no remaining gaps.
+
+### DEC-169 — Demonstrator data: deleted on request and when the demonstrator ends
+- **Date:** 2026-11-27
+- **Closes:** — (legal pages, W-06)
+- **Decision:** While the platform is a demonstrator, the privacy notice describes the processing that actually takes place (test accounts, technical logs, map tiles, no tracking cookies) rather than the retention periods of `DEC-126`, whose automatic deletion jobs are not built yet. Data is deleted within 15 days on request (`DEC-156`), and all demonstrator data is deleted when the demonstrator ends. The detailed periods of `DEC-126` apply once the platform opens to real users, and the notice is updated first. The public contact form is closed in the online demonstrator (`CONTACT_FORM_ENABLED`, default off), like registration (`DEC-118`).
+- **Rationale:** A privacy notice must not promise deletions that the system does not perform; the demonstrator holds only test accounts and sample content.
+- **Consequences:** Privacy notice wording (W-06); `DEC-126` applies from the opening to real users.
 
 ---
 

@@ -13,7 +13,7 @@ conflict is raised in the decision log.
 | Document | Purpose | Status |
 |---|---|---|
 | [`sources/`](sources/README.md) | Original requirement documents (line-numbered extractions) and their analysis. Evidence only, not requirements. | Complete |
-| [`decision-log.md`](decision-log.md) | Open issues (`ISS-`) and the decisions that close them (`DEC-`). Started first and kept up to date throughout. | Approved v1.2 |
+| [`decision-log.md`](decision-log.md) | Open issues (`ISS-`) and the decisions that close them (`DEC-`). Started first and kept up to date throughout. | Approved v1.3 |
 | [`vision-and-scope.md`](vision-and-scope.md) | Problem, goals and success metrics, users, scope (in / out / later), constraints, risks. | Approved v1.7 |
 | [`glossary.md`](glossary.md) | One agreed meaning per term. | Approved v2.0 |
 | [`requirements-register.md`](requirements-register.md) | Every consolidated requirement with its status, priority and sources. | Approved v1.2 |
