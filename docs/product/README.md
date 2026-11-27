@@ -20,6 +20,7 @@ conflict is raised in the decision log.
 | [`roles-and-permissions.md`](roles-and-permissions.md) | Who may do and see what, by role: general rules, action matrix, visibility of sensitive data. | Approved v1.0 |
 | [`domain-model.md`](domain-model.md) | Entities, attributes, relationships, lifecycles and data classification (logical). | Approved v1.0 |
 | [`gap-analysis.md`](gap-analysis.md) | Snapshot of the code at `a105153` against the register, the roles matrix and the domain model; urgent actions and prioritised work list. | Approved v1.0 |
+| [`mvp-roadmap.md`](mvp-roadmap.md) | MVP scope (all Must rows, modules M1–M7), phases ordered by dependencies, acceptance criteria, later releases. | Approved v1.0 |
 
 Later, once the above are approved: product requirements (PRD), roles and
 permissions matrix, domain model and user flows, wireframes, MVP and roadmap,
