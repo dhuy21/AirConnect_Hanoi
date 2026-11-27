@@ -106,3 +106,13 @@ test-results/
 # ============================================
 .sentryclirc
 
+# ============================================
+# Product source documents (local working copies)
+# ============================================
+# Original requirement .docx files live at the repo root on the owner's
+# machine only. Their line-numbered text extractions are versioned in
+# docs/product/sources/ instead.
+/*.docx
+# LibreOffice / OpenOffice lock files
+.~lock.*#
+

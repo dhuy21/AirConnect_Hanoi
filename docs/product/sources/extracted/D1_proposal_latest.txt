@@ -1,0 +1,337 @@
+SOURCE FILE: Air pollution for schools in Hanoi (website proposal).docx
+METADATA: | 2026-04-16T19:26:34Z | en-US | 2026-04-16T22:13:52Z | 1 | Air pollution for schools in Hanoi (website proposal) | Normal | 4 | LibreOffice/24.2.7.2$Linux_X86_64 LibreOffice_project/420$Build-2 | 15.0000 | 25 | 11844 | 41840 | 53256 | 333 |
+=====
+L0001: ĐỀ XUẤT DỰ ÁN
+L0002: NỀN TẢNG SỐ KẾT NỐI CỘNG ĐỒNG TRƯỜNG HỌC
+L0003: CHUNG TAY GIẢM THIỂU TÁC ĐỘNG Ô NHIỄM KHÔNG KHÍ ĐỐI VỚI SỨC KHỎE TRẺ EM TẠI HÀ NỘI
+L0004: Đơn vị đề xuất: Nhóm sinh viên liên ngành, từng tham gia UN Volunteers về chủ đề ô nhiễm không khí tại Hà Nội
+L0005: Đối tác hướng tới: UNDP Việt Nam
+L0006: Phạm vi thí điểm: Thành phố Hà Nội
+L0007: Đối tượng thụ hưởng: Trẻ em, học sinh, nhà trường, phụ huynh, cộng đồng giáo dục đô thị
+L0008: # BỐI CẢNH VÀ VẤN ĐỀ ĐẶT RA
+L0009: Dự án về nền tảng số, tạm gọi là Hanoi Airconnect, được hình thành như một phần nối tiếp từ nghiên cứu về ô nhiễm không khí tại Hà Nội do UNDP Việt Nam triển khai, với sự tham gia của đội ngũ UNDP Việt Nam và các tình nguyện viên UNV vào tháng 7 năm 2025. Chính nghiên cứu này là nền tảng và cũng là động lực trực tiếp để nhóm đề xuất nhận thấy rằng, trong bối cảnh hiện nay, việc hình thành một nền tảng số như Hanoi Airconnect là rất cần thiết.
+L0010: Theo các kết quả tổng hợp từ nghiên cứu nói trên, ô nhiễm không khí đang trở thành một trong những rủi ro môi trường và sức khỏe nghiêm trọng nhất tại các đô thị lớn của Việt Nam, đặc biệt là tại Hà Nội. Theo nhiều nghiên cứu y tế và môi trường, trẻ em là nhóm chịu ảnh hưởng nặng nề nhất do hệ hô hấp chưa hoàn thiện, thời gian sinh hoạt ngoài trời nhiều và mức độ phụ thuộc rất lớn vào môi trường học đường.
+L0011: Theo khảo sát thực tế và tổng hợp từ nhiều nguồn, nhiều trường học tại Hà Nội đã chủ động triển khai một số biện pháp thích ứng như: xây dựng kịch bản ứng phó theo mức độ ô nhiễm không khí, lắp đặt máy lọc không khí, tổ chức quan trắc chất lượng không khí, kiểm tra sức khỏe hô hấp định kỳ, hướng dẫn học sinh sử dụng khẩu trang và vệ sinh tai mũi họng đúng cách. Tuy nhiên, các nỗ lực này hiện nay vẫn còn mang tính rời rạc, thiếu liên kết, thiếu một nền tảng chung để tổng hợp, chuẩn hóa và lan tỏa.
+L0012: Cụ thể hơn, các giải pháp kể trên thường chỉ xuất hiện tương đối rõ ở các trường quốc tế hoặc dân lập, nơi học phí hoặc các khoản đóng góp cho nhà trường ở mức trung bình đến cao. Trong khi đó, tại các trường công lập, ngoài các thông báo tức thời hoặc các biện pháp thích ứng ngắn hạn, hầu như chưa có chiến lược hệ thống nào được đưa ra. Nhiều cơ sở giáo dục, kể cả khi có mong muốn triển khai giải pháp, vẫn gặp khó khăn lớn trong việc tiếp cận thông tin đáng tin cậy, dễ hiểu và có thể chuyển hóa thành hành động cụ thể hằng ngày. Về phía nhà trường, nhiều đơn vị mong muốn cải thiện năng lực thích ứng nhưng vấp phải các rào cản về tài chính, nhân sự, thông tin, cơ sở vật chất và thủ tục hành chính.
+L0013: Động lực chính của nhóm làm dự án là mong muốn tạo ra một cầu nối giữa những trường đã có giải pháp về không khí sạch và những trường còn đang thiếu nguồn thông tin đáng tin cậy. Đồng thời, nền tảng số này cũng được kỳ vọng trở thành một kênh hỗ trợ trực tiếp về mặt thông tin, thủ tục hành chính, cũng như kết nối các trường với nguồn lực tài chính, nhân sự và cơ sở vật chất sẵn có trong trường hợp cần thiết. Từ nền tảng này, các trường đã có giải pháp sẽ có cơ hội nâng cao uy tín và tính truyền cảm hứng của mình trong phát triển bền vững nói chung. Các trường chưa có giải pháp về không khí sạch có thể tìm đến như một nguồn thông tin đáng tin cậy và dễ hiểu, một nguồn mối quan hệ dồi dào trong đúng chủ đề mình quan tâm, và cuối cùng là một cổng kêu gọi giúp đỡ sát sao, thiết thực.
+L0014: # MỤC TIÊU DỰ ÁN
+L0015: ## Mục tiêu tổng quát
+L0016: Xây dựng một nền tảng số giúp kết nối và hỗ trợ các trường học tại Hà Nội trong việc giảm thiểu tác động của ô nhiễm không khí tới sức khỏe trẻ em, đặc biệt là học sinh trên địa bàn thành phố Hà Nội thông qua minh bạch hóa thông tin, chia sẻ thực hành tốt và cung cấp khuyến nghị thích ứng dựa trên dữ liệu.
+L0017: ## Mục tiêu cụ thể
+L0018: ## 
+L0019: ## 0 : Triển khai một nền tảng để tập trung hóa  và xử lý các số liệu thời gian thực liên quan đến tình trạng ô nhiễm không khí tại địa bàn thành phố Hà Nội.
+L0020: Một là: Phổ cập thông tin chính thống và tình hình ô nhiễm không khí trên địa bàn thành phố Hà Nội, hướng tới việc cập nhật chất lượng không khí với mức độ coi trọng tương tự như tình hình thời tiết, dành cho thanh thiếu niên, trẻ em và các nhóm người lớn liên quan tại Hà Nội.
+L0021: Hai là: Chia sẻ thực hành tốt của các trường học trên phạm vi thành phố Hà Nội, trình bày dưới dạng bản đồ, từ đó nâng cao kết nối và chia sẻ thông tin giữa các trường về chủ đề ô nhiễm không khí.
+L0022: Ba là: Trình bày sổ tay hướng dẫn thiết lập hàng rào chất lượng không khí, đơn giản hóa thông tin khoa học, và các nội dung liên quan khác một cách bài bản, có hệ thống.
+L0023: Bốn là: Trở thành cổng thông tin chính thức của Hà Nội ghi nhận các phản ánh về nguyên nhân gây ô nhiễm không khí xung quanh trường học (công trường, mật độ xe cộ, vân vân) hoặc các khó khăn trong việc triển khai giải pháp bảo vệ trẻ em khỏi ô nhiễm không khí, từ đó tạo cơ sở để triển khai các giải pháp hỗ trợ tương ứng.
+L0024: # THIẾT KẾ NỀN TẢNG (TỔNG QUAN)
+L0025: Nền tảng gồm bốn trang chức năng chính, tính cả trang chủ, tương ứng với bốn nhóm mục tiêu lớn đã nêu ở trên. Website có hệ thống đăng nhập theo tài khoản (nhà trường : school – ban quản lý website: admin – người dùng công cộng: student) và hệ thống thông báo tự động theo tài khoản bằng email hoặc tin nhắn,..
+L0026: Trang 0: là Trang chủ ( Home page ), thể hiện đúng tinh thần,  giới thiệu  về mục tiêu của  dự án. Đồng thời, đóng vai trò phổ cập thông tin cập nhật về ô nhiễm không khí và nâng cao nhận thức về tầm quan trọng của chất lượng không khí ở mức sơ đẳng, dễ tiếp cận. trình bày cho người dùng  về tình trạng ô nhiễm không khí hiện nay tại Hà Nội
+L0027: Trang 1 ( Dashboard): Sau khi người dùng đăng nhập, họ sẽ được chuyển hướng tới trang dashboard cá nhân hóa tương ứng với vai trò của họ. 
+L0028: Đối với trang dashboard của học sinh: họ sẽ được theo dõi các thông báo, các chỉ số liên quan đến tình trạng ô nhiễm không khí báo hằng ngày tương ứng  với trường mà họ liên kết. Đồng thời cũng hiển thị các biện pháp mà nhà trường, hệ thống đề xuất để ứng phó với tình trạng hiện tại
+L0029: Đối với trang dashboard của các trường: họ sẽ có thể theo dõi toàn bộ danh sách học sinh được liên kết. Trang dashboard đồng thời cũng cho phép các trường theo dõi, cập nhật, đề xuất tình trạng của các biện pháp và  kết quả liên quan tới nhà trường 
+L0030: Đối với trang của ban quản lý: Các ban quản lý có  nhiệm vụ theo dõi toàn bộ hệ thống   và xét duyệt luân phiên các ý kiến từ người dùng và các đề xuất liên quan tới kết quả và biện pháp ứng phó của các nhà trường nhằm mục đích có thể public cho toàn bộ hệ thống 
+L0031: Trang 2 là bản đồ cộng đồng trường học, bao gồm hiển thị trạng thái triển khai các giải pháp bảo vệ trẻ em trước ô nhiễm không khí của từng trường đã được ban quản lý phê duyệt. Các trường có tài khoản School tương ứng có thể cập nhật thông tin của trường mình, hoặc yêu cầu hỗ trợ từ các trường lân cận đã triển khai thành công một giải pháp bất kỳ.
+L0032: Trang 3 là hệ thống sổ tay kiến thức và hướng dẫn triển khai giải pháp một cách bài bản, có hệ thống, có trình độ chuyên môn nhưng vẫn được trình bày bằng văn phong dễ hiểu và có hướng dẫn chi tiết. Tác giả nội dung có thể là đại diện nhà trường, đơn vị cung cấp giải pháp (như máy lọc không khí, hệ thống quan trắc), chuyên gia hoặc ban biên tập của website tổng hợp thông tin.
+L0033: Trang 4 là trang ghi nhận và tổng hợp lại định kỳ các  phản hồi của người dùng liên quan đến các nguyên nhân gây ô nhiễm trong trường học, hoặc các khó khăn trong việc triển khai các dự án bảo vệ trẻ em khỏi ô nhiễm không khí trong trường hoặc hệ thống web. Phần này tiếp nhận phản hồi kể cả khi người dùng chưa đăng nhập tài khoản, dưới tư cách học sinh, giáo viên hoặc admin. 
+L0034: HƯỚNG DẪN SỬ DỤNG WEBSITE
+L0035: # (Dưới dạng khách không đăng nhập hoặc đã đăng nhập tài khoản Student – trường hợp phổ biến nhất)
+L0036: Người dùng có thể sử dụng website ngay cả khi không cần đăng nhập. Nếu người dùng là đại diện nhà trường, việc đăng nhập sẽ giúp cập nhật thông tin và nhận hỗ trợ phù hợp hơn.
+L0037: # TRANG 1 – TRANG CHỦ (HOME)
+L0038: Chỉ hiện nếu chưa đăng nhập; nếu đã đăng nhập sẽ hiện Dashboard tương ứng
+L0039: ## HIỂU ĐÚNG VỀ Ô NHIỄM KHÔNG KHÍ VÀ SỨC KHỎE TRẺ EM
+L0040: Trang chủ là nơi người dùng nên bắt đầu. Mục tiêu của trang này là giúp người mới vào website có thể nắm bắt nhanh – hiểu dễ – không cần kiến thức chuyên môn sâu.
+L0041: Lưu ý: Mục 1 và mục 2 trình bày dưới đây hiện nay chưa được công bố trên website do nhóm phát triển chưa có đủ dữ liệu chính thống và chưa được cố vấn chuyên môn. Tuy nhiên, hai mục này hiện đã được hình thành ở mức ý tưởng rõ ràng và hoàn toàn có thể đưa lên website khi đủ điều kiện.
+L0042: ## Mức độ ô nhiễm không khí hôm nay là bao nhiêu?
+L0043: Ngay khi vào trang, người dùng sẽ thấy chỉ số chất lượng không khí (AQI) của ngày hôm nay. Chỉ số này được cập nhật tự động hằng ngày.
+L0044: Màu sắc sẽ được thể hiện dựa trên chỉ số AQI hiện tại và  được sử dụng để người dùng dễ nhận biết:
+L0045:     - Xanh: không khí tốt
+L0046:     - Vàng – cam: cần lưu ý
+L0047:     - Đỏ – tím: có hại cho sức khỏe, đặc biệt là với trẻ em
+L0048: Bên cạnh con số AQI, website có giải thích ngắn gọn theo hướng: “Với mức ô nhiễm này, trẻ em cần lưu ý điều gì?”
+L0049: Mục đích của phần này là đưa người dùng ngay lập tức bước vào “thế giới của chất lượng không khí”, nơi những thông tin liên quan được coi trọng và được cập nhật thường xuyên. Nếu người dùng chưa đăng nhập, các thông tin hiển thị trên trang chủ chưa được cá nhân hóa theo khu vực. Ở giai đoạn này, trang chủ chỉ hiển thị các thông tin nóng và khái quát nhất liên quan đến ô nhiễm không khí.
+L0050: ## Ô nhiễm không khí ảnh hưởng gì tới trẻ em?
+L0051: Ở phần infographic, website trình bày ngắn gọn và trực quan:
+L0052:     - Ô nhiễm không khí ảnh hưởng tới hệ hô hấp của trẻ như thế nào
+L0053:     - Vì sao trẻ em nhạy cảm hơn người lớn
+L0054:     - Những nhóm trẻ cần được quan tâm đặc biệt (hen, viêm mũi dị ứng, vân vân)
+L0055: Thông tin ở infographic được trình bày theo hướng hình ảnh, dễ hiểu. Nguồn thông tin có thể được đơn giản hóa từ Trang 3 – Sổ tay thông tin, hoặc được biên soạn riêng. Trong trường hợp được đơn giản hóa từ Trang 3, sự khác biệt là: infographic sẽ thiên về hình ảnh, từ khóa và thông điệp dễ tiếp cận; còn thông tin ở Trang 3 sẽ được trình bày bằng lập luận, chứng cứ và có nguồn tham khảo rõ ràng, tuy văn phong vẫn logic và căn bản, phù hợp với những người muốn tìm hiểu sâu hơn.
+L0056: ## Điểm tin chính
+L0057: Phần này bao gồm các lối tắt đưa người dùng đến Trang 2, Trang 3 và Trang 4, giúp người dùng tương tác với website hiệu quả hơn.
+L0058: Cụ thể:
+L0059:     - Với Trang 2, vốn là bản đồ trường học tại Hà Nội kèm cập nhật hiện trạng triển khai các giải pháp bảo vệ trẻ em khỏi ô nhiễm không khí, thì ở phần Điểm tin chính tại trang chủ, các thông tin có thể được trích xuất dưới dạng những trường hợp trường học vừa triển khai thành công một giải pháp mới. Khi nhấn vào, người dùng được điều hướng sang Trang 2.
+L0060:     - Với Trang 3, vốn là hệ thống sổ tay thông tin, thì tại Điểm tin chính, trang chủ sẽ trích xuất các nội dung mới cập nhật nhất từ Trang 3 để giới thiệu với người dùng. Khi nhấn vào, người dùng được điều hướng sang Trang 3.
+L0061:     - Với Trang 4, nơi tiếp nhận phản hồi về nguyên nhân gây ô nhiễm hoặc các khó khăn trong việc triển khai giải pháp bảo vệ trẻ em khỏi ô nhiễm không khí, thì tại Điểm tin chính, người dùng có thể nhìn thấy những phản hồi nổi bật và nhấn vào đó. Ngay sau đó, website điều hướng người dùng về Trang 4. Tại đây, người dùng có thể tương tác bằng việc để lại biểu tượng cảm xúc hoặc chia sẻ lên các nền tảng mạng xã hội khác, nhưng không bao gồm chức năng bình luận.
+L0062: Tất nhiên, đây mới chỉ là mục Điểm tin chính ở trang chủ. Chức năng chi tiết của từng Trang 2, Trang 3 và Trang 4 sẽ được trình bày kỹ hơn ở dưới đây.
+L0063: # TRANG 2 – CỘNG ĐỒNG CÁC TRƯỜNG CHUNG TAY
+L0064: Trang này là trái tim của website, nơi thể hiện tinh thần: “không trường nào phải tự xoay sở một mình.”
+L0065: Ngay khi vào Trang 2, người dùng có thể thấy:
+L0066: ## Những nhóm giải pháp đề xuất nên được thực hiện tại các trường học ở Hà Nội
+L0067: Trước khi đi sâu vào cơ chế hoạt động của trang này, nhóm phát triển website đưa ra một giả thuyết ban đầu về các nhóm giải pháp cần và nên được triển khai tại các trường học ở Hà Nội. Nhóm nội dung này được xây dựng dựa trên nghiên cứu về ô nhiễm không khí và sức khỏe trẻ em do UNDP và nhóm tình nguyện viên UNV thực hiện.
+L0068: Tuy nhiên, nếu được tham vấn sâu hơn, nhóm nội dung này hoàn toàn có thể thay đổi và dễ dàng chỉnh sửa trên website. Ở thời điểm hiện tại, các nhóm giải pháp bao gồm:
+L0069:   - Kịch bản ứng phó theo mức độ ô nhiễm
+L0070:   - Cơ sở vật chất thích ứng
+L0071:   - Quan trắc chất lượng không khí
+L0072:   - Kiểm tra sức khỏe hô hấp định kỳ
+L0073:   - Hướng dẫn sử dụng khẩu trang
+L0074:   - Hướng dẫn vệ sinh tai mũi họng
+L0075: ## Bản đồ các trường học tại Hà Nội
+L0076: Ngay khi ấn vào Trang 2, người dùng sẽ thấy các trường học đã đăng ký với Sở Giáo dục và Đào tạo Hà Nội. Mỗi trường được thể hiện bằng một điểm trên bản đồ.
+L0077: Người dùng có hai cách chính để tương tác với bản đồ.
+L0078: Một là: Ấn vào từng điểm trên bản đồ, tương ứng với từng trường. Tại đây, người dùng có thể thấy cập nhật về tiến độ triển khai các giải pháp của từng trường theo bốn mức: bad, moyen, good, excellent, trên từng nhóm nội dung đã nêu ở trên. Cách này đặc biệt phù hợp nếu người dùng muốn tra cứu chính xác tình hình của một trường cụ thể.
+L0079: Hai là: Sử dụng bộ lọc để tìm nhanh các trường theo nhu cầu. Bên cạnh bản đồ là bộ lọc dạng checklist. Người dùng có thể chọn chỉ xem các trường đã hoàn thành một hoặc nhiều nhóm nội dung giải pháp và theo mức tiến độ mong muốn, bao gồm khả năng chọn nhiều nhóm nội dung với nhiều mức tiến độ khác nhau cùng một lúc. Bộ lọc này đặc biệt hữu ích với các nhà trường đang muốn học hỏi từ những mô hình phù hợp. Đồng thời, các nhóm nghiên cứu và các đối tác liên quan cũng có thể xác định đúng nhu cầu hỗ trợ.
+L0080: Đặc biệt, các trường có thể cập nhật tiến độ của mình bằng tài khoản School. Sau khi gửi cập nhật, admin sẽ nhận được thông báo và cần ấn duyệt trước khi thông tin được công bố trên website.
+L0081: ## Thông tin bổ sung: Làm thế nào để tận dụng hệ thống này?
+L0082: Nhìn chung, hệ thống cho phép người dùng xem các trường:
+L0083:   - Đã triển khai giải pháp
+L0084:   - Hoặc chưa triển khai, hoặc chưa cập nhật các giải pháp
+L0085: Nếu một trường đã làm tốt một nội dung, người dùng có thể nhấn để:
+L0086:   - Đọc câu chuyện
+L0087:   - Xem kinh nghiệm thực tế
+L0088:   - Học hỏi cách làm phù hợp
+L0089: Trong trường hợp người dùng đang sử dụng tài khoản, người dùng có thể yêu cầu được hỗ trợ từ trường đó bằng cách nhấn vào địa chỉ email công bố của người phụ trách vấn đề ô nhiễm không khí tại trường. Nếu website được phát triển sâu hơn, nhóm phát triển có thể tính đến phương án mã hóa email để chống spam.
+L0090: Lưu ý: Chỉ người đã đăng nhập bằng tài khoản Student mới có thể yêu cầu hiển thị email người phụ trách. Đồng thời, người dùng chỉ có thể gửi yêu cầu hiển thị email của một tài khoản School, chứ không thể yêu cầu email của một tài khoản Student khác. Nội dung này sẽ được giải thích kỹ hơn ở phần hệ thống tài khoản.
+L0091: Tuy nhiên, trên thực tế, phần chia sẻ trong map thường mang tính “bắt buộc” với các trường, nhưng không phải trường nào cũng có thể viết một bài phân tích đầy đủ để người dùng khác nghiên cứu và áp dụng. Mặt khác, việc một trường đã làm rất tốt phải nhận nhiều email với nội dung tương tự nhau cũng là điều chưa tối ưu. Đó chính là lý do tồn tại của Trang 3 – Sổ tay hướng dẫn.
+L0092: # TRANG 3 – SỔ TAY HƯỚNG DẪN
+L0093: Như đã trình bày ở các phần trước, sổ tay hướng dẫn có thể được hình thành từ ba nguồn chính.
+L0094: Một là: Từ các trường đã triển khai dự án thành công và chia sẻ một cách bài bản, chi tiết về kinh nghiệm triển khai, giải quyết khủng hoảng, lựa chọn nhà cung cấp, vân vân. Các trường hoàn toàn có thể tự xung phong viết, hoặc Ban Biên tập của website có thể chủ động đề nghị trường viết, hoặc tiến hành phỏng vấn để biên soạn lại nội dung.
+L0095: Hai là: Từ các nhà cung cấp giải pháp như máy lọc không khí, hệ thống quan trắc, vân vân, là những bên đã triển khai giải pháp cho trường học hoặc có tiềm năng triển khai rất lớn. Các đơn vị này có thể viết bài giới thiệu giải pháp của mình. Tuy nhiên, để tránh website bị thương mại hóa hoặc bị lợi dụng cho mục đích quảng cáo, các bài viết do nhóm có lợi ích trực tiếp biên soạn sẽ được đặt ở mục riêng, có kiểm duyệt bởi Ban Biên tập để tránh thông tin sai sự thật. Người dùng trước khi vào mục này cũng sẽ được cảnh báo rõ đây là nội dung do nhà cung cấp viết, để đánh giá tình hình cho đúng.
+L0096: Ba là: Từ chính Ban Biên tập của website, trên cơ sở tham khảo ý kiến từ nguồn thứ ba có chọn lọc để soạn thảo bài viết. Các nguồn tham khảo có thể đến từ nhiều cách khác nhau: phỏng vấn chuyên gia, tổng hợp báo chí, phân tích thông tư, nghị định, vân vân. Nhìn chung,
+L0097: Ban Biên tập sẽ cố gắng đa dạng hóa những thông tin cần thiết nhất theo từng chủ đề để cung cấp cho người dùng.
+L0098: Ở dưới các bài viết, người dùng có thể để lại biểu tượng cảm xúc hoặc chia sẻ lên các mạng xã hội khác.
+L0099: # TRANG 4 – GHI NHẬN PHẢN HỒI, CÙNG NHAU GIẢI QUYẾT KHÓ KHĂN
+L0100: Như đã giới thiệu ở phần Trang chủ – Điểm tin chính, website có chức năng thu nhận phản hồi của người dùng về các nguyên nhân gây ô nhiễm không khí hoặc những khó khăn liên quan đến không khí mà người dùng gặp phải.
+L0101: Sau khi người dùng gửi phản hồi, nếu không vi phạm tiêu chuẩn cộng đồng, Ban Điều hành sẽ chấp nhận đăng tải phản hồi lên đầu Trang 4 của website. Đồng thời, Ban Điều hành cũng cần liên hệ với các cơ quan liên quan hoặc kết nối với các nguồn lực cần thiết để nhanh chóng trả lời lại.
+L0102: ## Về việc đăng tải các phản hồi lên website
+L0103: Nhìn chung, nửa dưới của Trang 4 là khu vực để gửi phản hồi. Nửa trên của Trang 4 là phần hiển thị các phản hồi đã được chấp nhận, để những người dùng khác có thể nhìn thấy và tương tác.
+L0104: Về mặt tương tác, đối với các phản hồi đã được đăng, người dùng có thể:
+L0105:   - Để lại biểu tượng cảm xúc có tính chức năng
+L0106:   - Chia sẻ lên các mạng xã hội khác
+L0107: Về biểu tượng cảm xúc, website được thiết kế không phải để tương tác dạo, mà cần phải ấn vào ô “Opinion”. Sau đó, website sẽ hiện lên bốn lựa chọn:
+L0108:   - Có thể hỗ trợ được (Support)
+L0109:   - Đồng tình, đồng cảm hoặc cũng cần được hỗ trợ tương ứng (Need)
+L0110:   - Cảm thấy ý tưởng thú vị (Innovate)
+L0111:   - Thông tin được xác minh (Verify)
+L0112: Có hai trường hợp chính và mục đích tương ứng như sau.
+L0113: Một là, khi người dùng nhìn thấy một vấn đề được đề cập, họ có thể để lại biểu tượng cảm xúc để thể hiện sự quan tâm, từ đó nâng cao trọng số của một vấn đề. Trong trường hợp này, người dùng thường lựa chọn Verify hoặc Innovate. Người dùng cũng có thể chia sẻ vấn đề lên các trang mạng xã hội khác để gia tăng thảo luận về các chủ đề liên quan đến ô nhiễm không
+L0114: khí trên các nền tảng khác nhau. Chức năng bình luận không được bao gồm nhằm hạn chế công kích cá nhân và giữ cho website tập trung vào vai trò một trang thông tin chất lượng về ô nhiễm không khí.
+L0115: Hai là, người dùng có thể thấy những phản hồi liên quan đến các khó khăn mà người dùng khác đang gặp phải. Nếu bản thân họ cũng cần hỗ trợ tương tự, họ có thể chọn Need. Khi đó, Ban Điều hành có thể tổng hợp các nhu cầu tương đồng và gợi ý kết nối hoặc đề xuất giải pháp nếu có thể. Ngược lại, nếu người dùng có khả năng giúp đỡ và chọn Support, Ban Điều hành có thể đề nghị tham vấn ý kiến của họ và, sau khi đã xác minh, kết nối họ với người cần được hỗ trợ.
+L0116: Ngoài ra, dựa trên các thông tin từ hệ thống phản hồi, Ban Điều hành cũng có thể tổng hợp thành các bài viết chuyên môn liên quan để phục vụ cộng đồng người dùng nói chung.
+L0117: ## Về việc kết nối với các chuyên gia liên quan và trả lời lại phản ánh của người dùng
+L0118: Nếu như phần bản đồ kết nối các trường là trái tim của website, hỗ trợ các trường kết nối với nhau, thì chức năng này là đầu não của website, đóng vai trò kết nối người dùng phổ thông với các cơ quan chính quyền, tổ chức quốc tế hoặc các đơn vị liên quan.
+L0119: Ngay khi nhận được phản hồi của người dùng, Ban Điều hành website có nhiệm vụ tổng hợp và xác minh thông tin, đồng thời phân loại và chuyển tiếp thông tin sang các nhóm có liên quan để thuận tiện cho việc xử lý. Ban Điều hành cũng cần liên hệ với các cơ quan liên quan hoặc các trường học đã giải quyết thành công vấn đề tương tự để tìm kiếm hỗ trợ.
+L0120: Có hai trường hợp chính thường xảy ra: vấn đề chưa thể giải quyết ngay, hoặc vấn đề có thể giải quyết ngay / giải quyết được một phần.
+L0121: Một là, với những vấn đề chưa thể giải quyết ngay lập tức, người dùng cần nhận được câu trả lời từ phía website, trong đó xác nhận rằng website đã nắm được vấn đề, đã gửi thông tin cho đơn vị phụ trách nào và kế hoạch xử lý ra sao, bao gồm cả ước tính thời gian.
+L0122: Hai là, với những vấn đề có thể giải quyết ngay hoặc giải quyết được một phần, thì cần tiến hành giải quyết ngay trong phạm vi có thể. Chẳng hạn, nếu nhận được phản hồi về bụi mịn từ công trường xây dựng cạnh trường học, Ban Điều hành website cần liên hệ với các bên liên quan để triển khai các giải pháp cấp thiết như chăng bạt. Với những nội dung chưa thể giải quyết ngay như quy định về nguyên vật liệu xây dựng, thời gian thi công công trình, vân vân, thì vẫn cần có câu trả lời minh bạch cho người dùng như trong trường hợp thứ nhất.
+L0123: Đối với những phần của vấn đề chưa giải quyết được trong cả hai trường hợp trên, Ban Điều hành website cần luôn ghi nhận thông tin, đồng thời có thể tổng hợp thành nghiên cứu, từ đó đề xuất các đơn vị công lập liên quan một cách có cơ sở, có căn cứ và dựa trên nhu cầu thực tế hơn.
+L0124: Lưu ý: Những phản hồi từ phía website, dù gửi riêng cho người dùng, cũng cần được tóm tắt tiến độ ở phần hiển thị công khai trên Trang 4 để những người dùng khác có thể nắm được.
+L0125: HƯỚNG DẪN SỬ DỤNG WEBSITE VỚI TÀI KHOẢN
+L0126: Trên thực tế, cơ chế chia tài khoản của website như sau.
+L0127: Tài khoản Student: Tên gọi là Student (Học sinh), nhưng trên thực tế đây là loại tài khoản dành cho tất cả mọi người liên quan đến vấn đề ô nhiễm không khí học đường, phục vụ chủ yếu cho học sinh, cán bộ công nhân viên, giáo viên nhà trường và phụ huynh học sinh. Nhìn chung, đây là loại tài khoản cho người dùng thông thường. Tất cả thông tin cá nhân bao gồm tên, email, trường liên kết, vân vân, sẽ không được hiển thị và cũng không có cách nào để yêu cầu hoặc tra cứu dưới bất kỳ hình thức nào.
+L0128: Tài khoản School: Đây là loại tài khoản đặc biệt, được cấp một tài khoản duy nhất cho mỗi trường và có chức năng cập nhật chính thức thông tin của trường mình. Riêng với loại tài khoản này, người dùng, tức người phụ trách vấn đề ô nhiễm không khí của trường, có thể chấp nhận hiển thị email cho người yêu cầu trong trường hợp người yêu cầu mong muốn được hỗ trợ.
+L0129: Thông thường, mỗi trường sẽ được cấp một tài khoản School và một tài khoản Student bằng email của người phụ trách đăng ký với hệ thống. Tuy nhiên, bên cạnh đó, từng giáo viên, cán bộ công nhân viên, phụ huynh hay học sinh cũng có thể tự đăng ký tài khoản Student để cập nhật tình hình. Nói cách khác, tài khoản School phải được cấp, còn tài khoản Student có thể tự lập; dù vậy, ở giai đoạn đầu, hệ thống thường sẽ lập cả hai loại tài khoản cho người phụ trách của trường luôn.
+L0130: Nhìn chung, tài khoản School dùng để nhập liệu và quản lý hồ sơ của trường trên hệ thống. Tuy nhiên, nếu muốn tận dụng được nhiều lợi ích nhất từ hệ thống, người phụ trách nhà trường vẫn cần sử dụng cả tài khoản Student. Tức là, người phụ trách nên dùng tài khoản Student là chính để tương tác với hệ thống ở góc độ người dùng, còn khi nào có việc cần cập nhật hay thay đổi thông tin chính thức của trường thì vào tài khoản School.
+L0131: # PHẦN 1 – DÀNH RIÊNG CHO TÀI KHOẢN STUDENT
+L0132: Dù được gọi là tài khoản Student như một cách gọi ban đầu, nhưng trên thực tế đây là loại tài khoản chính và dùng cho tất cả mọi người. Tài khoản này được sử dụng gần giống như khi không đăng nhập. Trong đó, Trang 3 và Trang 4 không thay đổi gì.
+L0133: Với Trang 2, chức năng gần như y hệt, chỉ khác là sau khi đăng nhập, khi người dùng nhìn trên bản đồ và thấy có trường đã triển khai một giải pháp lý thú, người dùng có thể yêu cầu email của người đại diện. Người đại diện có quyền đồng ý hoặc không. Người dùng cần giải thích lý do trong phần note khi gửi yêu cầu. Trong trường hợp sau một thời gian không liên lạc được mà người dùng vẫn cảm thấy lý do của mình là chính đáng, người dùng có thể liên hệ với Ban Điều hành website để được hỗ trợ liên lạc, bằng cách gửi phản hồi ở Trang 4. Ban Điều hành, sau khi xác minh, chỉ có thể cam kết hỗ trợ gửi yêu cầu, chứ không thể can thiệp vào việc trường kia có đồng ý giúp đỡ hay không, dù sự giúp đỡ đó luôn được khuyến khích.
+L0134: Riêng với Trang 1, sau khi đã đăng nhập, người dùng không còn nhìn thấy trang chủ thông thường nữa, mà thay vào đó là một Dashboard được cá nhân hóa theo từng tài khoản. Cụ thể, tại đây website sẽ hiển thị:
+L0135: - Mức độ ô nhiễm không khí theo giờ tại ngôi trường liên kết với tài khoản
+L0136: - Những khuyến cáo sức khỏe liên quan
+L0137: - Những kịch bản ứng phó với từng mức độ ô nhiễm không khí mà trường nên áp dụng
+L0138: Tất nhiên, những kịch bản này không thể thay thế quy định của nhà trường. Cán bộ công nhân viên và giáo viên nhà trường có quyền tham khảo và tích hợp chúng vào giải pháp “kịch bản ứng phó với từng mức độ ô nhiễm không khí” của trường mình, tuy nhiên hiện nay chưa có quy định bắt buộc hay quy chuẩn tối thiểu nào cho việc này.
+L0139: Về phía phụ huynh và học sinh, các khuyến cáo về sức khỏe và về kịch bản ứng phó chỉ mang tính tham khảo, không thể áp dụng một cách máy móc và ngay lập tức, dù đã được cá nhân hóa khá sát dựa trên thông tin mà nhà trường cung cấp. Bởi vậy, khuyến cáo ở đây có ý nghĩa chủ yếu là giúp phụ huynh và học sinh hiểu quyền lợi của mình, biết cách bảo vệ sức khỏe của bản thân hoặc của con em mình, từ đó thúc đẩy nhu cầu đối thoại giữa nhà trường với phụ huynh và học sinh.
+L0140: # PHẦN 2 – DÀNH RIÊNG CHO TÀI KHOẢN NHÀ TRƯỜNG
+L0141: Nhìn chung, việc sử dụng tài khoản nhà trường cần được tích hợp với việc sử dụng website dưới dạng không đăng nhập hoặc đăng nhập với vai trò Student. Lưu ý rằng ở cổng School và cổng Student, người dùng có thể dùng cùng email và mật khẩu; điểm khác nhau nằm ở cổng vào và chức năng sử dụng.
+L0142: Trong tài khoản nhà trường, website chỉ có hai chức năng chính, tương ứng với hai trang duy nhất:
+L0143: - Tự cập nhật tiến độ của nhà trường trong việc triển khai các giải pháp bảo vệ trẻ em khỏi ô nhiễm không khí, nằm ở Trang 2
+L0144: - Theo dõi tiến độ được duyệt cập nhật, do Ban Điều hành duyệt, nằm ở Trang 1
+L0145: ## Theo dõi trạng thái cập nhật
+L0146: Tại Trang 1 sau khi đăng nhập bằng tài khoản nhà trường, website hiển thị số lần cập nhật mà nhà trường đã gửi tới hệ thống, trạng thái phê duyệt và các cập nhật chưa được duyệt.
+L0147: Việc phê duyệt do Ban Điều hành website phụ trách. Cơ chế phê duyệt sẽ được trình bày rõ hơn ở phần Nguồn lực nhân sự vận hành website.
+L0148: ## Cập nhật thông tin rất đơn giản
+L0149: Sau khi đăng nhập, nhà trường có thể ấn vào mục New Submission ở Trang 2. Tại đây, nhà trường có thể:
+L0150:   - Cập nhật từng nội dung một
+L0151:   - Không cần điền hết mọi mục
+L0152:   - Mục nào chưa có thì để mặc định là “Chưa”
+L0153: Các mục ở đây chính là các nhóm giải pháp được hiển thị ở phần bản đồ đối với tài khoản Student hoặc với người dùng không đăng nhập. Nhắc lại, nhóm giải pháp bao gồm:
+L0154:   - Kịch bản ứng phó theo mức độ ô nhiễm
+L0155:   - Cơ sở vật chất thích ứng
+L0156:   - Quan trắc chất lượng không khí
+L0157:   - Kiểm tra sức khỏe hô hấp định kỳ
+L0158:   - Hướng dẫn sử dụng khẩu trang
+L0159:   - Hướng dẫn vệ sinh tai mũi họng
+L0160: Cần nhấn mạnh rằng, việc cập nhật trên website không nhằm đánh giá hay xếp hạng nhà trường, mà nhằm hiểu đúng hiện trạng để từ đó có kế hoạch hỗ trợ riêng từng trường hoặc hỗ trợ tổng thể nhiều trường.
+L0161: ## Khi trường chưa triển khai, có thể báo khó khăn
+L0162: Nếu một nội dung đang ở trạng thái “Chưa”, nhà trường có thể:
+L0163:   - Để lại ở phần note những nội dung liên quan đến báo cáo khó khăn
+L0164:   - Đề cập đến danh mục lý do như:
+L0165:     - Nhân sự
+L0166:     - Thông tin
+L0167:     - Thời gian
+L0168:     - Cơ sở vật chất
+L0169:     - Giấy phép
+L0170:     - Tài chính
+L0171:   - Có thể viết thêm mô tả nếu muốn
+L0172: Thông tin này giúp Ban Quản lý website và nhóm nghiên cứu chủ động liên hệ để hỗ trợ, chứ không phải để kiểm tra hay phê bình. Hiện tại, các trường chỉ có thể cập nhật phần này ở mục note một cách thủ công. Tuy nhiên, trong tương lai, định hướng của website là sẽ có riêng một nút báo cáo khó khăn để thuận tiện hơn cho cả phía admin lẫn công tác nhập liệu của nhà trường. Khi đó, nếu đã ấn vào nút báo cáo khó khăn, nhà trường có thể chọn sẵn các khó khăn bằng cách đánh dấu trên một danh mục có sẵn, thay vì phải viết thủ công.
+L0173: Cũng cần lưu ý rằng, tuy nhìn chung có những điểm giống nhau, nhưng phản ánh khó khăn trong khi khai báo bằng tài khoản trường và gửi phản hồi ở Trang 4 là hai cơ chế khác nhau. Cụ thể:
+L0174:   - Việc gửi phản hồi ở Trang 4, với người dùng chưa đăng nhập hoặc nhà trường đăng nhập dưới tài khoản Student, là hành động chủ động, độc lập, có chủ đích và thường thể hiện mức độ thiết tha hơn trong việc cần được giải quyết.
+L0175:   - Trong khi đó, việc báo cáo khó khăn trong tài khoản School là hoạt động song song với việc hoàn thành danh mục cập nhật, mang tính “làm kèm”, thụ động hơn, nhưng lại có thể giúp hệ thống thu thập được số lượng thông tin lớn hơn.
+L0176: Người làm nghiên cứu và Ban Điều hành website cần tích hợp hai loại dữ liệu này với nhau để sớm có phương án hỗ trợ phù hợp cho từng trường, hoặc đề ra giải pháp tổng quát dài hạn cho nhiều trường một cách sát sao nhất.
+L0177: ## Khi trường đã triển khai – hãy chia sẻ để lan tỏa
+L0178: Nếu một nội dung đã được triển khai, điều đó sẽ được hiển thị trên phần bản đồ ở Trang 2 đối với tài khoản Student hoặc người dùng không đăng nhập. Nhà trường có quyền ghi chú thêm những lời khuyên ở mục note khi nhập liệu tiến độ, nhưng điều đó không bắt buộc.
+L0179: Một khi đã hiển thị trên bản đồ, thông thường các trường khác quan tâm sẽ tự liên hệ với nhà trường. Ngoài ra, Ban Điều hành website cũng có thể chủ động tham vấn ý kiến và đề nghị nhà trường tham gia phỏng vấn để tìm hiểu rõ hơn về:
+L0180:   - Bài học kinh nghiệm
+L0181:   - Điều gì làm nên thành công
+L0182:   - Lời khuyên cho trường khác
+L0183: Từ đó, các nội dung này có thể được biên soạn lại thành Sổ tay kinh nghiệm ở Trang 3 dành cho người dùng Student hoặc người dùng không đăng nhập.
+L0184: # PHÂN TÍCH NGUỒN LỰC CẦN THIẾT ĐỂ THÀNH LẬP VÀ DUY TRÌ DỰ ÁN WEBSITE HANOI AIRCONNECT
+L0185: Để dự án Hanoi Airconnect có thể được thành lập, vận hành và duy trì theo đúng các chức năng đã nêu ở trên, nhóm thực hiện ước tính cần đồng thời hội đủ năm nhóm nguồn lực chính: nguồn lực nhân sự, nguồn lực tài chính, nguồn lực thông tin và kiến thức chuyên môn, nguồn lực mạng lưới, và nguồn lực tư cách pháp nhân. Các nguồn lực này không tồn tại tách rời, mà cần được thiết kế như một hệ vận hành thống nhất, trong đó mỗi nhóm nguồn lực đóng vai trò bảo đảm cho một khía cạnh sống còn của nền tảng.
+L0186: ## Nguồn lực nhân sự
+L0187: Để có thể duy trì website theo đúng các chức năng đã mô tả, những nhóm nhân sự chính bao gồm:
+L0188: Nhóm lập trình, phát triển web và sửa lỗi
+L0189: Đây là nhóm phụ trách xây dựng giao diện, cơ sở dữ liệu, bảo trì hệ thống, nâng cấp chức năng và xử lý các lỗi kỹ thuật trong quá trình vận hành. Nhóm này có thể gồm từ 1 đến 3 người, làm việc bán thời gian hoặc toàn thời gian, và có thể làm việc online. Tuy nhiên, vì website có các chức năng tương tác, đăng nhập, cập nhật dữ liệu theo tài khoản và điều phối thông tin nhạy cảm, nhóm kỹ thuật không chỉ cần năng lực lập trình thông thường mà còn cần có ý thức về bảo mật, tối ưu trải nghiệm người dùng và khả năng phản ứng kịp thời khi hệ thống phát sinh trục trặc.
+L0190: Nhóm Biên tập website
+L0191: Đây là nhóm chịu trách nhiệm cho các mục nội dung chuyên môn, sổ tay kiến thức, bài viết kinh nghiệm, các bài tổng hợp, các thông tin phổ cập và các nội dung có tính giải thích, định hướng. Nhóm này có thể gồm từ 1 đến 2 người làm toàn thời gian. Nhóm được khuyến khích sống tại Hà Nội để thuận tiện cho việc phỏng vấn, xác minh thông tin và kết nối với các trường học, chuyên gia hoặc nhà cung cấp giải pháp. Không chỉ biên tập nội dung, nhóm này còn cần có khả năng “dịch” kiến thức chuyên môn sang ngôn ngữ dễ hiểu, gần với nhu cầu của phụ huynh, nhà trường và học sinh.
+L0192: Nhóm Điều hành website
+L0193: Đây là nhóm chịu trách nhiệm các mục liên quan đến chính sách, giải pháp và kết nối. Có thể nói đây là nhóm nắm bắt các khó khăn hoặc lợi thế của các trường, từ đó kết nối nơi cần với nguồn lực tương ứng để hỗ trợ hoàn thành các giải pháp ngắn hạn hoặc dài hạn. Nhóm Điều hành cũng là nơi tiếp nhận các phản hồi ở Trang 4, phân loại, xác minh và chuyển tiếp chúng tới các đơn vị liên quan. Nhóm này có thể sẽ cần làm việc chặt chẽ với Phòng Môi trường của UNDP Việt Nam để từ đó hình thành các nghiên cứu, triển khai các đề án liên quan đến giải pháp và kêu gọi các bên liên quan tham gia. Nếu Trang 2 là trái tim và Trang 4 là đầu não của website, thì nhóm Điều hành chính là bộ phận vận hành trực tiếp trái tim và đầu não đó.
+L0194: Nhóm quản trị duyệt nội dung và kiểm duyệt cập nhật từ trường học
+L0195: Mặc dù có thể chồng lấn một phần với Nhóm Biên tập hoặc Nhóm Điều hành trong giai đoạn đầu, nhưng về lâu dài cần nhìn nhận đây là một chức năng riêng. Nhóm này chịu trách nhiệm duyệt các cập nhật tiến độ do các trường gửi lên, kiểm tra mức độ hợp lý của thông tin, bảo đảm không có sai lệch nghiêm trọng hoặc lạm dụng hệ thống. Cơ chế này đặc biệt quan trọng vì bản đồ trường học ở Trang 2 là phần hiển thị công khai, có thể tác động tới mức độ tin cậy và danh tiếng của cả website lẫn các trường học tham gia.
+L0196: Nhóm hỗ trợ nghiên cứu, khảo sát và tổng hợp dữ liệu thực địa
+L0197: Nhóm này có thể chưa cần hình thành đầy đủ ngay từ đầu, nhưng về lâu dài là rất cần thiết. Đây là nhóm hỗ trợ các nhiệm vụ như: tổng hợp phản hồi, khảo sát thực địa, hỗ trợ phỏng vấn trường học, ghi nhận khó khăn chưa được giải quyết, và tham gia chuyển hóa các quan sát thực tế thành khuyến nghị chính sách. Trong trường hợp website được triển khai cùng UNDP hoặc dưới sự đồng hành của một tổ chức có năng lực vận hành dự án, nhóm này có thể huy động từ mạng lưới tình nguyện viên, cộng tác viên nghiên cứu, thực tập sinh hoặc đối tác học thuật.
+L0198: Nhìn chung, nguồn lực nhân sự không chỉ nhằm “giữ cho website hoạt động”, mà còn nhằm bảo đảm rằng website thực sự sống như một nền tảng xã hội – giáo dục – môi trường, có phản ứng, có xác minh, có chọn lọc và có khả năng tạo ra các kết nối thực chất.
+L0199: ## Nguồn lực tài chính
+L0200: Đây là nhóm nguồn lực mang tính nền tảng nếu muốn triển khai dự án một cách nghiêm túc, vượt ra khỏi mức ý tưởng hoặc thử nghiệm nhỏ.
+L0201: Trước hết, chắc chắn cần có chi phí vận hành website và server để phục vụ lượng người dùng lớn, đặc biệt nếu tầm nhìn của dự án là hướng tới tất cả các trường học trên địa bàn thành phố Hà Nội. Website không chỉ là nơi hiển thị thông tin tĩnh, mà còn bao gồm cơ chế đăng nhập theo tài khoản, cập nhật dữ liệu, duyệt nội dung, bản đồ tương tác, hệ thống gửi phản hồi và thông báo. Vì vậy, yêu cầu về hạ tầng sẽ không nhỏ nếu muốn hệ thống vận hành ổn định.
+L0202: Bên cạnh đó là chi phí nhân sự, bao gồm nhân sự kỹ thuật, biên tập, điều hành và các vị trí hỗ trợ vận hành khác. Nếu không có tối thiểu một mức hỗ trợ tài chính cơ bản, website sẽ rất khó duy trì chất lượng trong dài hạn, bởi nhiều chức năng của nền tảng đòi hỏi con người trực tiếp xác minh, phản hồi, biên tập và kết nối.
+L0203: Ngoài ra, cần tính đến chi phí phục vụ khảo sát, phỏng vấn và xác minh thông tin thực tế, nhất là trong giai đoạn đầu xây dựng nội dung cho Trang 2, Trang 3 và Trang 4. Trong nhiều trường hợp, để hiểu đúng thực trạng một giải pháp hoặc một khó khăn mà trường học đang gặp phải, không thể chỉ dựa vào cập nhật trực tuyến, mà cần có các cuộc gọi, phỏng vấn, khảo sát, thậm chí đi thực địa.
+L0204: Một nhóm chi phí khác là chi phí truyền thông và lan tỏa nền tảng, nếu muốn website thực sự được các trường học, phụ huynh và cộng đồng giáo dục biết đến và sử dụng. Nếu không có một chiến lược truyền thông tối thiểu, website có thể được xây xong nhưng không tạo ra được cộng đồng sử dụng đủ mạnh để hình thành hiệu ứng lan tỏa.
+L0205: Cuối cùng, cần kể đến chi phí liên quan đến an toàn dữ liệu, bảo trì, sao lưu và xử lý các rủi ro kỹ thuật, bởi nền tảng có tiếp nhận phản hồi từ người dùng, có quản lý tài khoản và có các dữ liệu liên quan tới trường học. Đây là chi phí thường ít được nhìn thấy ở bề mặt ý tưởng, nhưng lại có ý nghĩa sống còn nếu muốn phát triển dự án một cách bền vững.
+L0206: ## Nguồn lực thông tin
+L0207: Website Hanoi Airconnect chỉ có thể vận hành hiệu quả nếu được xây dựng trên nền một hệ thông tin đủ đáng tin cậy, đủ cập nhật và đủ khả năng chuyển hóa thành hành động.
+L0208: Trước hết, dự án cần nguồn thông tin về chất lượng không khí, bao gồm dữ liệu AQI hoặc các chỉ số liên quan đủ ổn định để hiển thị cho người dùng. Nếu muốn cá nhân hóa ở mức trường học hoặc khu vực lân cận trường học, yêu cầu về dữ liệu còn cao hơn nữa. Đây là nền tảng cho Trang 1 và Dashboard cá nhân hóa sau đăng nhập.
+L0209: Tiếp đó, website cần thông tin về các trường học trên địa bàn Hà Nội, bao gồm danh sách trường, vị trí trên bản đồ, và về lâu dài có thể bao gồm các thông tin tối thiểu để hỗ trợ hiển thị và kết nối. Nhóm sinh viên không thể tự tạo ra một hệ dữ liệu trường học đủ chuẩn nếu không có nguồn đối chiếu tin cậy.
+L0210: Ngoài ra, dự án cần thông tin từ chính các trường học, bao gồm tiến độ triển khai các giải pháp, các khó khăn, các bài học kinh nghiệm và những câu chuyện thực tế. Đây là phần thông tin làm nên linh hồn của Trang 2 và Trang 3. Nếu không có cơ chế khuyến khích và bảo đảm niềm tin để các trường cập nhật, website sẽ khó phát huy vai trò là một nền tảng kết nối.
+L0211: Một nhóm thông tin nữa là thông tin về nguyên nhân ô nhiễm và các khó khăn phát sinh quanh môi trường học đường, được gửi từ người dùng thông qua Trang 4. Nếu được tổng hợp tốt, đây sẽ không chỉ là dữ liệu vận hành mà còn là dữ liệu nghiên cứu, là cơ sở để nhận diện xu hướng, các điểm nóng và những khoảng trống chính sách trong thực tế.
+L0212: Nhìn chung, nguồn lực thông tin không chỉ đơn giản là “có dữ liệu”, mà còn là khả năng xác minh, chuẩn hóa, trình bày lại và chuyển dữ liệu đó thành tri thức có ích cho từng nhóm người dùng khác nhau.
+L0213: ## Nguồn lực chuyên môn
+L0214: Một nền tảng liên quan trực tiếp đến ô nhiễm không khí và sức khỏe trẻ em không thể chỉ dựa vào nhiệt huyết, ý tưởng hay kỹ năng kỹ thuật. Dự án cần được nâng đỡ bởi một nền chuyên môn đủ chắc.
+L0215: Trước hết là chuyên môn về sức khỏe trẻ em, đặc biệt là sức khỏe hô hấp, để những khuyến nghị đưa ra trên website không gây hiểu sai, không gây hoang mang và không vượt quá giới hạn của tư vấn cộng đồng.
+L0216: Thứ hai là chuyên môn về quan trắc và đánh giá chất lượng không khí, nhằm giúp website hiểu đúng các chỉ số đang sử dụng, hiểu giới hạn của dữ liệu và trình bày chúng một cách có trách nhiệm.
+L0217: Thứ ba là chuyên môn về thích ứng trong môi trường học đường, để việc xây dựng các nhóm giải pháp không dừng ở mức danh sách khuyến nghị rời rạc, mà thực sự có thể chuyển hóa thành các hành động phù hợp với nhà trường.
+L0218: Thứ tư là chuyên môn về pháp lý, quản trị công và thủ tục hành chính, bởi một phần giá trị của nền tảng nằm ở chỗ hỗ trợ trường học định hướng cách triển khai, tháo gỡ vướng mắc hoặc hiểu quy trình liên quan.
+L0219: Thứ năm là chuyên môn về truyền thông khoa học và truyền thông cộng đồng, bởi một thông tin đúng nhưng khó hiểu thì chưa chắc đã tạo ra thay đổi. Website cần đội ngũ hoặc cố vấn có khả năng biến kiến thức chuyên môn thành nội dung rõ ràng, logic và dễ tiếp nhận.
+L0220: ## Nguồn lực mạng lưới
+L0221: Bản chất của Hanoi Airconnect là một nền tảng kết nối. Do đó, nếu thiếu mạng lưới thì website sẽ chỉ còn là một kho thông tin.
+L0222: Dự án cần có mạng lưới để kết nối:
+L0223:     - Các trường học với nhau
+L0224:     - Trường học với chuyên gia
+L0225:     - Trường học với nhà cung cấp giải pháp
+L0226:     - Trường học với các cơ quan quản lý
+L0227:     - Trường học với tổ chức quốc tế, nhà nghiên cứu hoặc các bên có thể hỗ trợ khác
+L0228: Nguồn lực mạng lưới còn cần thiết để làm cho Trang 4 thực sự có ý nghĩa. Bởi nếu người dùng gửi phản hồi nhưng website không có ai để kết nối tiếp, thì phản hồi sẽ chỉ dừng ở mức ghi nhận.
+L0229: Ngoài ra, mạng lưới cũng là yếu tố quan trọng để về lâu dài nhân rộng mô hình, không chỉ trong phạm vi Hà Nội mà còn có thể ở những địa phương khác nếu dự án chứng minh được hiệu quả.
+L0230: ## Nguồn lực tư cách pháp nhân
+L0231: Đây là một trong những nguồn lực quan trọng nhất nhưng cũng là nhóm sinh viên khó tự có nhất.
+L0232: Website, nếu muốn tiếp cận hệ thống trường học, tiếp nhận phản hồi công khai, xử lý thông tin nhạy cảm, làm việc với các cơ quan và có vai trò điều phối, thì cần có một mức tư cách pháp nhân và tính chính danh nhất định. Nếu không, ngay cả khi website được xây dựng tốt về kỹ thuật, các trường và các cơ quan liên quan vẫn có thể e ngại trong việc hợp tác, cung cấp thông tin hoặc phản hồi.
+L0233: Tư cách pháp nhân còn liên quan tới khả năng ký kết hợp tác, tiếp nhận tài trợ, vận hành tài chính, ký hợp đồng nhân sự hoặc dịch vụ kỹ thuật, cũng như xử lý các trách nhiệm phát sinh trong quá trình vận hành nền tảng.
+L0234: Nói ngắn gọn, nếu thiếu nguồn lực tư cách pháp nhân, dự án có thể tồn tại như một sáng kiến sinh viên; nhưng để trở thành một nền tảng được tin tưởng, có thể kết nối thật và vận hành lâu dài, thì tư cách pháp nhân là điều gần như không thể thiếu.
+L0235: # PHÂN TÍCH NHỮNG GIỚI HẠN MÀ NHÓM SINH VIÊN KHÔNG THỂ TỰ GIẢI QUYẾT
+L0236: Mặc dù nhóm sinh viên có năng lực nghiên cứu, thiết kế ý tưởng và có thể tham gia triển khai kỹ thuật ở quy mô nhỏ, nhưng trên thực tế, dự án Hanoi Airconnect vấp phải nhiều giới hạn mang tính cấu trúc mà nhóm không thể tự vượt qua nếu thiếu sự hỗ trợ từ một tổ chức phát triển có năng lực điều phối và tính chính danh như UNDP.
+L0237: ## Giới hạn về thể chế và tính chính danh
+L0238: Nhóm sinh viên không có thẩm quyền để:
+L0239:     - Làm việc chính thức với Sở Giáo dục và Đào tạo, Sở Tài nguyên và Môi trường hoặc các cơ quan có chức năng liên quan
+L0240:     - Tiếp cận danh sách trường học chính thức hoặc dữ liệu quản lý nội bộ
+L0241:     - Xác nhận, công nhận hoặc chuẩn hóa thông tin do các trường cung cấp
+L0242: Trong khi đó, nhiều chức năng cốt lõi của website, đặc biệt là bản đồ trường học, cơ chế cập nhật tiến độ và vai trò điều phối hỗ trợ, đều đòi hỏi một mức độ tin cậy thể chế nhất định. Nếu không có sự bảo trợ, đồng hành hoặc ít nhất là sự ủng hộ từ một tổ chức có uy tín, nền tảng sẽ khó nhận được sự tin tưởng và tham gia đầy đủ từ phía nhà trường cũng như các cơ quan quản lý.
+L0243: ## Giới hạn về năng lực chuẩn hóa chuyên môn
+L0244: Một số nội dung cốt lõi của dự án đòi hỏi những chuẩn mực và tham chiếu chuyên môn mà nhóm sinh viên không thể tự xây dựng một cách độc lập, ví dụ như:
+L0245:     - Chuẩn y tế liên quan đến sức khỏe hô hấp trẻ em
+L0246:     - Chuẩn kỹ thuật liên quan đến quan trắc chất lượng không khí
+L0247:     - Chuẩn tối thiểu cho kịch bản ứng phó với ô nhiễm không khí trong trường học
+L0248: Nhóm sinh viên có thể tổng hợp, đọc tài liệu, đề xuất cấu trúc trình bày và thậm chí có thể thử nghiệm một số nội dung ở quy mô nhỏ. Tuy nhiên, việc xác nhận rằng những nội dung đó đủ đúng, đủ an toàn và đủ phù hợp để phổ biến rộng rãi trên một nền tảng công cộng là điều vượt quá thẩm quyền và khả năng của nhóm.
+L0249: ## Giới hạn về tài chính và tính bền vững
+L0250: Việc duy trì một nền tảng số như Hanoi Airconnect không chỉ bao gồm chi phí làm website ban đầu. Dự án còn đòi hỏi:
+L0251:     - Chi phí server và bảo trì
+L0252:     - Chi phí nhân sự kỹ thuật và điều hành
+L0253:     - Chi phí khảo sát, xác minh và cập nhật thông tin
+L0254:     - Chi phí truyền thông, phổ biến và huy động người dùng
+L0255:     - Chi phí bảo đảm an toàn dữ liệu và xử lý rủi ro trong vận hành
+L0256: Những chi phí này vượt quá khả năng tự duy trì của một nhóm sinh viên. Nếu không có hỗ trợ ban đầu và một chiến lược duy trì dài hạn, dự án rất dễ dừng lại ở mức thử nghiệm ngắn hạn, dù ý tưởng có giá trị.
+L0257: ## Giới hạn về khả năng kết nối và mở rộng tác động
+L0258: Nhóm sinh viên không có sẵn mạng lưới đủ rộng để:
+L0259:     - Kết nối các trường học với nhau ở quy mô toàn thành phố
+L0260:     - Kết nối trường học với các nguồn hỗ trợ từ chính phủ, doanh nghiệp, chuyên gia hoặc tổ chức quốc tế
+L0261:     - Kêu gọi sự tham gia của những bên có thể giúp biến phản hồi ở Trang 4 thành hành động thực tế
+L0262:     - Nhân rộng mô hình sang các địa phương khác khi cần thiết
+L0263: Trong khi đó, chính vai trò cầu nối này lại là điểm mạnh đặc trưng của một tổ chức như UNDP.
+L0264: ## Giới hạn về tư cách pháp lý và trách nhiệm vận hành
+L0265: Nhóm sinh viên cũng không phải là một chủ thể pháp lý đủ điều kiện để đứng ra vận hành lâu dài một nền tảng có yếu tố tiếp nhận phản hồi công khai, hiển thị thông tin theo trường học, xử lý dữ liệu tài khoản và đóng vai trò kết nối giữa người dân với cơ quan, tổ chức khác nhau.
+L0266: Ngay cả khi xây dựng được website, nhóm vẫn sẽ gặp khó khăn trong việc:
+L0267:     - Thiết lập cơ chế vận hành chính thức
+L0268:     - Ký kết hợp tác
+L0269:     - Tiếp nhận tài trợ
+L0270:     - Bảo đảm trách nhiệm pháp lý khi có phát sinh liên quan tới dữ liệu hoặc nội dung công khai
+L0271: Do đó, giới hạn của nhóm sinh viên không nằm ở việc thiếu ý tưởng hay thiếu quyết tâm, mà nằm ở chỗ đây là một sáng kiến có cấu trúc vận hành vượt quá phạm vi mà một nhóm sinh viên có thể tự gánh vác đến cùng.
+L0272: # VAI TRÒ KHÔNG THỂ THAY THẾ CỦA UNDP VIỆT NAM
+L0273: Trong bối cảnh những giới hạn nêu trên, sự tham gia của UNDP Việt Nam không chỉ mang ý nghĩa hỗ trợ, mà thực sự có thể là yếu tố quyết định để Hanoi Airconnect từ một sáng kiến sinh viên trở thành một mô hình thí điểm có giá trị thực tiễn và giá trị chính sách.
+L0274: ## UNDP giúp bảo đảm tính chính danh và độ tin cậy cho dự án
+L0275: UNDP là một tổ chức có uy tín, có kinh nghiệm làm việc với các cơ quan nhà nước, tổ chức xã hội và các đối tác phát triển trong nhiều lĩnh vực liên quan đến phát triển bền vững. Nếu dự án được UNDP đồng hành hoặc bảo trợ, mức độ tin cậy của nền tảng sẽ tăng lên đáng kể. Điều này đặc biệt quan trọng khi làm việc với hệ thống trường học công lập, các sở ban ngành hoặc khi cần khuyến khích các trường chia sẻ thông tin một cách chính thức và có trách nhiệm.
+L0276: Nói cách khác, UNDP có thể tạo điều kiện để website không chỉ được nhìn nhận như một sáng kiến thiện chí, mà như một công cụ có thể được xem xét nghiêm túc trong hệ sinh thái chính sách và quản trị đô thị.
+L0277: ## UNDP hỗ trợ chuẩn hóa nội dung chuyên môn
+L0278: Một trong những rủi ro lớn nhất của một nền tảng về ô nhiễm không khí và sức khỏe trẻ em là đưa ra những nội dung chưa đủ chuẩn, chưa đủ bằng chứng hoặc chưa đủ phù hợp với bối cảnh Việt Nam. UNDP có lợi thế lớn về khả năng kết nối chuyên gia, tổ chức quốc tế, mạng lưới cố vấn và các khung tham chiếu toàn cầu.
+L0279: Nhờ đó, UNDP có thể hỗ trợ dự án:
+L0280:     - Chuẩn hóa các nội dung phổ cập và hướng dẫn trên Trang 1 và Trang 3
+L0281:     - Gợi ý hoặc kết nối để xây dựng các khuyến nghị thích ứng dựa trên bằng chứng
+L0282:     - Bảo đảm rằng các nội dung liên quan đến sức khỏe, môi trường, trường học và quản trị đều có nền tảng chuyên môn vững chắc
+L0283:     - Liên kết dự án với các khung phát triển bền vững toàn cầu như SDG 3, SDG 11, SDG 13
+L0284: Sự hỗ trợ này không chỉ làm tăng chất lượng nội dung, mà còn giúp website tránh rơi vào tình trạng “nhiều thông tin nhưng ít độ tin cậy”.
+L0285: ## UNDP có khả năng kết nối nguồn lực mà nhóm sinh viên không thể tự có
+L0286: Như đã phân tích ở trên, bản chất của Hanoi Airconnect là một nền tảng kết nối. UNDP có thể đóng vai trò chiến lược trong việc kết nối:
+L0287:     - Dự án với các cơ quan nhà nước liên quan
+L0288:     - Dự án với chuyên gia và tổ chức nghiên cứu
+L0289:     - Dự án với các đối tác có thể hỗ trợ về tài chính, kỹ thuật, truyền thông hoặc chuyên môn
+L0290:     - Dự án với những mô hình, kinh nghiệm và bài học từ các quốc gia hoặc địa phương khác
+L0291: Đây là loại nguồn lực mà nhóm sinh viên gần như không thể tự gây dựng trong thời gian ngắn.
+L0292: ## UNDP có thể hỗ trợ giai đoạn thí điểm, đánh giá tác động và xây dựng lộ trình nhân rộng
+L0293: Một ý tưởng tốt không tự động trở thành một mô hình thành công. Hanoi Airconnect cần được thử nghiệm, quan sát, đánh giá, điều chỉnh và sau đó mới có thể nghĩ tới mở rộng. UNDP là một đối tác phù hợp để hỗ trợ:
+L0294:     - Thiết kế giai đoạn thí điểm tại Hà Nội
+L0295:     - Xây dựng tiêu chí đánh giá tác động
+L0296:     - Theo dõi mức độ sử dụng và mức độ hữu ích của nền tảng
+L0297:     - Điều chỉnh mô hình dựa trên phản hồi thực tế
+L0298:     - Xây dựng lộ trình nhân rộng nếu mô hình cho thấy hiệu quả
+L0299: Nói cách khác, UNDP không chỉ là bên “hỗ trợ một dự án”, mà có thể là đối tác giúp dự án trưởng thành theo một lộ trình bài bản.
+L0300: ## UNDP có thể giúp chuyển hóa dữ liệu và phản hồi thành giá trị chính sách
+L0301: Một điểm rất quan trọng của Hanoi Airconnect là nền tảng này không chỉ dừng ở việc cung cấp thông tin, mà còn tạo ra một cơ chế ghi nhận khó khăn, phản ánh nhu cầu và tổng hợp thực tiễn
+L0302: từ cơ sở. Nếu được vận hành đúng, đây sẽ là một nguồn dữ liệu xã hội – giáo dục – môi trường rất có giá trị.
+L0303: UNDP có kinh nghiệm để giúp chuyển hóa những dữ liệu đó thành:
+L0304:     - Báo cáo phân tích
+L0305:     - Đề xuất chính sách
+L0306:     - Bằng chứng thực tiễn cho các can thiệp trong tương lai
+L0307:     - Các bài học phục vụ quy hoạch hoặc thiết kế chương trình bảo vệ trẻ em trước ô nhiễm không khí
+L0308: Chính ở điểm này, vai trò của UNDP trở nên thực sự không thể thay thế.
+L0309: # TÍNH CẤP THIẾT CỦA DỰ ÁN
+L0310: Dự án Hanoi Airconnect cần được triển khai sớm, không chỉ vì tính mới hay vì giá trị ý tưởng, mà vì đây là một nhu cầu thực tế đã hiện hữu và đang ngày càng rõ ràng hơn trong bối cảnh Hà Nội.
+L0311: ## Ô nhiễm không khí tại Hà Nội là vấn đề lặp lại, kéo dài và tác động trực tiếp tới trẻ em
+L0312: Tình trạng ô nhiễm không khí tại Hà Nội đang diễn biến phức tạp, có tính lặp lại theo mùa và trong nhiều thời điểm đã trở thành một phần “bình thường hóa” của đời sống đô thị. Trong bối cảnh đó, trẻ em là nhóm chịu rủi ro rõ rệt nhưng lại ít có khả năng tự bảo vệ mình. Các em phụ thuộc rất lớn vào quyết định của gia đình, nhà trường và các thiết chế xã hội xung quanh.
+L0313: Mỗi năm chậm trễ trong việc xây dựng một cơ chế hỗ trợ nhà trường và cộng đồng ứng phó tốt hơn với ô nhiễm không khí có nghĩa là thêm một thế hệ trẻ em tiếp xúc với rủi ro sức khỏe mà không có đủ công cụ bảo vệ phù hợp.
+L0314: ## Nhiều trường học đã hành động, nhưng các sáng kiến đang bị phân mảnh
+L0315: Thực tế cho thấy đã có nhiều trường học tại Hà Nội chủ động triển khai giải pháp. Tuy nhiên, nếu những kinh nghiệm đó không được kịp thời ghi nhận, tổng hợp và lan tỏa, chúng sẽ tiếp tục tồn tại một cách rời rạc. Điều này làm giảm đáng kể khả năng tạo hiệu ứng cộng hưởng giữa các trường.
+L0316: Nói cách khác, vấn đề hiện nay không hoàn toàn nằm ở chỗ “chưa có ai làm gì”, mà nằm ở chỗ những gì đã làm chưa được kết nối lại thành một hệ tri thức và một hệ hỗ trợ chung. Nếu chậm xây dựng nền tảng, rất nhiều kinh nghiệm quý giá có thể tiếp tục bị thất lạc, bị giới hạn trong từng trường riêng lẻ hoặc không được chuyển hóa thành giá trị chung cho toàn thành phố.
+L0317: ## Đây là thời điểm phù hợp để ứng dụng chuyển đổi số vào quản trị môi trường học đường
+L0318: Chuyển đổi số trong quản trị môi trường và giáo dục đang là một xu hướng tất yếu. Tuy nhiên, nếu chỉ nhìn chuyển đổi số như một vấn đề kỹ thuật, thì sẽ bỏ lỡ giá trị thực sự của nó. Với Hanoi Airconnect, công nghệ số không chỉ là công cụ hiển thị thông tin, mà là công cụ tổ chức lại dòng thông tin, kết nối tác nhân, ghi nhận nhu cầu, chia sẻ thực hành và hỗ trợ ra quyết định.
+L0319: Nếu chậm xây dựng những nền tảng dựa trên dữ liệu như vậy, chúng ta có thể bỏ lỡ cơ hội thiết lập các mô hình “chính sách mềm”: chi phí tương đối thấp hơn so với nhiều can thiệp hạ tầng lớn, nhưng lại có khả năng tạo tác động lan tỏa rất cao.
+L0320: ## Dự án có thể lấp vào khoảng trống giữa nhận thức và hành động
+L0321: Hiện nay, nhận thức về ô nhiễm không khí ở Hà Nội đã tăng lên đáng kể, nhưng khoảng cách giữa biết vấn đề và biết phải làm gì vẫn còn rất lớn. Đặc biệt trong môi trường học đường, nhiều phụ huynh, giáo viên và cả nhà trường có thể đều lo lắng, nhưng lại thiếu một nơi tập trung để:
+L0322:     - Tìm thông tin đáng tin cậy
+L0323:     - Xem trường khác đã làm gì
+L0324:     - Hiểu một giải pháp cụ thể được triển khai ra sao
+L0325:     - Phản ánh khó khăn và tìm kiếm hỗ trợ
+L0326: Hanoi Airconnect, nếu được triển khai đúng, có thể đóng vai trò như chiếc cầu nối giữa nhận thức và hành động đó.
+L0327: ## Dự án cấp thiết vì có thể tạo ra tác động vượt ra ngoài một website
+L0328: Tính cấp thiết của dự án không chỉ nằm ở chỗ cần một website mới. Điều cấp thiết nằm ở cơ hội tạo ra một hệ sinh thái tương tác mới giữa dữ liệu – nhà trường – phụ huynh – cộng đồng – cơ quan hỗ trợ. Một khi cơ chế này được thiết lập, tác động của dự án sẽ không dừng ở việc “có thêm một kênh thông tin”, mà có thể mở ra một cách tiếp cận mới trong bảo vệ trẻ em trước rủi ro môi trường đô thị.
+L0329: # KẾT LUẬN
+L0330: Hanoi Airconnect không chỉ nhằm xây dựng một website. Xa hơn, dự án hướng tới việc tạo ra một hệ sinh thái kết nối giữa dữ liệu – nhà trường – phụ huynh – cộng đồng – chính sách, trong đó mỗi trường học không còn phải đơn độc trước thách thức ô nhiễm không khí, và mỗi quyết định ứng phó đều được hỗ trợ bởi những thông tin đáng tin cậy hơn, dễ tiếp cận hơn và có khả năng chuyển hóa thành hành động thực tế hơn.
+L0331: Điểm quan trọng của dự án không nằm ở chỗ số hóa một lượng thông tin sẵn có, mà nằm ở việc tổ chức lại các dòng thông tin vốn đang phân tán: thông tin về chất lượng không khí, thông tin về thực hành tốt của trường học, thông tin về khó khăn từ cơ sở, và thông tin về các nguồn lực có thể hỗ trợ. Khi những dòng thông tin này được kết nối lại trong cùng một nền tảng, giá trị tạo ra không còn chỉ là giá trị công nghệ, mà là giá trị xã hội, giá trị quản trị và giá trị chính sách.
+L0332: Tuy nhiên, cũng chính vì dự án chạm tới nhiều tầng nấc như vậy, từ giáo dục, sức khỏe trẻ em, môi trường đô thị đến kết nối thể chế và phản hồi cộng đồng, nên đây không phải là loại sáng kiến mà một nhóm sinh viên có thể tự mình gánh vác tới cùng, dù có năng lực nghiên cứu hay quyết tâm triển khai. Những giới hạn về tính chính danh, tư cách pháp nhân, năng lực chuẩn hóa chuyên môn, khả năng kết nối nguồn lực và bảo đảm tính bền vững khiến cho dự án rất cần một đối tác chiến lược có đủ uy tín và khả năng điều phối.
+L0333: Trong bối cảnh đó, sự đồng hành của UNDP Việt Nam là yếu tố then chốt. UNDP không chỉ có thể hỗ trợ dự án về mặt kỹ thuật, chuyên môn hay nguồn lực, mà còn có thể giúp biến một sáng kiến sinh viên thành một mô hình thí điểm có giá trị chính sách, có khả năng mở rộng và có tác động lâu dài đối với sức khỏe trẻ em cũng như sự phát triển bền vững của đô thị Hà Nội.
+L0334: Vì vậy, nhóm đề xuất mong muốn Hanoi Airconnect được xem xét không chỉ như một ý tưởng website, mà như một đề án thí điểm mang tính kết nối, có thể góp phần hình thành một cách tiếp cận mới trong bảo vệ trẻ em trước ô nhiễm không khí tại Hà Nội. Nếu được hỗ trợ để phát triển đúng hướng, nền tảng này có thể trở thành nơi các trường học tìm thấy nhau, nơi phụ huynh và học sinh hiểu rõ hơn quyền lợi và rủi ro của mình, nơi các khó khăn từ thực tế được ghi nhận một cách có hệ thống, và nơi các bên liên quan có thêm một công cụ để cùng nhau hành động.

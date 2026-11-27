@@ -1,0 +1,104 @@
+# Product documentation
+
+Single source of truth for **what** AirConnect Hanoi must do and **why**.
+It is written and approved before the corresponding code is built; code that
+disagrees with an approved document is a bug in one of the two, and the
+conflict is raised in the decision log.
+
+> Technical decisions (architecture, libraries, infrastructure) belong in
+> [`docs/adr/`](../adr/). This folder holds **product** decisions only.
+
+## Documents
+
+| Document | Purpose | Status |
+|---|---|---|
+| [`sources/`](sources/README.md) | Original requirement documents (line-numbered extractions) and their analysis. Evidence only, not requirements. | Complete |
+| [`decision-log.md`](decision-log.md) | Open issues (`ISS-`) and the decisions that close them (`DEC-`). Started first and kept up to date throughout. | Approved v1.0 |
+| [`vision-and-scope.md`](vision-and-scope.md) | Problem, goals and success metrics, users, scope (in / out / later), constraints, risks. | Approved v1.7 |
+| [`glossary.md`](glossary.md) | One agreed meaning per term. | Approved v1.8 |
+| [`requirements-register.md`](requirements-register.md) | Every consolidated requirement with its status, priority and sources. | Approved v1.0 |
+
+Later, once the above are approved: product requirements (PRD), roles and
+permissions matrix, domain model and user flows, wireframes, MVP and roadmap,
+gap analysis against the existing code.
+
+## Order of work
+
+1. **Strategic decisions** — the few choices Vision & Scope cannot be written
+   without, recorded in `decision-log.md`.
+2. **Vision & Scope** → 3. **Glossary** → 4. **Requirements register**.
+5. **Detailed decisions** — remaining conflicts, resolved module by module.
+
+Each document goes through the approval gate below before the next starts.
+
+## Identifiers
+
+| Prefix | Meaning | Example |
+|---|---|---|
+| `BR-nnn` | Business requirement — goal or outcome the product exists for | `BR-003` |
+| `FR-<AREA>-nnn` | Functional requirement — behaviour of the system | `FR-MAP-012` |
+| `NFR-nnn` | Non-functional requirement — quality attribute (security, privacy, performance, accessibility, language…) | `NFR-007` |
+| `CON-nnn` | Constraint — imposed from outside (law, data availability, budget, partner) | `CON-002` |
+| `ASM-nnn` | Assumption — believed true but not verified; must be checked | `ASM-004` |
+| `ISS-nnn` | Issue — conflict, gap, ambiguity or open question | `ISS-015` |
+| `DEC-nnn` | Decision — closes one or more issues | `DEC-006` |
+
+- `<AREA>` codes (e.g. `MAP`, `AQ`, `ACC`) are defined in the requirements
+  register once the scope is decided.
+- IDs are never reused or renumbered. A removed item keeps its ID with status
+  `Rejected`.
+- `D1`–`D4` are reserved for source documents (see
+  [`sources/README.md`](sources/README.md)) — hence `DEC`, not `D`, for decisions.
+
+## Statuses
+
+**Requirement / issue status**
+
+| Status | Meaning |
+|---|---|
+| `Proposed` | Written down, not yet agreed by the product owner. |
+| `Conflict` | Sources disagree; linked to an open `ISS`. |
+| `Agreed` | Accepted by the product owner. |
+| `Deferred` | Agreed as valid but out of the current scope (kept for later). |
+| `Rejected` | Will not be done; the reason is recorded in a `DEC`. |
+| `Open` / `Closed` | For `ISS` entries only. A closed issue names the `DEC` that closed it. |
+
+**Document status** — shown in each document's header:
+`Draft` → `In review` → `Approved vX.Y` → `Superseded`.
+
+**Priority** (requirements register only, MoSCoW): `Must` · `Should` · `Could` · `Won't (this release)`.
+
+## Writing rules
+
+1. **English.** Vietnamese terms are kept in parentheses on first use, e.g.
+   *response scenario (kịch bản ứng phó)*.
+2. **One requirement per row.** Phrase it as "The system shall …" (or
+   "<Role> shall be able to …"), so it can be tested.
+3. **Every requirement cites its origin**: a source line (`D2:L0410`), a
+   decision (`DEC-004`), or `New — proposed by <who>` when it has no source.
+4. **Never resolve a conflict silently.** Open an `ISS`, propose options, let
+   the product owner decide, record the `DEC`.
+5. **Glossary terms are used exactly as defined.**
+
+## Approval gate
+
+1. Draft written (AI-assisted) and marked `Draft`.
+2. Questions that need a decision are put to the product owner; answers are
+   recorded as `DEC` entries.
+3. Draft revised and marked `In review`.
+4. Product owner approves → marked `Approved v1.0`; merged via pull request
+   into `staging`.
+5. After approval, any change requires a new `DEC` and a version bump
+   (`v1.1`, `v2.0`). Git history is the change log.
+
+The **product owner is the sole approver** of every document in this folder.
+
+## Document header
+
+Every document starts with:
+
+```markdown
+| Status | Version | Owner | Last updated |
+|---|---|---|---|
+| Draft | 0.1 | Product owner | YYYY-MM-DD |
+```

@@ -1,0 +1,138 @@
+SOURCE FILE: Data web.docx
+METADATA: 
+=====
+L0001: YÊU CẦU DỮ LIỆU - DỰ ÁN AIRCONNECT HA NOI
+L0002: MỤC TIÊU
+L0003: Tài liệu này mô tả các yêu cầu dữ liệu cho hệ thống thông tin chất lượng không khí và hỗ trợ trường học tại Hà Nội.
+L0004: NHÓM 1: DỮ LIỆU CƠ BẢN (PRIORITY 1)
+L0005: 1.1. Hệ thống người dùng
+L0006: Phân quyền:
+L0007: - student: Học sinh thường
+L0008: - school: Tài khoản trường học
+L0009: - admin: Quản trị viên
+L0010: Thông tin trường học:
+L0011: - Hồ sơ trường học phải bao gồm tọa độ (latitude, longitude) để hiển thị trên bản đồ
+L0012: 1.2. Dữ liệu chất lượng không khí thời gian thực
+L0013: Nguồn dữ liệu:
+L0014: - API chính: IQAir
+L0015: Tìm hiểu cơ chế lấy token key của từng nguồn API:
+L0016: - API dự phòng: AQICN
+L0017: - Tần suất cập nhật: 10-15 phút
+L0018: - Chú ý : Nên lấy từ nhiều nguồn rồi dúng các phương pháp thống kê, so sánh,.. để đưa ra dữ liệu tổng quả và khách quan nhất
+L0019: Thông số cần thu thập ( không bắt buộc phải đầy đủ nhưn AQI là bắt buộc )
+L0020: - Chỉ số AQI
+L0021: - Nồng độ PM2.5, PM10
+L0022: - Nồng độ O3, NO2, SO2, CO
+L0023: - Nhiệt độ, độ ẩm
+L0024: - Thời gian ghi nhận
+L0025: Yêu cầu kỹ thuật:
+L0026: - Cần API key từ IQAir/AQICN
+L0027: - Lưu trữ dữ liệu lịch sử để phân tích và hiển thị biểu đồ => Mục đích ra đưa ra các dự đoán trong thời gian gần nhất có thể để tăng cường khả năng linh hoạt và thích nghi với ô nhiễm không khí
+L0028: 1.3. Danh sách trường học Hà Nội
+L0029: Thông tin tối thiểu:
+L0030: - Tên chính thức
+L0031: - Địa chỉ đầy đủ ( cho phép người dùng dễ đọc và nắm bắt vị trí địa lý vì tọa độ địa lý không dễ đọc )
+L0032: - Tọa độ địa lý (latitude, longitude) 
+L0033: - Quận/huyện
+L0034: - Loại hình (công lập/tư thục/quốc tế)
+L0035: - Số điện thoại ( không bắt buộc )
+L0036: - Email 
+L0037: Câu hỏi cần giải quyết:
+L0038: - Nguồn dữ liệu (Website Sở GD&ĐT, crawling)
+L0039: - Thời gian thu thập và xác thực
+L0040: - Nhu cầu sử dụng Google Geocoding API
+L0041: Ưu và nhược điểm của bản đồ
+L0042: NHÓM 2: DỮ LIỆU CHỨC NĂNG CỐT LÕI (PRIORITY 2)
+L0043: 2.1. Sáu tiêu chí đánh giá trường học
+L0044: [TABLE]
+L0045: | STT | Tiêu chí | Tên bảng | Trạng thái |
+L0046: | 1 | Kịch bản ứng phó chủ động | proactive_response_protocols | not_submitted/pending/approved/rejected |
+L0047: | 2 | Cơ sở vật chất | facilities | not_submitted/pending/approved/rejected |
+L0048: | 3 | Quan trắc chất lượng không khí | air_quality_monitoring | not_submitted/pending/approved/rejected |
+L0049: | 4 | Kiểm tra sức khỏe hô hấp định kỳ | respiratory_health_checks | not_submitted/pending/approved/rejected |
+L0050: | 5 | Hướng dẫn sử dụng khẩu trang | mask_usage_guidance | not_submitted/pending/approved/rejected |
+L0051: | 6 | Hướng dẫn vệ sinh tai mũi họng | hygiene_guidance | not_submitted/pending/approved/rejected |
+L0052: [/TABLE]
+L0053: Quy trình:
+L0054: - Trường học nộp hồ sơ → Admin duyệt → Công bố công khai trên bản đồ
+L0055: - Luồng trạng thái: not_submitted → pending → approved/rejected
+L0056: 2.2. Hiện trạng trường học (bắt buộc)
+L0057: Thông tin cần thiết:
+L0058: - Số phòng học có máy lọc không khí
+L0059: - Phương thức quan trắc AQI (on-site/online/none)
+L0060: - Cơ sở vật chất phòng tập trong nhà
+L0061: - Chính sách AQI thành văn bản
+L0062: - Số học sinh nhạy cảm với ô nhiễm không khí
+L0063: - Khó khăn và nhu cầu hỗ trợ
+L0064: Mục đích:
+L0065: - Tính toán điểm hoàn thiện (completion score: 0-100%)
+L0066: - Phân loại màu sắc marker trên bản đồ
+L0067: - Tạo khuyến nghị cá nhân hóa
+L0068: 2.3. Hệ thống phê duyệt
+L0069: Cấu trúc admin_review_queue:
+L0070: - submission_id
+L0071: - school_id
+L0072: - submission_type (tiêu chí 1-6, hiện trạng, success story)
+L0073: - submitted_at
+L0074: - review_status (pending/in_review/approved/rejected)
+L0075: - admin_feedback
+L0076: - reviewer_id
+L0077: Chức năng:
+L0078: - Dashboard quản lý submission
+L0079: - Công cụ approve/reject/yêu cầu bổ sung
+L0080: - Xác thực trước khi công bố
+L0081: NHÓM 3: TÍNH NĂNG BỔ SUNG (PRIORITY 3)
+L0082: 3.1. Báo cáo khó khăn và đề nghị hỗ trợ
+L0083: difficulty_reports:
+L0084: - Trường chưa đáp ứng tiêu chí → báo cáo khó khăn
+L0085: - Sáu loại khó khăn: tài chính, nhân sự, thông tin, thời gian, cơ sở vật chất, giấy phép
+L0086: - Ban quản lý liên lạc hỗ trợ
+L0087: help_offers:
+L0088: - Trường đã đáp ứng tiêu chí (approved) → đề nghị hỗ trợ trường khác
+L0089: - Hệ thống kết nối: School A (cần hỗ trợ) ↔ School B (cung cấp hỗ trợ) ( có thể chia sẻ các resources với nhau  + tăng cường niềm tin cho nhau + giúp đỡ nhau )
+L0090: Giúp đỡ theo form không nhất thiết là nhắn tin để đỡ spam
+L0091: Định kỳ lấy ý kiến của user và school ( có thể chia theo từng quận không nhất thiết gộp lại 1 lần ) 
+L0092: Admin có thể xem các kết nối giữa các kết nối
+L0093: 3.2. Khuyến nghị hàng ngày
+L0094: Công thức:
+L0095: Khuyến nghị = Hiện trạng trường + Khuyến nghị nhóm nghiên cứu + Chỉ số AQI hiện tại
+L0096: Yêu cầu kỹ thuật:
+L0097: - Cron job chạy hàng ngày lúc 6:00 AM
+L0098: - Thu thập AQI hiện tại và dự báo
+L0099: - Tạo khuyến nghị cho tất cả trường học
+L0100: - Gửi thông báo khi AQI vượt ngưỡng
+L0101: 3.3. Câu chuyện thành công
+L0102: success_stories:
+L0103: - Trường học chia sẻ kinh nghiệm triển khai
+L0104: - Hình ảnh, video minh họa
+L0105: - Admin phê duyệt trước công bố
+L0106: - Tương tác: like, comment
+L0107: NHÓM 4: NỘI DUNG VÀ TÀI NGUYÊN (PRIORITY 4)
+L0108: 4.1. Nội dung trang chủ
+L0109: Static/CMS content:
+L0110: - Infographics về ảnh hưởng ô nhiễm không khí (5-10 items)
+L0111: - Nghiên cứu khoa học (10-15 papers)
+L0112: - Tóm tắt chính sách (5-7 policies)
+L0113: - Testimonials
+L0114: Có thể sử dụng CMS (Strapi, Contentful) hoặc hardcode giai đoạn đầu
+L0115: 4.2. Trung tâm tài nguyên
+L0116: educational_resources:
+L0117: - Tài liệu hướng dẫn (PDF, video)
+L0118: - Mẫu kịch bản ứng phó
+L0119: - Checklists
+L0120: - Case studies
+L0121: - FAQs
+L0122: funding_opportunities:
+L0123: - Thông tin nguồn tài trợ cho trường học
+L0124: 4.3. Phân tích và thống kê
+L0125: Admin Dashboard:
+L0126: - Tổng số trường đăng ký
+L0127: - Tỷ lệ trường có máy lọc/trạm quan trắc
+L0128: - Số submission đang chờ duyệt
+L0129: - AQI trung bình 7 ngày
+L0130: - Top active schools
+L0131: - User engagement metrics
+L0132: - Thêm 
+L0133: - moitruongthudo.vn (web api)
+L0134: - API 
+L0135: - help offer bor: truong de lai email de giup do

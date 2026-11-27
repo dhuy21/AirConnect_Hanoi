@@ -1,0 +1,1698 @@
+# Decision log
+
+| Status | Version | Owner | Last updated |
+|---|---|---|---|
+| Approved | 1.0 | Product owner | 2026-11-27 |
+
+Open issues (`ISS`) and the product decisions (`DEC`) that close them.
+Conventions are in [`README.md`](README.md); source references
+(`D1:L0078`…) point to [`sources/extracted/`](sources/extracted/).
+
+`(D1 proposal)` marks text that exists only in D1's yellow-highlighted edits.
+These are proposals, not agreed requirements (see
+[`sources/README.md`](sources/README.md#how-sources-are-weighed)).
+
+"Recommendation" is an AI-assisted suggestion. Only the product owner decides.
+
+---
+
+## Index
+
+| ID | Topic | Round | Status | Closed by |
+|---|---|---|---|---|
+| [ISS-001](#iss-001--sector-scope) | Sector scope: schools only or cross-sector | 1 — Purpose & scope | Closed | [DEC-001](#dec-001--schools-only) |
+| [ISS-002](#iss-002--purpose-of-the-first-release) | Purpose of the first release | 1 — Purpose & scope | Closed | [DEC-002](#dec-002--first-release-is-an-upgradable-demonstrator) |
+| [ISS-003](#iss-003--positioning-and-operator) | Positioning and operator ("official portal"?) | 1 — Purpose & scope | Closed | [DEC-003](#dec-003--independent-platform-aiming-for-a-partner-mandate) |
+| [ISS-004](#iss-004--modules-in-the-first-release) | Modules in the first release | 1 — Purpose & scope | Closed | [DEC-004](#dec-004--first-release-covers-modules-m1m7) |
+| [ISS-005](#iss-005--school-levels-and-ownership-types) | School levels and ownership types | 2 — Schools & criteria | Closed | [DEC-005](#dec-005--primary-to-upper-secondary-schools) |
+| [ISS-006](#iss-006--which-schools-appear-on-the-map) | Which schools appear on the map, and from what list | 2 — Schools & criteria | Closed | [DEC-006](#dec-006--participating-schools-first-official-list-later) |
+| [ISS-007](#iss-007--solution-groups-criteria) | Solution groups (criteria) | 2 — Schools & criteria | Closed | [DEC-007](#dec-007--six-solution-groups-admin-editable) |
+| [ISS-008](#iss-008--public-presentation-of-school-progress) | Public presentation of school progress (rating or not) | 2 — Schools & criteria | Closed | [DEC-008](#dec-008--factual-status-in-public-score-internal-only) |
+| [ISS-009](#iss-009--air-quality-data) | Air-quality index, source, granularity, refresh | 3 — Data, accounts, privacy | Closed | [DEC-009](#dec-009--official-vn_aqi-with-a-labelled-interim-source) |
+| [ISS-010](#iss-010--account-model) | Account model | 3 — Data, accounts, privacy | Closed | [DEC-010](#dec-010--one-account-per-person-with-granted-roles) |
+| [ISS-011](#iss-011--personal-data) | Personal data collected and shown | 3 — Data, accounts, privacy | Closed | [DEC-011](#dec-011--no-individual-health-data) |
+| [ISS-012](#iss-012--interface-language) | Interface language | 3 — Data, accounts, privacy | Closed | [DEC-012](#dec-012--english-only-interface) |
+| [ISS-013](#iss-013--accounts-for-children) | Accounts for children: allowed, from what age | Raised by Vision & Scope | Closed | [DEC-013](#dec-013--accounts-from-16-years) |
+| [ISS-014](#iss-014--product-name) | Product name | Raised by Vision & Scope | Closed | [DEC-014](#dec-014--product-name-airconnect-hanoi) |
+
+These twelve are the **strategic** issues: Vision & Scope cannot be written
+without them. Detailed conflicts (page numbering, approval workflow, reaction
+semantics, notification triggers…) are logged later, module by module.
+
+---
+
+## Issues
+
+### ISS-001 — Sector scope
+
+**Question.** Is the platform for schools only, or for all facility types
+(schools, shopping malls, public buildings)?
+
+**Blocks.** Users, data model, map, every feature definition.
+
+**What the sources say.**
+- D4 (earliest vision): connects facility managers across "schools, shopping
+  malls, and public spaces" (`D4:L0003`); five user segments incl. commercial
+  and public facilities (`D4:L0005–L0009`).
+- D1/D2/D3 (all later documents): a school-community platform
+  (`D1:L0002`, `D1:L0016`; `D2:L0010`; `D3:L0011`).
+- The v0 prototype mixes both ("AirConnect Hanoi" home, "SchoolAirConnect"
+  sub-pages) — UI reference only.
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | Schools only | Matches every later document. Simplest model. |
+| B | Schools now, generic "facility" model to extend later | Extra abstraction cost now for a future that is not planned. |
+| C | Cross-sector from the start | Contradicts D1–D3; needs new users, content and partners. |
+
+**Recommendation.** A. Record cross-sector as `Deferred`.
+
+**Status.** Closed by DEC-001.
+
+---
+
+### ISS-002 — Purpose of the first release
+
+**Question.** What is the first release for?
+
+**Blocks.** Required level of data quality, legal compliance, security,
+content and operations staffing; timeline.
+
+**What the sources say.**
+- D1 is a proposal seeking UNDP support; scope is a pilot in Hanoi
+  (`D1:L0006`), UNDP to help design the pilot phase (`D1:L0292–L0294`).
+- Home AQI and health infographic "not yet published" for lack of official
+  data and expert advice (`D1:L0041`).
+- Resource allocation awaits confirmation; phasing is an open question
+  (`D4:L0093`, `D4:L0100–L0101`).
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | Demonstrator for the UNDP proposal (sample data, no real users) | Fast; no personal-data obligations; cannot prove real use. |
+| B | Pilot with a small group of real, volunteer schools | Real accounts and data → personal-data law, moderation and support staff needed (`A6` Item 8). |
+| C | Public city-wide launch | Requires the official school list, data agreements and legal standing the team does not have (`D1:L0237–L0241`). |
+
+**Recommendation.** A, built so that it can become B without rework (real
+workflows, real constraints, sample data). Needs the owner's knowledge of the
+UNDP timeline.
+
+**Status.** Closed by DEC-002.
+
+---
+
+### ISS-003 — Positioning and operator
+
+**Question.** How does the platform present itself, and who operates it?
+
+**Blocks.** Wording on every page, legal pages, admin roles, partner
+dependencies.
+
+**What the sources say.**
+- Objective 4: "become Hanoi's official portal" for pollution reports around
+  schools (`D1:L0023`).
+- The same document says the team cannot work officially with the
+  Departments or validate school information (`D1:L0237–L0241`) and lacks
+  legal standing (`D1:L0230–L0234`).
+- An operations board (Ban Điều hành) moderates feedback and contacts
+  authorities (`D1:L0101`).
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | Independent community platform run by the project team; no "official" claim | Honest and legally safe; trust built through partners. |
+| B | A, aiming to operate under a partner's mandate (e.g. UNDP) once agreed | Same as A now; wording changes only after a formal agreement. |
+| C | Present it as Hanoi's official portal | Misleading without a mandate; legal and reputational risk. |
+
+**Recommendation.** B.
+
+**Status.** Closed by DEC-003.
+
+---
+
+### ISS-004 — Modules in the first release
+
+**Question.** Which modules are in the first release, and which are later?
+
+**Blocks.** Scope section of Vision & Scope; everything after.
+
+**Candidate modules (from the sources).**
+| # | Module | Sources | Notes |
+|---|---|---|---|
+| M1 | Public home: today's air quality + health awareness | `D1:L0026` (D1 proposal), `D1:L0043`, `D1:L0041` | Depends on ISS-009. |
+| M2 | School map with solution-group progress (Page 2) | `D1:L0064` "heart of the website", `D4:L0023`, `D4:L0039` | Core. |
+| M3 | Handbook / knowledge base (Page 3) | `D1:L0032`, `D4:L0019`, `D4:L0039` | Core per D4. |
+| M4 | Public feedback board with reactions (Page 4) | `D1:L0033`, `D1:L0101` | Needs moderators. |
+| M5 | School progress submission + admin review | `D1:L0080`, `D3:L0045–L0055` | M2 cannot work without it. |
+| M6 | Personal dashboard: daily recommendations and alerts | `D1:L0134–L0137`, `D3:L0095–L0100` | Needs research-team recommendations that do not exist yet (`D2:L0064`). |
+| M7 | School-to-school help / contact | `D1:L0089–L0090`, `D3:L0087` | Several conflicting mechanisms. |
+| M8 | Forums, marketplace, AI insights | `D4:L0035` and around | Cross-sector vision. |
+
+**Recommendation.** Must: M2 + M5, M3, M1 (with ISS-009 constraints).
+Should: M4. Later: M6, M7. Won't: M8.
+
+**Status.** Closed by DEC-004 (product owner chose M1–M7).
+
+---
+
+### ISS-005 — School levels and ownership types
+
+**Question.** Which kinds of school does the platform cover?
+
+**Blocks.** School data model, map filters, school list to obtain.
+
+**What the sources say.**
+- Map shows schools "registered with the Hanoi Department of Education and
+  Training" — implies all levels (`D1:L0076`).
+- Ownership type: public / private / international (`D3:L0034`).
+- D4 lists primary → university and vocational (`D4:L0005`).
+- Beneficiaries are children and pupils (`D1:L0007`).
+- About 2,954 preschool + general schools in Hanoi for 2025–26
+  (`A6` Item 6, medium confidence).
+- Existing seed data: 92 upper-secondary schools only.
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | Preschool + primary + lower + upper secondary (all children) | Matches "children" focus; largest list. |
+| B | Primary → upper secondary only | Excludes the most vulnerable age group. |
+| C | Upper secondary only (as seed data) | Smallest; contradicts `D1:L0076`. |
+| D | A + universities / vocational | Beyond "children"; from the superseded D4. |
+
+Ownership type (public / private / international) is recorded in every option.
+
+**Recommendation.** A as the model; how many schools are actually loaded is
+ISS-006.
+
+**Status.** Closed by DEC-005 (product owner chose B).
+
+---
+
+### ISS-006 — Which schools appear on the map
+
+**Question.** Does the map show every school, or only participating ones —
+and where does the school list (with coordinates) come from?
+
+**Blocks.** Base map, onboarding, data partnerships.
+
+**What the sources say.**
+- All schools registered with the Department (`D1:L0076`, `D2:L0010`).
+- The team cannot obtain the official list (`D1:L0209`, `D1:L0240`).
+- Data source left as an open question: Department website, crawling,
+  Google Geocoding (`D3:L0028–L0041`).
+- No public school list with coordinates was found; Google Geocoding terms
+  conflict with an OpenStreetMap map (`A6` Items 6 and 12).
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | Pre-load every school from an official list | Complete map; blocked until the list is obtained. |
+| B | Only schools that join the platform | Works now; map looks sparse. |
+| C | B now, import the official list when a partner provides it | Starts now, grows to A. |
+
+**Recommendation.** C. Coordinates: official data or the school pins itself
+(details later).
+
+**Status.** Closed by DEC-006.
+
+---
+
+### ISS-007 — Solution groups (criteria)
+
+**Question.** Which solution groups does a school report progress on?
+
+**Blocks.** Submission form, map filters, review workflow.
+
+**What the sources say.**
+- Six groups, editable after consultation (`D1:L0068–L0074`):
+  response scenario, adapted facilities, air-quality monitoring, periodic
+  respiratory check-ups, mask guidance, ENT-hygiene guidance.
+- Same six plus a mandatory "school status" item (`D2:L0014–L0020`,
+  `D2:L0023`); same six as data tables (`D3:L0045–L0051`, highlighted =
+  priority).
+- Detail exists for groups 1–4 only: group 5 is cut off (`D2:L0060`),
+  group 6 and "school status" are empty (`D2:L0019`, `D2:L0062`).
+- Existing code: 5 groups on the map, 4 in the submission form.
+- Group 1 can be anchored to Hanoi directives CV 6356/UBND-NNMT and
+  CV 5095/SGDĐT (Dec 2025) (`A6` Item 9).
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | The six groups, as an admin-editable list | Matches all sources and `D1:L0068`. |
+| B | The six groups, fixed in code | Simpler; contradicts `D1:L0068`. |
+| C | Fewer groups for the first release | Diverges from every source. |
+
+The questions inside each group, and the "school status" profile, are
+detailed issues for later.
+
+**Recommendation.** A.
+
+**Status.** Closed by DEC-007.
+
+---
+
+### ISS-008 — Public presentation of school progress
+
+**Question.** What does the public see about a school's progress on each
+group?
+
+**Blocks.** Map markers, filters, school page, review workflow.
+
+**What the sources say.**
+- Four levels "bad, moyen, good, excellent" per group (`D1:L0078`).
+- But: updates are "not to assess or rank schools" (`D1:L0160`).
+- Binary done / not yet, default "not yet" (`D2:L0014–L0026`);
+  "implemented / not implemented or not updated" (`D1:L0083–L0084`).
+- Workflow states not_submitted → pending → approved / rejected
+  (`D3:L0045–L0055`); completion score 0–100 % and marker colours
+  (`D3:L0065–L0066`, highlighted = priority).
+- Only approved information is public (`D1:L0031`, `D1:L0080`).
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | Factual status per group: *implemented (verified)* / *not yet* / *not reported*; no grades, no score shown | Consistent with "not ranking"; least sensitive. |
+| B | A + public completion share (e.g. "4 of 6 groups") | Easy to compare schools, close to a ranking. |
+| C | Four quality levels bad → excellent | Public grading of schools; contradicts `D1:L0160`. |
+| D | A in public; completion score kept for admins and analytics | Keeps D3's score without public ranking. |
+
+**Recommendation.** D.
+
+**Status.** Closed by DEC-008.
+
+---
+
+### ISS-009 — Air-quality data
+
+**Question.** Which air-quality index is shown, from which source, at what
+granularity and refresh rate?
+
+**Blocks.** Home, dashboard, alerts, integrations, partner requests.
+
+**What the sources say.**
+- IQAir primary, AQICN backup, refresh 10–15 min (`D3:L0014–L0017`); combine
+  several sources statistically (`D3:L0018`, red "attention"); store history
+  for charts and forecasts (`D3:L0027`).
+- Real-time (`D1:L0019`, D1 proposal); daily (`D1:L0043`); hourly at the
+  linked school (`D1:L0135`).
+- Not yet published for lack of official data (`D1:L0041`).
+- Fact-check (`A6` Items 1–5): Vietnam's official index is VN_AQI;
+  IQAir/AQICN use US EPA AQI; averaging different indices is unsound; IQAir
+  free tier is city-level and non-commercial; AQICN requires attribution and
+  forbids redistributing archives; moitruongthudo.vn (official, hourly
+  VN_AQI) has no public API; per-school values are not feasible with ~2–5
+  reference stations.
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | VN_AQI from the official source, nearest station + distance, hourly; until a data agreement exists, an interim source clearly labelled with its own index | Correct and honest; needs a data-sharing request (via partner). |
+| B | US AQI from AQICN / IQAir, city or station level | Available now; differs from the official Vietnamese index. |
+| C | As D3: IQAir + AQICN statistically combined, every 10–15 min | Methodologically unsound (`A6` Item 4); terms risk. |
+
+In every option: no per-school value is claimed; forecasting is later.
+
+**Recommendation.** A.
+
+**Status.** Closed by DEC-009.
+
+---
+
+### ISS-010 — Account model
+
+**Question.** What account types exist?
+
+**Blocks.** Authentication, permissions matrix, onboarding.
+
+**What the sources say.**
+- "Student" account is in fact for everyone (pupils, staff, parents)
+  (`D1:L0127`).
+- One School account per school, issued, not self-created (`D1:L0128`); the
+  person in charge gets both a School and a Student account (`D1:L0129`)
+  and may use the same email and password on both portals (`D1:L0141`).
+- Roles student / school / admin (`D3:L0007–L0009`); several human boards
+  approve and moderate (editors, operations, moderators — see `A1` §7).
+- Existing code: three separate tables and logins (students, schools,
+  admins).
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | One personal account per person. Admins can grant a person the role "school representative" for a given school; staff roles (editor, moderator, operator) are also granted | Solves shared credentials and change of person in charge; one login. |
+| B | Three account types as in the documents (Student, School, Admin) | Matches the text; keeps its ambiguities. |
+| C | B, renaming "Student" to "Member" | Removes the naming confusion only. |
+
+**Recommendation.** A.
+
+**Status.** Closed by DEC-010.
+
+---
+
+### ISS-011 — Personal data
+
+**Question.** What personal and health data does the platform collect, and
+who can see it?
+
+**Blocks.** Registration form, school dashboard, legal obligations.
+
+**What the sources say.**
+- Users' personal information is never displayed or searchable
+  (`D1:L0127`).
+- The school dashboard lists all linked students (`D1:L0029`, D1 proposal)
+  — contradicts the line above.
+- Number of pollution-sensitive pupils (`D3:L0062`); classification of
+  pupils' health (`D2:L0056`).
+- Existing code: a mandatory health status for every student.
+- Law 91/2025 + Decree 356/2025: health data is sensitive; children aged
+  7 to under 16 need their own and a parent's consent; impact assessment;
+  cross-border rules if hosted abroad; sanctions under Decree 330/2026
+  (`A6` Item 8).
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | No individual health data. Schools report anonymous aggregate figures only. Schools never see individual users. Minimal user profile | Lowest legal burden; matches `D1:L0127`. |
+| B | A, but schools may see a consented list of linked users (names only) | Some engagement value; consent management needed. |
+| C | Individual health status per user (as existing code) | Sensitive data about children; heaviest obligations. |
+
+**Recommendation.** A.
+
+**Status.** Closed by DEC-011.
+
+---
+
+### ISS-012 — Interface language
+
+**Question.** In which language(s) is the interface?
+
+**Blocks.** Content production, UI text, Glossary.
+
+**What the sources say.**
+- All requirement documents for the school platform are in Vietnamese and
+  address Hanoi schools and parents (D1–D3).
+- D4 and the existing UI are in English. UNDP is the targeted partner.
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | Vietnamese only | Fits users; English-speaking partners cannot review. |
+| B | Vietnamese primary, English secondary | Fits users and partner; double content effort. |
+| C | English only | Does not fit the users. |
+
+**Recommendation.** B if the first release must be reviewed by UNDP
+(see ISS-002); otherwise A.
+
+**Status.** Closed by DEC-012 (product owner chose C, long-term).
+
+---
+
+### ISS-013 — Accounts for children
+
+**Question.** Can children hold a general-user account, and from what age?
+
+**Blocks.** Registration flow, consent handling, M6 personal dashboard.
+
+**What the sources say.**
+- General users include pupils (`D1:L0127`); the scope covers primary to
+  upper-secondary schools, i.e. pupils aged about 6 to 18 (`DEC-005`).
+- Children aged 7 to under 16 need their own and a parent's consent for the
+  processing of their personal data (`A6` Item 8; `CON-001`).
+- The first release has test accounts only (`DEC-002`), but the rule must be
+  designed now.
+
+**Options.**
+| | Option | Consequence |
+|---|---|---|
+| A | Accounts from 16 years; younger pupils use the platform without an account | No child-consent flow; under-16 pupils have no personal dashboard. |
+| B | Accounts for under-16 with verified parental consent | Full access for pupils; consent collection and verification needed. |
+| C | Accounts for adults only (18+) | Simplest; pupils are visitors only. |
+
+**Recommendation.** A — the public modules do not need an account.
+
+**Status.** Closed by DEC-013.
+
+---
+
+### ISS-014 — Product name
+
+**Question.** Which product name is used?
+
+**Blocks.** All documents and the interface.
+
+**What the sources say.** "AirConnect Hanoi" in the repository, `D3:L0001`
+and `D4:L0001`; "Hanoi Airconnect" in the proposal (`D1:L0009`), described
+as a provisional name ("tạm gọi là").
+
+**Options.** A "AirConnect Hanoi" · B "Hanoi Airconnect" · C another name.
+
+**Recommendation.** A — already used in code, repository and two sources.
+
+**Status.** Closed by DEC-014.
+
+---
+
+## Decisions
+
+### DEC-001 — Schools only
+- **Date:** 2026-11-24
+- **Closes:** ISS-001
+- **Decision:** The platform serves schools in Hanoi only.
+- **Rationale:** Every later source (D1, D2, D3) describes a school-community
+  platform; the cross-sector scope comes only from the earliest vision (D4).
+- **Consequences:** Shopping malls, public facilities, cross-sector features
+  and their user segments (`D4:L0005–L0009`) are `Deferred`. No generic
+  "facility" abstraction is built.
+
+### DEC-002 — First release is an upgradable demonstrator
+- **Date:** 2026-11-24
+- **Closes:** ISS-002
+- **Decision:** The first release is a demonstrator supporting the proposal to
+  UNDP Vietnam: sample data, no real end users. It is built with real
+  workflows and real constraints so it can become a pilot with volunteer
+  schools without rework.
+- **Rationale:** Funding and resources are not yet confirmed
+  (`D4:L0100–L0101`); official data and expert review are missing
+  (`D1:L0041`).
+- **Consequences:** Sample data must be clearly marked as sample. Legal and
+  privacy rules are designed in now (see ISS-011) even though no real
+  personal data is processed yet. Moving to a pilot is a later decision.
+  - *Refined by `DEC-118`: the online demonstrator is readable by everyone; writing is limited to test accounts.*
+
+### DEC-003 — Independent platform aiming for a partner mandate
+- **Date:** 2026-11-24
+- **Closes:** ISS-003
+- **Decision:** The platform presents itself as an independent community
+  platform run by the project team. It does not claim to be an official
+  portal. Wording changes only after a formal agreement with a partner
+  (e.g. UNDP Vietnam or a public authority).
+- **Rationale:** The team has no mandate or legal standing
+  (`D1:L0230–L0234`, `D1:L0237–L0241`).
+- **Consequences:** Objective "become Hanoi's official portal" (`D1:L0023`)
+  is reworded as a long-term aim conditional on a partner mandate.
+
+### DEC-004 — First release covers modules M1–M7
+- **Date:** 2026-11-24
+- **Closes:** ISS-004
+- **Decision:** The first release covers M1 public home (air quality +
+  health awareness), M2 school map with progress, M3 handbook, M4 public
+  feedback board, M5 school submission and admin review, M6 personal
+  dashboard with daily recommendations and alerts, M7 school-to-school help.
+  M8 (forums, marketplace, AI insights) is `Won't (this release)`.
+- **Rationale:** Product owner's choice: the first release demonstrates the
+  full proposal (D1) to the partner.
+- **Consequences:**
+  - M6 needs research-team recommendations that do not exist yet
+    (`D2:L0064`) and health content needing expert review (`D1:L0041`);
+    for the demonstrator they must be sample content, clearly marked.
+  - M7 has several conflicting mechanisms in the sources
+    (`D1:L0089–L0090`, `D3:L0087–L0090`, `D3:L0135`); to be resolved in the
+    detailed decisions.
+  - This is a larger scope than recommended; module priorities (MoSCoW)
+    inside the release are set in the requirements register.
+
+### DEC-005 — Primary to upper-secondary schools
+- **Date:** 2026-11-24
+- **Closes:** ISS-005
+- **Decision:** The platform covers primary (tiểu học), lower-secondary
+  (THCS) and upper-secondary (THPT) schools. Every school also records its
+  ownership type: public, private or international (`D3:L0034`).
+- **Rationale:** Product owner's choice.
+- **Consequences:** Preschools (mầm non) are `Deferred`; universities and
+  vocational schools (`D4:L0005`) are out of scope. The school level and the
+  ownership type are two separate attributes. The existing seed data
+  (upper-secondary only) does not cover the agreed scope.
+
+### DEC-006 — Participating schools first, official list later
+- **Date:** 2026-11-24
+- **Closes:** ISS-006
+- **Decision:** The map shows the schools that take part in the platform
+  (in the demonstrator: sample schools, marked as sample — *amended by
+  `DEC-025`: real schools with public information only*). The official list
+  of schools registered with the Hanoi Department of Education and Training
+  is imported when a partner provides it.
+- **Rationale:** The team cannot obtain the official list (`D1:L0209`,
+  `D1:L0240`); no public list with coordinates exists (`A6` Item 6).
+- **Consequences:** The target in `D1:L0076` (all registered schools) becomes
+  a later milestone that depends on a data partnership. School coordinates
+  come from official data or are set by the school; Google Geocoding is not
+  used with the OpenStreetMap map (`A6` Item 12). Detailed onboarding is a
+  later issue.
+
+### DEC-007 — Six solution groups, admin-editable
+- **Date:** 2026-11-24
+- **Closes:** ISS-007
+- **Decision:** Schools report progress on six solution groups:
+  (1) pollution-level response scenario, (2) adapted facilities,
+  (3) air-quality monitoring, (4) periodic respiratory check-ups,
+  (5) mask-use guidance, (6) ENT-hygiene guidance (`D1:L0068–L0074`).
+  Administrators can edit the list.
+- **Rationale:** Same six groups in D1, D2 and D3; the list is meant to change
+  after expert consultation (`D1:L0068`).
+- **Consequences:** The existing code (five groups on the map, four in the
+  form) does not match. The questions inside each group are still
+  incomplete (groups 5 and 6, `D2:L0060`, `D2:L0019`) and are a later detailed
+  issue. Group 1 can be checked against Hanoi directives CV 6356/UBND-NNMT
+  and CV 5095/SGDĐT (`A6` Item 9).
+
+### DEC-008 — Factual status in public, score internal only
+- **Date:** 2026-11-24
+- **Closes:** ISS-008
+- **Decision:** For each solution group the public sees only a factual,
+  verified status: *implemented (verified)*, *not yet implemented* or
+  *not reported*. No grades or rankings are shown. A completion score
+  (0–100 %) is computed for administrators and analytics only — *amended by
+  `DEC-033`: the completion score is public*.
+- **Rationale:** Updates are "not to assess or rank schools" (`D1:L0160`);
+  D3 marks the completion score as a priority (`D3:L0065`).
+- **Consequences:** The four public levels "bad, moyen, good, excellent"
+  (`D1:L0078`) are `Rejected`, and so are the existing map filters built on
+  them. Only approved information is published (`D1:L0031`, `D1:L0080`).
+  The score formula and the map marker colours (`D3:L0066`) are detailed
+  issues for later.
+
+### DEC-009 — Official VN_AQI, with a labelled interim source
+- **Date:** 2026-11-24
+- **Closes:** ISS-009
+- **Decision:** The target index is Vietnam's official VN_AQI
+  (Decision 1459/QĐ-TCMT), from the official Hanoi source, shown for the
+  nearest monitoring station with its distance, refreshed hourly. Until a
+  data-sharing agreement exists, an interim source may be used, always
+  labelled with its name and its own index (e.g. "US AQI — AQICN"). Data from
+  different sources is never combined into one value. No air-quality value is
+  presented as measured at a school. Forecasting is `Deferred`.
+- **Rationale:** VN_AQI is the official index; averaging indices on different
+  scales is unsound; per-school values are not feasible with the existing
+  stations (`A6` Items 1–5).
+- **Consequences:** The following are `Rejected`: IQAir as primary source with
+  statistical multi-source fusion (`D3:L0014–L0018`), and "hourly level at the
+  linked school" in the literal sense (`D1:L0135`). The refresh target
+  becomes hourly instead of 10–15 min (`D3:L0017`) or daily (`D1:L0043`).
+  A data-sharing request to the Hanoi Department of Agriculture and
+  Environment (operator of moitruongthudo.vn) is needed, likely through a
+  partner. Interim sources' terms apply: attribution, no redistribution of
+  archives (AQICN), non-commercial use (IQAir) (`A6` Items 1–2).
+
+### DEC-010 — One account per person, with granted roles
+- **Date:** 2026-11-24
+- **Closes:** ISS-010
+- **Decision:** Each person has one account. By default it is a general user
+  account (replacing the "Student" account of `D1:L0127`, which was meant for
+  everyone). An administrator can grant roles on top of it: *school
+  representative* for a given school, and staff roles (e.g. editor,
+  moderator, operator). A school can have more than one representative over
+  time.
+- **Rationale:** Removes the duplicated School + Student accounts and shared
+  credentials (`D1:L0129`, `D1:L0141`), handles a change of the person in
+  charge, and gives the several operating boards their own permissions.
+- **Consequences:** The account types of `D3:L0007–L0009` become roles. The
+  existing code (three separate tables and three logins) does not match.
+  The exact list of staff roles and their permissions belongs to the roles
+  and permissions matrix.
+
+### DEC-011 — No individual health data
+- **Date:** 2026-11-24
+- **Closes:** ISS-011
+- **Decision:** The platform does not collect health data about individuals.
+  Schools may report anonymous, aggregate figures only (e.g. how many pupils
+  are considered sensitive). Schools never see the list or the details of
+  individual users. User profiles hold the minimum needed to use the
+  platform.
+- **Rationale:** Health data is sensitive personal data and children's data
+  needs double consent under Law 91/2025/QH15 and Decree 356/2025/NĐ-CP
+  (`A6` Item 8); personal information is never displayed (`D1:L0127`).
+- **Consequences:** "School dashboard lists all linked students"
+  (`D1:L0029`, D1 proposal) is `Rejected`. The existing mandatory health
+  status per student is to be removed. Aggregate figures (`D3:L0062`) and the
+  health questions of group 4 (`D2:L0056`) are kept at school level only.
+  The exact minimum profile and consent wording are detailed issues for
+  later.
+
+### DEC-012 — English-only interface
+- **Date:** 2026-11-24
+- **Closes:** ISS-012
+- **Decision:** The interface and platform content are in English only. This
+  applies to the demonstrator and to later releases. Proper names (schools,
+  wards and communes, Vietnamese authorities, legal texts) keep their
+  Vietnamese names.
+- **Rationale:** Product owner's choice.
+- **Consequences:**
+  - No multi-language support is built.
+  - Content drawn from Vietnamese sources (handbook articles, official
+    directives, health advice) is published in English.
+  - Risk to record in Vision & Scope: most end users (pupils, parents and
+    school staff in Hanoi) read Vietnamese, which may limit adoption in a
+    pilot. Revisiting this needs a new decision.
+  - *Refined by `DEC-074`: text written by users (feedback reports) may be
+    in Vietnamese.*
+
+### DEC-013 — Accounts from 16 years
+- **Date:** 2026-11-24
+- **Closes:** ISS-013
+- **Decision:** A person must be at least 16 years old to create an account.
+  Younger pupils use the public modules (M1 home, M2 map, M3 handbook,
+  submitting feedback in M4) without an account.
+- **Rationale:** Avoids processing the personal data of children aged 7 to
+  under 16, which needs both the child's and a parent's consent (`CON-001`,
+  `A6` Item 8).
+- **Consequences:** Registration asks the user to confirm they are 16 or
+  older. Pupils under 16 have no personal dashboard (M6), reactions or
+  contact requests (M7). No parental-consent flow is built. How the age is
+  confirmed is a detailed issue for later.
+
+### DEC-014 — Product name "AirConnect Hanoi"
+- **Date:** 2026-11-24
+- **Closes:** ISS-014
+- **Decision:** The product is named **AirConnect Hanoi** everywhere.
+- **Rationale:** Already used in the repository, the code, `D3:L0001` and
+  `D4:L0001`; "Hanoi Airconnect" was a provisional name (`D1:L0009`).
+- **Consequences:** None for existing code.
+
+### DEC-015 — Default role and four staff roles
+- **Date:** 2026-11-24
+- **Closes:** — (refines `DEC-010`; confirmed while drafting the glossary)
+- **Decision:** The default role of every account is named **general user**.
+  There are four staff roles: **editor** (handbook content), **moderator**
+  (review of submissions, moderation of feedback), **operator** (follow-up of
+  feedback, contact with authorities and schools, matching needs and offers)
+  and **administrator** (accounts, roles, schools, list of solution groups).
+- **Rationale:** Matches the operating boards described in
+  `D1:L0186–L0197`; "Student" was misleading (`D1:L0127`).
+- **Consequences:** Used as defined in [`glossary.md`](glossary.md). Detailed
+  permissions belong to the roles and permissions matrix.
+
+### DEC-016 — School representatives are invited by an administrator
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `ACC`)
+- **Decision:** The *school representative* role is obtained only by
+  invitation. An administrator invites a person by email for a given school;
+  the person accepts through the invitation (creating an account if they do
+  not have one) and then holds the role. People cannot request the role
+  themselves.
+- **Rationale:** Product owner's choice. Matches the sources: the school-level
+  access is issued, not self-created (`D1:L0129`, `D2:L0394`).
+- **Consequences:** How the administrator checks that the invited person is
+  the school's person in charge is done outside the platform and is
+  *to be specified* (`CON-004`). Invitation emails are needed (area `NOTIF`).
+  - *Exception by `DEC-115`: test accounts are assigned the role directly within a demonstration session.*
+
+### DEC-017 — One representative per school, one school per representative
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `ACC`)
+- **Decision:** A school has at most one school representative at a time,
+  and a person is the representative of at most one school.
+- **Rationale:** Product owner's choice; follows "one School account per
+  school" (`D1:L0128`) while keeping one account per person (`DEC-010`).
+- **Consequences:** Changing the representative means removing the role from
+  the current person and inviting the new one. Schools run jointly (e.g.
+  primary + lower-secondary) need one representative per school.
+
+### DEC-018 — Accounts are activated by email verification
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `ACC`)
+- **Decision:** A new account can be used once the person confirms their email
+  address through a link. No staff approval is needed.
+- **Rationale:** Prevents false or mistyped email addresses without staff
+  workload.
+- **Consequences:** Staff approval of new accounts (v0 prototype) is
+  `Rejected`. A verification email is needed (area `NOTIF`).
+
+### DEC-019 — Age checked from the date of birth, which is not stored
+- **Date:** 2026-11-24
+- **Closes:** — (refines `DEC-013`)
+- **Decision:** At registration the person enters their date of birth; the
+  platform refuses registration under 16. The date of birth is used only for
+  this check and is not stored: the platform records only that the age
+  condition was confirmed, and when.
+- **Rationale:** Product owner chose the date of birth over a self-declaration
+  checkbox; not storing it keeps personal data to the minimum (`DEC-011`,
+  `CON-001`).
+- **Consequences:** The age cannot be checked again later from stored data.
+
+### DEC-020 — Minimal profile, one optional linked school
+- **Date:** 2026-11-24
+- **Closes:** — (refines `DEC-011`)
+- **Decision:** An account holds an email address, a password, a display name
+  and the age-confirmation record. A general user may link at most one
+  school; linking is optional and can be changed at any time. The platform
+  does not ask whether the person is a parent, teacher, staff member or
+  pupil.
+- **Rationale:** Minimum data needed to use the platform (`DEC-011`).
+- **Consequences:** The existing code (mandatory school, names, sex, birth
+  date, phone, health status per student) does not match. Users without a
+  linked school have a personal dashboard without school-specific content
+  (area `DASH`).
+
+### DEC-021 — Account deletion and suspension
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `ACC`)
+- **Decision:** A user can delete their own account. An administrator can
+  suspend or delete an account (e.g. abuse, or a person found to be under
+  16). On deletion the personal profile is erased; published feedback
+  reports and opinions are kept but anonymised; a school's submissions remain
+  with the school.
+- **Rationale:** People have the right to have their data deleted
+  (`CON-001`); public content and school records stay meaningful.
+- **Consequences:** Retention periods and the exact anonymisation rule are
+  *to be specified* (area `NFR`).
+  - *Extended by `DEC-117`: administrators can reinstate a suspended account.*
+  - *Consent records are kept as a minimal record until 1 year after withdrawal or deletion (`DEC-126`).*
+  - *Anonymisation rule defined by `DEC-134` (NFR-059).*
+
+### DEC-022 — School records: representatives propose, moderators approve
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SCH`)
+- **Decision:** An administrator creates school records. The school
+  representative can propose changes to their school's basic record (name,
+  address, ward/commune, level, ownership type, location, contact); a change
+  becomes public only after a moderator approves it. An administrator can
+  edit a school record directly.
+- **Rationale:** Reconciles "the school account officially updates the
+  school's information" (`D1:L0128`) with publication only after review
+  (`D1:L0080`, `DEC-008`).
+- **Consequences:** Basic-record changes are a review type alongside
+  progress submissions (area `SUB`).
+
+### DEC-023 — A participating school is a school with a representative
+- **Date:** 2026-11-24
+- **Closes:** — (refines `DEC-006`)
+- **Decision:** A school is a *participating school* once a school
+  representative has accepted an invitation for it. Only participating
+  schools appear on the school map; school records without a representative
+  (e.g. from an imported official list) do not. The demonstrator has an
+  exception (`DEC-025`).
+- **Rationale:** Product owner's choice; the map shows the schools that take
+  part (`DEC-006`).
+- **Consequences:** Glossary *participating school* refined (v1.1).
+  - *Refined by `DEC-134`: a school stays participating while it temporarily has no representative; within a demonstration session a school with a test representative counts as participating.*
+
+### DEC-024 — School situation: six items, mandatory, reviewed, internal
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SCH`)
+- **Decision:** The school situation has the six items of `D3:L0057–L0063`:
+  number of classrooms with an air purifier; air-quality monitoring method
+  (on-site, online, none); indoor exercise facilities; written air-quality
+  policy; number of pupils sensitive to air pollution (aggregate figure);
+  difficulties and support needs. The school representative must complete
+  it before sending the school's first progress submission. Changes are
+  reviewed by a moderator. It is visible to staff only and used for the
+  completion score and daily recommendations; it is never public. — *Amended
+  by `DEC-033`: no longer an input to the completion score.*
+- **Rationale:** D3 is the only source defining the school situation
+  (`D2:L0062` is empty); it holds sensitive aggregate data (`DEC-011`) and
+  must not become a public ranking (`DEC-008`).
+- **Consequences:** Value types of each item are *to be specified*. The
+  earlier draft showing the school situation at each map point
+  (`D2:L0013–L0020`) is `Rejected`.
+
+### DEC-025 — Demonstrator uses real schools with public information only
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SCH`; amends `DEC-006`)
+- **Decision:** The demonstrator shows real Hanoi schools with publicly
+  available information only (name, address, ward/commune, level, ownership
+  type, location, public school contact). Every solution group is
+  *not reported*; no sample progress, school situation or difficulties are
+  attached to a real school. In the demonstrator these schools appear on the
+  map although they have no representative. To demonstrate the workflows, a
+  test school representative is assigned to a real school during a live
+  presentation, and the data created is deleted afterwards.
+- **Rationale:** Product owner's choice; avoids presenting fictitious
+  progress as the situation of a real school (`CON-004`).
+- **Consequences:**
+  - Replaces "sample schools" in `DEC-006` and in Vision & Scope §4.2
+    (amended to v1.1). SC-1 is met by the live demonstration.
+  - An administrator needs a way to delete everything created during a
+    live demonstration.
+  - Public information about real schools must be compiled from public
+    sources (area `SCH`).
+
+### DEC-026 — Public school contact: address, general email and phone
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SCH`)
+- **Decision:** The public school page shows the school's address and, when
+  available, its general email address and phone number. These are the
+  school's own contacts, never a named person's.
+- **Rationale:** Product owner's choice; sharing a representative's personal
+  email stays the school's decision (area `HELP`, `D1:L0128`).
+- **Consequences:** The source rule "click the published email of the person
+  in charge" (`D1:L0089`) is handled in area `HELP`.
+
+### DEC-027 — A submission states status and notes; detailed questionnaires later
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SUB`)
+- **Decision:** For each solution group, a submission states *implemented*
+  or *not yet implemented*, with an optional note (advice, lessons learned);
+  for a group not yet implemented it may include a difficulty report. The
+  detailed per-group questionnaires of the earliest draft
+  (`D2:L0027–L0061`) are `Deferred` until experts complete them.
+- **Rationale:** The baseline keeps updates "very simple" (`D2:L0413–L0417`);
+  the questionnaires are incomplete (group 1 template missing, group 5 cut
+  off, group 6 empty).
+- **Consequences:** Questionnaires, the group 1 scenario template and the
+  questions for groups 5 and 6 are a later item needing expert review
+  (`CON-007`).
+
+### DEC-028 — One submission, several groups, each reviewed separately
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SUB`)
+- **Decision:** A submission can cover one or more solution groups. A
+  moderator reviews each group of a submission separately.
+- **Rationale:** Matches "update one item at a time, no need to fill every
+  item" (`D2:L0415–L0416`) without forcing one submission per group.
+- **Consequences:** A review state is held per group within a submission.
+
+### DEC-029 — Review states and resubmission
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SUB`)
+- **Decision:** Review states are *pending*, *approved*, *changes requested*
+  and *rejected*. For *changes requested* and *rejected* the moderator writes
+  a reason that the school representative sees; the representative can edit
+  and resend, which returns the item to *pending*. While a new submission is
+  not approved, the group's last verified status stays public.
+- **Rationale:** Resolves the two conflicting state lists of D3
+  (`D3:L0055`, `D3:L0074`) and gives a state to "request more information"
+  (`D3:L0079`).
+- **Consequences:** Glossary *review state* list fixed (v1.2).
+
+### DEC-030 — "Not reported" by default; every declaration is reviewed
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SUB`; resolves the conflict
+  between the sources' "Chưa" default and `DEC-008`)
+- **Decision:** A solution group with no approved submission shows *not
+  reported*. Both *implemented* and *not yet implemented* become public only
+  after a moderator approves them.
+- **Rationale:** Keeps "not done" separate from "not reported" (`DEC-008`).
+- **Consequences:** The default "Chưa" (`D2:L0024`, `D2:L0417`) is
+  `Rejected`.
+
+### DEC-031 — Difficulty reports: categories and description, staff only
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SUB`)
+- **Decision:** For a group not yet implemented, a difficulty report holds one
+  or more of six categories (staffing, information, time, facilities,
+  permits, finance) and an optional description. Difficulty reports are
+  visible to staff only; operators follow them up with the school.
+- **Rationale:** The categories exist in every source (`D2:L0429–L0435`,
+  `D3:L0085`); the "button" is brought forward from "future"
+  (`D2:L0437`). Difficulties are for support, not inspection (`D1:L0172`).
+- **Consequences:** Never public, so they create no ranking.
+  - *Refined by `DEC-112`: the categories are an initial list managed by administrators. Refined by `DEC-134`: also visible to the school's own representatives.*
+
+### DEC-032 — Group 1 check: internal note against the Hanoi directives
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SUB`)
+- **Decision:** When reviewing solution group 1, a moderator may record an
+  internal note on whether the school's response scenario is consistent
+  with Hanoi directives CV 6356/UBND-NNMT and CV 5095/SGDĐT-CTTTHSSV
+  (Dec 2025). The note is not public and is not presented as certification.
+- **Rationale:** The "city minimum standard" of `D2:L0031` does not exist;
+  the directives are the official reference (`A6` Item 9, `CON-008`); a
+  public mark would be a grade (`DEC-008`) and the team cannot certify
+  (`CON-004`).
+- **Consequences:** —
+
+### DEC-033 — Public completion score (amends DEC-008)
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SUB`; amends `DEC-008`)
+- **Decision:** A school's completion score is the share of current solution
+  groups whose status is *implemented (verified)*, as a percentage. It is
+  shown publicly. Grades such as "bad … excellent" remain rejected.
+- **Rationale:** Product owner's choice, confirmed after the conflict with
+  `DEC-008` and Vision & Scope v1.1 was pointed out.
+- **Consequences:**
+  - `DEC-008` ("score internal only") is amended; Vision & Scope v1.2 and
+    Glossary v1.2 updated.
+  - The school situation is no longer an input to the score; `DEC-024` and
+    FR-SCH-019 amended accordingly.
+  - Risk 6 of Vision & Scope (school status perceived as a ranking)
+    increases.
+
+### DEC-034 — Attachments allowed, public once approved
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `SUB`)
+- **Decision:** A school representative may attach documents or images to a
+  solution group in a submission. Attachments are published with the
+  group's status once the moderator approves it.
+- **Rationale:** Product owner's choice; gives evidence and practical
+  examples to other schools.
+- **Consequences:** Moderators must check attachments for personal data
+  (e.g. pupils' faces or names) before approval (`CON-001`). Allowed file
+  types, size limits and storage are *to be specified* (area `NFR`).
+
+### DEC-035 — Marker colour shows the completion score
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `MAP`; resolves the conflict
+  with `D3:L0066`, which derived colours from the staff-only school
+  situation)
+- **Decision:** The colour of a school's marker on the map reflects its
+  completion score.
+- **Rationale:** Product owner's choice; makes progress visible at a glance.
+- **Consequences:** Increases the ranking risk (Vision & Scope v1.3, risk 6).
+  The palette must not be confused with air-quality colours.
+
+### DEC-036 — Completion score shown on school page, popup and list
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `MAP`)
+- **Decision:** The completion score appears on the school page, in the
+  marker popup and on the school's card in the list.
+- **Rationale:** Product owner's choice.
+- **Consequences:** Exact wording, including for schools with no verified
+  group (all real schools in the demonstrator), is a proposed default
+  (FR-MAP-020).
+
+### DEC-037 — Map filters
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `MAP`)
+- **Decision:** Besides solution group × group status, the map can be
+  filtered by school level, ownership type, ward/commune and completion
+  score range.
+- **Rationale:** Product owner's choice.
+- **Consequences:** The completion-score filter increases the ranking risk
+  (risk 6).
+
+### DEC-038 — Air quality on the school page only
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `MAP`)
+- **Decision:** The school page shows the nearest monitoring station, its
+  distance and its latest hourly value, labelled with source, index and
+  time. The school map has no air-quality layer.
+- **Rationale:** Per-school values are not feasible (`DEC-009`); keeps school
+  markers distinct from air-quality information.
+- **Consequences:** The "real-time air-quality overlay" (`D4:L0025`) and
+  "filter by air-quality metrics" (`D4:L0026`) are `Rejected`.
+
+### DEC-039 — Lists are never ordered by score
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `MAP`)
+- **Decision:** The school list is sorted by name (A→Z), or by distance when
+  the user has searched a place or used their location. No public view
+  sorts or ranks schools by completion score.
+- **Rationale:** Mitigation of risk 6 kept by the product owner.
+- **Consequences:** No "top schools" view in public.
+
+### DEC-040 — "My school" area for the school representative
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `MAP`)
+- **Decision:** The school representative has a "My school" area to send
+  submissions, track reviews, complete the school situation and propose
+  changes to the school record (including the map pin). Their school's
+  public page has a shortcut to it.
+- **Rationale:** Groups the representative's tasks in one place, combining
+  the baseline (submission from the map module, `D2:L0414`) and the D1
+  proposal (role dashboard, `D1:L0027`).
+- **Consequences:** —
+
+### DEC-041 — "Link this school" from the school page
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `MAP`)
+- **Decision:** A signed-in general user can set a school as their linked
+  school from its page. Their linked school is highlighted on the map for
+  them only.
+- **Rationale:** Simplest path to the personal dashboard (`DEC-020`).
+- **Consequences:** —
+
+### DEC-042 — Coverage notice and demonstrator label
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `MAP`)
+- **Decision:** The map states that it shows participating schools only, is
+  not a complete list of Hanoi schools, and is run by an independent
+  platform. In the demonstrator, each real school is labelled "Public
+  information only — this school does not report on the platform".
+- **Rationale:** Avoids reading *not reported* as a judgement on a real school
+  (`CON-004`, `DEC-003`, `DEC-025`).
+- **Consequences:** —
+  - *Refined by `DEC-107`: live-demonstration data is visible to test accounts and staff only.*
+
+### DEC-043 — Interim air-quality source: AQICN
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `AQ`)
+- **Decision:** Until an official data agreement exists, the interim source is AQICN (WAQI), used within its terms.
+- **Rationale:** It is free and gives station-level data, needed for the nearest station (`DEC-009`); IQAir's free tier is city-level only and non-commercial (`A6` Items 1–2).
+- **Consequences:** Attribution to WAQI and the originating agency; no redistribution of archived data (`CON-002`).
+
+### DEC-044 — US AQI shown as is, clearly labelled
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `AQ`)
+- **Decision:** Values from AQICN are shown in US AQI, labelled "US AQI — AQICN", with the US EPA categories and colours. They are never presented as VN_AQI and not converted by the platform.
+- **Rationale:** AQICN does not provide the raw concentrations needed to compute VN_AQI correctly (`A6` Item 2); keeps the wording of `DEC-009`.
+- **Consequences:** Two category scales exist side by side (VN_AQI for official data, US EPA for interim data).
+
+### DEC-045 — City headline: highest station plus station list
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `AQ`)
+- **Decision:** The public home headline shows the monitoring station with the highest latest value, named, followed by the list of stations with their latest values.
+- **Rationale:** Precautionary for children; avoids a derived city average.
+- **Consequences:** Not a combination of sources (`DEC-009`): values come from one source and are shown per station.
+
+### DEC-046 — Air-quality history stored internally; public charts later
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `AQ`)
+- **Decision:** Hourly air-quality history is stored for staff and analytics. Public history charts are `Deferred` until official data is available or AQICN permits it.
+- **Rationale:** Data web asks for history and charts (`D3:L0027`); AQICN forbids redistributing archived data (`A6` Item 2).
+- **Consequences:** —
+
+### DEC-047 — Health advice per VN_AQI level, labelled draft
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `AQ`)
+- **Decision:** Each VN_AQI pollution level has a short child-focused advice text based on the Ministry of Health advice of Dec 2025 and CV 5095/SGDĐT, citing them, and labelled "Draft — not yet reviewed by experts" until reviewed.
+- **Rationale:** Answers "what should children be careful about at this level?" (`D1:L0048`) within `CON-007`.
+- **Consequences:** Appears only next to VN_AQI values (see `DEC-051`).
+
+### DEC-048 — Nearest station of any type, with type and distance warning
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `AQ`)
+- **Decision:** The nearest monitoring station of a school may be of any type (reference, sensor, community); its type and distance are always shown, and a warning is added when it is more than 10 km away.
+- **Rationale:** Few reference stations exist (`A6` Items 3, 5); showing type and distance keeps the information honest.
+- **Consequences:** —
+
+### DEC-049 — Official data requested through UNDP after the demonstrator
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `AQ`)
+- **Decision:** The request for official VN_AQI data to the Hanoi Department of Agriculture and Environment is made through UNDP Vietnam after the demonstrator.
+- **Rationale:** The team has no mandate (`CON-004`); depends on `ASM-001`, `ASM-002`.
+- **Consequences:** Until then the interim source stays (`DEC-043`).
+
+### DEC-050 — WAQI notified before the demonstrator goes online
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `AQ`)
+- **Decision:** Before AQICN data is shown on an online demonstrator, WAQI is notified, and asked about storing history.
+- **Rationale:** AQICN terms require prior notification for public non-profit use (`A6` Item 2).
+- **Consequences:** A precondition for putting the demonstrator online.
+
+### DEC-051 — Health text for US AQI values uses the US EPA descriptions
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `AQ`)
+- **Decision:** Next to a US AQI value, the platform shows the official US EPA health description of its category, citing EPA. The Ministry of Health / CV 5095 advice (`DEC-047`) appears only next to VN_AQI values.
+- **Rationale:** The Vietnamese advice is written for VN_AQI bands, which differ from US AQI bands.
+- **Consequences:** In the demonstrator (US AQI only) users see the US EPA descriptions.
+
+### DEC-052 — After sign-in: dashboard; the public home stays reachable
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HOME`)
+- **Decision:** After signing in, a person lands on their personal dashboard, which links to "My school" and staff tools according to their roles. The public home remains reachable from the navigation.
+- **Rationale:** Combines the baseline (dashboard after sign-in, `D1:L0134`) with access to public information for signed-in users.
+- **Consequences:** "Home shown only when not signed in" (`D1:L0038`) is replaced; the home is not personalised (`D2:L0297` replaced).
+
+### DEC-053 — Infographic: one block of three points, labelled draft
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HOME`)
+- **Decision:** The home has one infographic block covering the three points of `D1:L0051–L0054` (effects on children's breathing, why children are more sensitive, groups needing special care), in text with illustrations, summarised from handbook articles with a "read more" link, citing its sources and labelled "Draft — not yet reviewed by experts" until reviewed.
+- **Rationale:** Matches the proposal; the larger set of 5–10 infographics (`D3:L0110`) is not needed for the demonstrator; `CON-007`.
+- **Consequences:** Written by an editor.
+
+### DEC-054 — Highlights: automatic, featured feedback chosen by staff
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HOME`)
+- **Decision:** Home highlights show automatically up to three solution groups newly *implemented (verified)* in the last 30 days and up to three latest handbook articles (provider content excluded); up to three feedback reports are featured by operators or moderators.
+- **Rationale:** Keeps highlights current without staff work, while staff control which public feedback is put forward.
+- **Consequences:** In the demonstrator, school highlights are empty except during a live demonstration (`DEC-025`).
+  - *Refined by `DEC-117`: featured reports can be removed by those roles; a fourth replaces the oldest.*
+  - *Amended by `DEC-134`: in the demonstrator school highlights stay empty, also during a live demonstration (`DEC-107`).*
+
+### DEC-055 — Research and policy summaries in the handbook; no testimonials
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HOME`)
+- **Decision:** Research papers and policy summaries (`D3:L0111–L0112`) are handbook articles, not home sections. There are no testimonials in the first release.
+- **Rationale:** The handbook is the place for structured knowledge (`D1:L0092`); there are no real users to quote yet (`DEC-002`).
+- **Consequences:** —
+
+### DEC-056 — Home content edited with the platform's own tools
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HOME`)
+- **Decision:** Editors edit the home text blocks (about, infographic) with the same tools as handbook articles; no external CMS is used.
+- **Rationale:** Avoids running a second system (`D3:L0114`, `A6` Item 11).
+- **Consequences:** Editing tools → areas `HBK`, `ADM`.
+  - *Amended by `DEC-113`: the about block is edited by administrators only.*
+
+### DEC-057 — Pollution banner from the fourth level
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HOME`)
+- **Decision:** When the headline station is at the fourth level of its index or worse (VN_AQI "Xấu" ≥ 151; US AQI "Unhealthy" ≥ 151), the home shows a prominent banner with the health text of that index. No banner on out-of-date data.
+- **Rationale:** Aligns with the Hanoi directives' first action threshold (`CON-008`).
+- **Consequences:** —
+
+### DEC-058 — About block with a cautious statement of origin
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HOME`)
+- **Decision:** The home has a short about block: an independent platform developed by a student team, which grew out of research on air pollution with UNDP Vietnam and UN Volunteers in 2025 — stated as a fact, without claiming a partnership — and the line "Demonstrator — some content is sample or draft".
+- **Rationale:** `DEC-003`; the research origin is stated in `D1:L0009` but could not be publicly verified (`A6`).
+- **Consequences:** Wording changes only after a formal partner agreement.
+
+### DEC-059 — Calls to action: join, and a contact for schools
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HOME`)
+- **Decision:** The home offers "Join" (general-user registration, stating 16 or older) and "Your school wants to take part?", leading to a contact form handled by staff, who invite a representative.
+- **Rationale:** Schools join by invitation only (`DEC-016`); people under 16 cannot register (`DEC-013`).
+- **Consequences:** Contact form → area `FBK`.
+
+### DEC-060 — Handbook authors: editors and school representatives
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HBK`)
+- **Decision:** Editors write and publish handbook articles. A school representative can submit an article from "My school" for an editor to review. Solution providers, experts and the research team send material outside the platform; an editor publishes it, crediting the source. No new role is created.
+- **Rationale:** Covers the three content origins of `D1:L0093–L0096` within the roles of `DEC-015`.
+- **Consequences:** —
+
+### DEC-061 — Success stories on the school page, listed in the handbook
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HBK`)
+- **Decision:** A school representative submits a success story from "My school"; a moderator reviews it through the submission workflow. Approved success stories appear on the school page and in a "Success stories" list in the handbook. They have no comments.
+- **Rationale:** Product owner's choice; reuses the review workflow (`DEC-029`); the no-comment rule of the baseline (`D1:L0098`) is kept.
+- **Consequences:** The like-and-comment model of `D3:L0106` is `Rejected`.
+
+### DEC-062 — Handbook articles are rated with 1–5 stars
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HBK`)
+- **Decision:** Signed-in users can rate handbook articles from 1 to 5 stars.
+- **Rationale:** Product owner's choice.
+- **Consequences:** Rating details and whether success stories can be rated are proposed defaults (FR-HBK-020, FR-HBK-021).
+
+### DEC-063 — Article types of the first release
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HBK`)
+- **Decision:** The first release has implementation guides, research summaries, policy summaries, FAQs and checklists, plus the success-stories list. Response-scenario templates and funding opportunities are `Deferred`.
+- **Rationale:** Templates need expert design (`DEC-027`); funding information must be kept current.
+- **Consequences:** —
+
+### DEC-064 — Provider content deferred
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HBK`)
+- **Decision:** The separate, moderated section for solution-provider content, with its warning (`D1:L0095`), is not in the first release.
+- **Rationale:** Product owner's choice.
+- **Consequences:** Its rules are kept for when it is built.
+
+### DEC-065 — Demonstrator labels: real content draft, fictitious content sample
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HBK`)
+- **Decision:** In the demonstrator, summaries of real sources (e.g. CV 5095, Ministry of Health advice, WHO research) are published labelled "Draft — not yet reviewed by experts"; fictitious examples are labelled "Sample". Success stories exist only during a live demonstration and are deleted afterwards.
+- **Rationale:** `SC-2`, `CON-007`, `DEC-025`.
+- **Consequences:** —
+
+### DEC-066 — Handbook review workflow
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `HBK`)
+- **Decision:** Articles submitted by a school representative are reviewed by an editor with the states *pending*, *approved*, *changes requested* and *rejected* (as `DEC-029`). Articles written by an editor are saved as drafts and published by that editor without a second review.
+- **Rationale:** Simple for a small editorial team.
+- **Consequences:** —
+
+### DEC-067 — Visitors may leave an optional email
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `FBK`)
+- **Decision:** A visitor submitting a feedback report may leave an email address so that operators can reply privately; it is optional, visible to operators only, and deleted when the report is closed. The form advises people under 16 to ask a parent or teacher to submit, or to leave no contact. Visitors without an email follow their report through its public progress summary.
+- **Rationale:** The proposal requires a reply to the submitter (`D1:L0121`); visitors may be under 16 (`DEC-013`, `CON-001`).
+- **Consequences:** The existing form's mandatory name and email are `Rejected`.
+
+### DEC-068 — Two public report categories and a private contact form
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `FBK`)
+- **Decision:** The public feedback board accepts two categories: (1) pollution causes around a school (construction site, traffic, waste burning, industry, other) and (2) difficulties in implementing a solution. Problems with the website, requests from schools wishing to take part (`DEC-059`) and general questions go through a separate private contact form handled by staff.
+- **Rationale:** Keeps the public board on its purpose (`D1:L0023`); website issues need no public visibility (`D1:L0033`, D1 proposal).
+- **Consequences:** —
+
+### DEC-069 — Moderation before publication; published reports labelled unverified
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `FBK`)
+- **Decision:** A moderator checks each report before publication against the community standards: no personal data, no insults, no naming of individuals, no advertising, on topic, not a duplicate. A published report is labelled "Unverified report" until operators have checked the facts.
+- **Rationale:** "Accepted if it does not break community standards" (`D1:L0101`); the team cannot certify facts (`CON-004`).
+- **Consequences:** Report states: *pending*, *published*, *rejected*.
+
+### DEC-070 — Opinion options: Support, Need, Innovate, "I have seen this too"
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `FBK`)
+- **Decision:** The fourth opinion "Verify" (`D1:L0111`) becomes "I have seen this too".
+- **Rationale:** Anyone could press "Verify", which made it look like an official check and clashed with *verified* (approved in review).
+- **Consequences:** Glossary v1.3.
+
+### DEC-071 — One opinion per user, public counts
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `FBK`)
+- **Decision:** A signed-in user gives at most one opinion per report and can change or remove it. The count of each opinion is public. Only operators see who chose *Need* or *Support*, to connect them.
+- **Rationale:** Opinions raise the weight of an issue (`D1:L0113`) without exposing users (FR-ACC-011).
+- **Consequences:** —
+
+### DEC-072 — Operators connect Need and Support users with consent
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `FBK`)
+- **Decision:** Operators contact users who chose *Need* and *Support*; contact details are exchanged only when both agree; connections are recorded.
+- **Rationale:** `D1:L0115`; personal data shared only with consent (`CON-001`).
+- **Consequences:** —
+
+### DEC-073 — Report follow-up: public statuses, summaries, 7-day target
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `FBK`)
+- **Decision:** Each published report has a public status — *received*, *forwarded*, *in progress*, *resolved*, *cannot be resolved now* — and an operator-written progress summary naming the unit it was forwarded to and the expected timing. Private replies go by email (visitors who left one) or to "My reports" (signed-in users). The target for a first reply is 7 days.
+- **Rationale:** `D1:L0121–L0124`.
+- **Consequences:** —
+  - *Refined by `DEC-114`: *resolved* and *cannot be resolved now* close a report.*
+
+### DEC-074 — User-written content may be Vietnamese
+- **Date:** 2026-11-24
+- **Closes:** — (requirements register, area `FBK`)
+- **Decision:** Feedback reports may be written in Vietnamese or English and are shown as written; operators write progress summaries in English. The interface stays English only.
+- **Rationale:** Most submitters in Hanoi write Vietnamese (Vision & Scope risk 1).
+- **Consequences:** Refines `DEC-012`: it governs the interface and platform content, not text written by users.
+
+### DEC-075 — Dashboard without a linked school
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `DASH`)
+- **Decision:** A signed-in user without a linked school sees the city headline station (FR-AQ-019) with its health text and the general response scenario for its level, and an invitation to link a school from the map. They receive no alerts.
+- **Rationale:** Useful from the first sign-in; alerts need a nearby station (`DEC-048`).
+- **Consequences:** —
+
+### DEC-076 — Linked school summary on the dashboard
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `DASH`)
+- **Decision:** With a linked school, the dashboard shows the school's name (linking to its page), its solution-group statuses and its completion score — verified public information only.
+- **Rationale:** Keeps the user informed without repeating the school page.
+- **Consequences:** —
+
+### DEC-077 — Response scenarios: general, plus the school's own when available
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `DASH`)
+- **Decision:** The dashboard shows the general response scenario for the current pollution level, written by editors from CV 5095/SGDĐT and the Ministry of Health advice and labelled draft; if the linked school has solution group 1 *implemented (verified)*, it also links to the school's published scenario.
+- **Rationale:** `D1:L0137`; no school has a verified scenario in the demonstrator (`DEC-025`).
+- **Consequences:** —
+
+### DEC-078 — Scenarios for US AQI values chosen by level position
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `DASH`)
+- **Decision:** For a US AQI value, the scenario and recommendation of the level in the same position (1 to 6) are used, with the note "Based on the US AQI level; Hanoi's thresholds apply to VN_AQI".
+- **Rationale:** Both indices use the same index breakpoints (0–50 … 301–500) though computed differently; the demonstrator has US AQI only (`DEC-044`).
+- **Consequences:** Complements `DEC-051` (health text).
+
+### DEC-079 — Daily recommendation: rule-based, school situation used internally
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `DASH`)
+- **Decision:** The daily recommendation is a short text selected by rules from the current pollution level and, when the linked school has one, its school situation, without ever revealing a school-situation item. It is computed at 06:00 Hanoi time and updated when the level changes. In the demonstrator the content is sample, labelled.
+- **Rationale:** Follows `D3:L0095` within `DEC-011` and `DEC-024` (school situation staff-only).
+- **Consequences:** Forecast input (`D3:L0098`) stays `Deferred`.
+  - *Amended by `DEC-134`: computed on display from the current level, with no 06:00 job (`DEC-126`).*
+
+### DEC-080 — Alerts: dashboard banner and optional email
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `DASH`)
+- **Decision:** When the nearest station of a user's linked school reaches the fourth level (≥ 151) or the sixth level (≥ 301) of its index, the dashboard shows a banner and, if the user has opted in, an email is sent. Checked at each hourly update between 06:00 and 18:00 Hanoi time; one alert per crossing; none on out-of-date data; applies to US AQI values too.
+- **Rationale:** `D3:L0100`; thresholds of `CON-008`.
+- **Consequences:** Email sending → area `NOTIF`.
+  - *Refined by `DEC-099`: at most one alert email per threshold per day; no "back to normal" email.*
+  - *Amended by `DEC-134`: the banner follows the current level at any hour; only emails are limited to 06:00–18:00.*
+
+### DEC-081 — No placeholder blocks on the dashboard
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `DASH`)
+- **Decision:** The existing "My Contributions", "Trending Topics", "Recommended for You" and "My Bookmarks" blocks are dropped.
+- **Rationale:** No source asks for them; the daily recommendation covers "recommended".
+- **Consequences:** —
+
+### DEC-082 — Notification list on the dashboard
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `DASH`)
+- **Decision:** The dashboard has a list of notifications with read/unread state: alerts, replies to "My reports", operators' connection requests, help-request outcomes and, for school representatives, review outcomes.
+- **Rationale:** `D1:L0028` (D1 proposal: "follow notifications").
+- **Consequences:** Delivery rules → area `NOTIF`.
+  - *Extended by `DEC-091`: every notified event appears in the list, including new help requests and staff items.*
+
+### DEC-083 — School-to-school help: help requests and help offers
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `HELP`)
+- **Decision:** M7 combines help requests (a school asks a school that has implemented a solution group; the other school accepts or refuses) and help offers (a school states, on a verified group, what help it can give). There is no automatic matching; operators may suggest contacts.
+- **Rationale:** Keeps the baseline contact-request flow (`D1:L0089–L0091`, `D1:L0133`) and the offers of `D2:L0026` and `D3:L0087–L0089` without system matching.
+- **Consequences:** Closes the open point on the M7 mechanism (`DEC-004`).
+
+### DEC-084 — Only school representatives send help requests
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `HELP`)
+- **Decision:** Help requests are sent only by school representatives, on behalf of their school, and are shown as coming from that school.
+- **Rationale:** Product owner's choice: M7 is help between schools (`D1:L0031`).
+- **Consequences:** General users can no longer request contact details (`D1:L0090` replaced). Vision & Scope v1.4 and Glossary v1.4 updated; FR-ACC-002 and FR-DASH-020 annotated.
+
+### DEC-085 — On acceptance, both representatives' emails are exchanged
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `HELP`)
+- **Decision:** When a request is accepted, each representative receives the other's account email address; they continue outside the platform.
+- **Rationale:** The proposal's consent-based email sharing (`D1:L0128`), made symmetric.
+- **Consequences:** The acceptance is the consent; it is recorded.
+
+### DEC-086 — Private escalation to operators after 14 days
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `HELP`)
+- **Decision:** If a request has no answer after 14 days, the requesting representative can ask the operators privately ("Ask the operators"); an operator reminds the school but cannot force it to help.
+- **Rationale:** `D1:L0133` without making the request public on the feedback board.
+- **Consequences:** Escalation through the public feedback board is `Rejected`.
+
+### DEC-087 — A help request targets one verified solution group
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `HELP`)
+- **Decision:** A help request concerns one solution group of the other school whose status is *implemented (verified)*; the "Ask for help" action appears on that group on the school page.
+- **Rationale:** The receiving school knows what the request is about (`D1:L0133`: interesting implemented solution).
+- **Consequences:** —
+
+### DEC-088 — Help offers are moderated
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `HELP`)
+- **Decision:** A help offer is shown on the school page only after a moderator approves it (no advertising, no personal data).
+- **Rationale:** Same rule as other public school content (`DEC-030`).
+- **Consequences:** —
+  - *Refined by `DEC-117`: help offers use the review states of `DEC-029`.*
+
+### DEC-089 — M7 in the demonstrator: live, then deleted
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `HELP`)
+- **Decision:** During a live demonstration, test school representatives are assigned to two real schools; one has a verified group and a help offer, the other sends a request that is accepted. Everything created is deleted afterwards.
+- **Rationale:** `DEC-025`; SC-1.
+- **Consequences:** —
+
+### DEC-090 — Notification channels: in-app list and email
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** The first release notifies through two channels only: the notification list on the dashboard (`DEC-082`) and email. Web push, Zalo (OA / ZNS), SMS and native mobile-app notifications are `Deferred`; Zalo and SMS need a registered legal entity or partner, a budget and approved templates.
+- **Rationale:** `D1:L0025` (D1 proposal: "by email or messages"), `D4:L0091`; external fact-check A6 Item 7 (Zalo OA paid package and ZNS templates, SMS brandname); `DEC-002`.
+- **Consequences:** Banners (`DEC-057`, `DEC-080`) are page elements, not channels.
+
+### DEC-091 — Email at once for events that need action; every notified event is in the list
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** Every notified event appears in the recipient's notification list. An event is also emailed at once when the recipient has something to do or to read that concerns them (for example: new help request, *changes requested* or *rejected*, a new item waiting for staff, an operator's reply); other events are in the list only. There is no digest.
+- **Rationale:** `D2:L0296` ("automatic per-account notifications"), `D1:L0080` ("admin receives a notification").
+- **Consequences:** Extends the list of `DEC-082`: it now also holds new help requests (FR-HELP-015) and staff items. FR-DASH-020 annotated.
+
+### DEC-092 — Three kinds of email; one-click unsubscribe; consent recorded
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** (1) *Account and security* emails (verification, invitation, password reset, password changed, account deleted) are always sent and have no unsubscribe link. (2) *Workflow* emails are on by default and can be switched off per type in the user's settings. (3) *Alert* emails are sent only to users who opted in (`DEC-080`). Every workflow and alert email has a one-click unsubscribe link that works without signing in. The date, channel and wording of each opt-in and withdrawal are recorded. Switching off an email never removes the item from the notification list.
+- **Rationale:** `CON-001`; external fact-check A6 Item 7 (consent).
+- **Consequences:** —
+
+### DEC-093 — Staff notifications: all holders of the role, then the assignee
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** A new staff item is notified to every holder of the role that handles it (moderator, editor or operator). Once the item is assigned to one person, later notifications about it go to that person only. Contact-form messages go to administrators.
+- **Rationale:** `D1:L0080`, `D1:L0119`; `D1:L0030` (D1 proposal: review "in rotation" — not adopted).
+- **Consequences:** A moderator is not notified of items from the school they represent (FR-ACC-019). Rotation and workload → area `ADM`.
+  - *Allocation and rotation: `DEC-103` (take / release / reassign, no rotation). Contact-form handling: `DEC-111`.*
+
+### DEC-094 — Short notices with a link
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** Emails state the kind of event and the school or item concerned and link to the platform, where the person signs in to see the details. They do not quote user-written text (report descriptions, help-request notes, reasons). Exception: emails to visitors without an account (`DEC-067`) include the rejection reason or the reply, since they cannot sign in.
+- **Rationale:** `DEC-011`; `CON-001`.
+- **Consequences:** —
+
+### DEC-095 — Account and role notifications
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** The person concerned is notified (list and email) when a staff role or the representative role is granted or removed and when the account is suspended or reinstated. "Password changed" and "account deleted" are account and security emails, always sent. The inviting administrator is told in the list when an invitation is accepted or expires.
+- **Rationale:** New — proposed by Claude.
+- **Consequences:** —
+
+### DEC-096 — Emails to visitors who left an address
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** A visitor who left an email address with a report (`DEC-067`) receives: an acknowledgment of receipt, the publication notice or the rejection reason, operators' private replies, and a final message saying the report is closed and the address will be deleted. Status changes are not emailed. Visitor emails come from a no-reply address; to answer, the visitor uses the contact form.
+- **Rationale:** `D1:L0121`; `DEC-067`, `DEC-073`.
+- **Consequences:** —
+
+### DEC-097 — Help-request lifecycle notices
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** New request → receiving representative (list and email). Outcome → requester (list and email). On acceptance, both representatives receive the other's account email by email, also shown in "My school". Withdrawn → receiving representative (list). After 14 days without answer → the requester is told they can ask the operators, and the receiving representative is reminded (list and email); this is the only automatic reminder. Escalation → operators (list and email); an operator's reminder to the school goes through the list and email. Expired after 30 days → both (list). Pending items passed to a new representative → that representative (list).
+- **Rationale:** `D1:L0128`, `D1:L0133`; `DEC-083`–`DEC-086`.
+- **Consequences:** —
+
+### DEC-098 — Feedback and staff-work notices
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** A submitter with an account is told in the list when their report is published or featured in the home highlights. The assigned operator, or all operators if the report is not assigned, is reminded on day 5 of the 7-day first-reply target and when it is missed (list and email). A flagged report is notified to moderators (list and email). Users linked to a school that is deactivated are told in the list.
+- **Rationale:** `D1:L0101`; `DEC-073`; FR-FBK-022, FR-FBK-030, FR-SCH-011.
+- **Consequences:** —
+
+### DEC-099 — Alert emails: no "back to normal"; at most one per threshold per day
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** When the level falls below the threshold the banner disappears and no email is sent. A user receives at most one alert email per threshold (≥ 151, ≥ 301) per day, even if the level falls and rises again. An alert email that cannot be sent before 18:00 Hanoi time is dropped, not sent late.
+- **Rationale:** `DEC-080`; New — proposed by Claude.
+- **Consequences:** Refines "one alert per crossing" of `DEC-080` for email.
+
+### DEC-100 — Sender identity and sending hours
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** Emails are sent under the name "AirConnect Hanoi" from a no-reply address on the platform's domain; replies go through links to the platform or the contact form. Messages are in English (`DEC-012`). Workflow and account emails are sent at any hour; only alerts are limited to 06:00–18:00 (`DEC-080`).
+- **Rationale:** `DEC-003`, `DEC-012`, `DEC-014`.
+- **Consequences:** Domain, email provider, the legal entity named as sender and the privacy notice → area `NFR`.
+
+### DEC-101 — Emails in the demonstrator
+- **Date:** 2026-11-25
+- **Closes:** — (requirements register, area `NOTIF`)
+- **Decision:** In the demonstrator and during live demonstrations emails are really sent, but only to addresses controlled by the team (the test accounts). No email is ever sent to a real school, including its public general email, or to any other person. Every demonstrator email is marked "[Demonstrator]".
+- **Rationale:** `DEC-025`; Vision & Scope §4.2 (test accounts only).
+- **Consequences:** —
+
+### DEC-102 — One staff area with a work queue per role
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** Staff work in one "Staff" area with a section for each role the person holds. Each role has a work queue of its items, oldest first, with pending counts and filters (type, school, overdue, "mine"). Notifications link to the item in its queue. After signing in, staff still land on their personal dashboard, which links to the Staff area.
+- **Rationale:** `D1:L0027`, `D1:L0030` (D1 proposal: management-board pages); `D3:L0128`; `DEC-052`, `DEC-091`, `DEC-093`.
+- **Consequences:** —
+
+### DEC-103 — Work allocation: take, release, reassign; no rotation
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** Queues are shared by the holders of a role. Any holder can take an item; a taken item shows who is handling it. A holder of the same role can release or reassign it. When the assignee loses the role, is suspended or deleted, the item returns to the queue. This applies to every kind of staff item. There is no automatic rotation.
+- **Rationale:** `D1:L0030` (D1 proposal: review "in rotation" — not adopted); FR-FBK-019.
+- **Consequences:** Gives every staff item the assignment presupposed by FR-NOTIF-034.
+
+### DEC-104 — Compact staff analytics page
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** Release 1 has an analytics page (Should) for administrators and operators: number of participating schools; share of schools with at least one verified solution group; share with groups 2 and 3 verified (from public statuses, not the internal school situation); verified updates per month; pending items per role; reports handled and time to first reply; articles published; help requests; 7-day average AQI per station. "Top active schools", article views and tracking of user behaviour are not provided. In the demonstrator the figures are labelled "Sample".
+- **Rationale:** `D3:L0124–L0131`; Vision & Scope §2.2 (pilot metrics); `DEC-039` (schools are never ranked), `DEC-011`.
+- **Consequences:** The pilot metric "articles … read" has no data; Vision & Scope v1.5 updated.
+
+### DEC-105 — Partner reports: aggregate CSV export by administrators
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** Administrators can export the analytics figures as CSV, by month and by ward / commune. Cells counting fewer than 5 items are suppressed. Difficulty reports are exported only as counts by difficulty category and solution group, never by school. No contact detail is ever exported. Every export is logged. Written reports to partners are prepared by the team.
+- **Rationale:** `D1:L0300–L0307`; FR-FBK-029; `CON-001`; external fact-check A6 Item 8 (suppress small counts).
+- **Consequences:** —
+  - *Refined by `DEC-129`: no air-quality figures in CSV exports until WAQI answers.*
+
+### DEC-106 — Live demonstration sessions
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** An administrator opens a demonstration session, choosing the real schools and the test accounts. Everything created in the session is tagged with it (submissions, files, success stories, help offers and requests, ratings, opinions, notifications). "End and delete" removes all of it, removes the test representatives' role and returns the schools to *not reported*. Only the log of the session is kept (who opened and closed it, when). An administrator is reminded of a session still open after 24 hours.
+- **Rationale:** `DEC-025`, `DEC-089`; FR-SCH-025.
+- **Consequences:** —
+  - *Amended by `DEC-133`: "End and delete" keeps the session's audit-log entries.*
+
+### DEC-107 — Live-demonstration data is visible to test accounts and staff only
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** During a session its data is shown only to the test accounts and signed-in staff, labelled "Live demonstration — Sample". Visitors and other users still see the school as before ("Public information only — this school does not report on the platform").
+- **Rationale:** `DEC-025`, `DEC-042`; FR-MAP-005, FR-SCH-026.
+- **Consequences:** —
+
+### DEC-108 — Partner reviewers
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** Partner reviewers receive labelled non-staff test accounts (general user) to explore on their own. The school-representative and staff roles are shown by the team in guided demonstrations, because staff tools act on real data.
+- **Rationale:** `DEC-002`; FR-ACC-032 ("to be specified").
+- **Consequences:** —
+
+### DEC-109 — Loading real schools for the demonstrator
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** The team prepares a spreadsheet from a template. An administrator uploads it; the system validates it and previews new and duplicate records before import. Administrators can also add and edit single schools. Scope: every primary-to-upper-secondary school of two or three sample wards / communes (about 30–60 schools).
+- **Rationale:** `D3:L0037–L0040`; `DEC-025`; FR-SCH-027, FR-SCH-028.
+- **Consequences:** —
+  - *Wording by `DEC-134`: "selected" wards / communes (they hold real schools, not sample data).*
+
+### DEC-110 — Audit log of staff actions
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** Every staff and administrator action that changes data or records a decision is logged with who, what, when and which item: role grants and removals, invitations, suspensions, reinstatements, deletions, school-record and solution-group changes, review decisions, report moderation, labels, featuring, status changes, connections, demonstration sessions, exports. User-written text is not copied into the log. Only administrators can read it; nobody can edit or delete entries.
+- **Rationale:** New — proposed by Claude; `CON-001`, `CON-004`.
+- **Consequences:** Retention → area `NFR`.
+
+### DEC-111 — Contact-form messages
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** Contact-form messages go to the administrators' queue, with states *new*, *answered*, *closed*. An administrator can pass a message to the operators', moderators' or editors' queue. The handler replies in the platform; the reply is emailed from the no-reply address to the address the sender entered. To continue, the sender uses the form again.
+- **Rationale:** `D1:L0033`; `DEC-068`, `DEC-093`, `DEC-100`.
+- **Consequences:** Clarifies "staff handle them" in FR-FBK-027.
+
+### DEC-112 — Reference lists
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** Administrators can add, rename and retire (never delete) difficulty categories, pollution-cause types and the list of units used in "forwarded to". Handbook article types are fixed (`DEC-063`) and there are no tags. The 126 wards / communes are fixed. Monitoring stations come from the data source; administrators can only hide a faulty station.
+- **Rationale:** `DEC-031`, `DEC-063`, `DEC-068`, `DEC-048`; `CON-003`.
+- **Consequences:** —
+
+### DEC-113 — Guidance texts and expert review
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** Editors edit in the platform the health advice per VN_AQI level, the general response scenarios and the daily-recommendation texts; previous versions are kept. Only an administrator can remove the "Draft — not yet reviewed by experts" label, by recording the reviewing expert and the date; any later edit brings the label back. The about block is edited by administrators only (`DEC-058`). In the demonstrator, the rule table that selects recommendations is fixed in code.
+- **Rationale:** `D1:L0041`; `CON-007`; `DEC-047`, `DEC-056`, `DEC-058`, `DEC-077`, `DEC-079`.
+- **Consequences:** Amends `DEC-056` for the about block.
+
+### DEC-114 — Closing a feedback report
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** *Resolved* and *cannot be resolved now* are closing states, and a rejected report is also closed. On closing, the visitor's final email is sent, the visitor's address is deleted and the closing time is recorded. An operator can reopen a report, but the visitor's address is no longer available.
+- **Rationale:** `DEC-067`, `DEC-073`, `DEC-096`; FR-FBK-004, FR-FBK-023.
+- **Consequences:** —
+
+### DEC-115 — Test representatives are assigned directly within a session
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** As the only exception to `DEC-016`, within an open demonstration session an administrator assigns the school-representative role directly to a labelled test account; the role ends when the session closes. Real accounts obtain the role only by invitation.
+- **Rationale:** `DEC-016`, `DEC-106`; FR-SCH-025.
+- **Consequences:** —
+
+### DEC-116 — Operational status page for administrators
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** Administrators have a status page: last successful air-quality fetch; stations reporting and stations older than 2 hours; state of the 06:00 recommendation job and of the hourly alert check; failed emails (addresses partly masked). Administrators are notified (list and email) when the air-quality feed has failed for more than 3 hours or when email failures are frequent.
+- **Rationale:** `D1:L0019` (D1 proposal); `DEC-043`, `DEC-079`, `DEC-080`, `DEC-092`; FR-AQ-020, FR-AQ-021.
+- **Consequences:** Technical monitoring (servers, errors) → area `NFR`.
+  - *Amended by `DEC-134`: no recommendation job to report.*
+
+### DEC-117 — Consistency corrections from the ADM review
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `ADM`)
+- **Decision:** (1) Administrators can reinstate a suspended account. (2) Help offers use the review states of `DEC-029`. (3) Operators' article drafts go to the editors' queue. (4) A featured report can be removed by any holder of the roles that feature it; featuring a fourth report removes the oldest from the home. (5) Vision & Scope v1.5: SC-2 no longer lists schools as sample, provider content shown as deferred, role duties updated. (6) Glossary v1.6: *demonstrator*, *editor*, *moderator*, *operator*, *administrator* and *provider content* updated. (7) Headers of the register and the decision log updated.
+- **Rationale:** Inconsistencies found while gathering `ADM` candidates (`sources/register/ADM_candidates.md` §7).
+- **Consequences:** Amends `DEC-021`, `DEC-054`, `DEC-088`.
+
+
+### DEC-118 — Online demonstrator: public reading, writing by test accounts only
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** Everyone can read the online demonstrator (home, map, handbook, feedback board with sample reports). Registration, the feedback form and the contact form are built in full and demonstrated with test accounts, but are closed to anyone else, with the notice "Demonstrator — forms are limited to test accounts". The site asks search engines not to index it. Opening it to real users requires a new decision at the pilot.
+- **Rationale:** `DEC-002` ("no real end users"); Vision & Scope §4.2 (test accounts only); external fact-check (`sources/register/NFR_candidates.md` §5): Law 91/2025/QH15 and Decree 356/2025 duties when real personal data is processed; Decree 147/2024 licensing of social networks.
+- **Consequences:** No impact-assessment or cross-border dossier is filed for the demonstrator; they are prepared with Vietnamese legal advice before the pilot, as is the Decree 147 question. FR-ACC-003, FR-FBK-001 and FR-FBK-027 annotated.
+
+### DEC-119 — Data controller
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** For the demonstrator, the named team members are the data controllers, reachable through one shared contact address (not a personal email). Before a pilot, an organisation (university, NGO, UNDP or a company) must take this role.
+- **Rationale:** Law 91/2025/QH15 applies to individuals; no exemption was found for an informal group (fact-check, medium confidence); `DEC-003`.
+- **Consequences:** Named in the privacy notice.
+
+### DEC-120 — Domain and hosting
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** The team buys a neutral .org or .com domain it controls, used for the site and for sending email. The platform stays on Railway, in the Singapore region. The privacy notice states that data is stored and processed outside Vietnam. A .vn domain and hosting in Vietnam are reconsidered at the pilot.
+- **Rationale:** FR-NOTIF-008; Railway regions and DPA (fact-check).
+- **Consequences:** Region recorded in an architecture decision record (ADR).
+
+### DEC-121 — Legal pages in English only
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** The privacy notice, terms of use and other legal pages are in English only, like the interface (`DEC-012`).
+- **Rationale:** `DEC-012`.
+- **Consequences:** To revisit if legal advice before the pilot requires Vietnamese.
+
+### DEC-122 — Passwords
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** Passwords keep a minimum of 8 characters (FR-ACC-015) and allow at least 64; no composition rules; common and known-breached passwords are refused. Passwords are hashed with Argon2id (19 MiB, t = 2, p = 1); existing hashes are re-hashed at the next sign-in.
+- **Rationale:** OWASP Password Storage guidance; NIST SP 800-63B-4 (fact-check). Existing code uses bcrypt cost 10.
+- **Consequences:** —
+
+### DEC-123 — No two-factor sign-in in the demonstrator
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** The demonstrator has no two-factor sign-in, including for staff. Two-factor sign-in for staff is decided at the pilot.
+- **Rationale:** Writing is limited to test accounts (`DEC-118`).
+- **Consequences:** —
+
+### DEC-124 — Sessions with short JWTs and immediate revocation
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** Sign-in issues a JWT access token valid 15 minutes and a rotating refresh token, both in HttpOnly, Secure, SameSite cookies, never in browser storage. Refresh lifetime: general users 30 days with "remember me"; staff 12 hours, ending after 2 hours of inactivity. Each account has a token version checked on every request (cached in Redis); changing the password, removing a role, suspending or deleting the account increments it, so all existing tokens are refused at once.
+- **Rationale:** Existing code: 7-day token in `localStorage` and a non-HttpOnly cookie, carrying the role.
+- **Consequences:** —
+
+### DEC-125 — Link lifetimes and rate limits
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** Verification links last 48 hours, password-reset links 1 hour, invitations 14 days; each link works once and is invalidated when a new one is sent; unsubscribe links do not expire. Limits: 3 verification resends per hour per account; 3 reset requests per hour per address, with a neutral answer; 20 invitations per day per administrator; 5 feedback reports per hour per IP; 3 contact messages per hour per IP. An account is temporarily locked after 10 failed sign-ins, with a notice email. Public forms have a honeypot field; no CAPTCHA unless abuse appears.
+- **Rationale:** New — proposed by Claude; NIST SP 800-63B-4 (failed-attempt limits).
+- **Consequences:** —
+
+### DEC-126 — Retention decided now
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** Unverified accounts are deleted after 7 days; rejected reports and their photos 30 days after rejection; attachments of rejected or withdrawn submissions 30 days after the decision; notification-list items after 12 months; alert logs after 30 days; email send logs after 30 days; server logs after 30 days. Daily recommendations are computed on display, not stored. Tokens and sessions are purged at use or expiry. Air-quality history follows WAQI's answer (`DEC-050`), 2 years meanwhile. Consent records are kept as a minimal record until 1 year after withdrawal or account deletion. Other periods (published reports, audit log, contact messages, help requests, connections, accounts without sign-in) are decided at the pilot. The privacy notice states that backups keep deleted data up to 89 days.
+- **Rationale:** `CON-001`; Railway backup retention (fact-check).
+- **Consequences:** Amends FR-NOTIF-015 for consent records.
+
+### DEC-127 — Accessibility
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** The target is WCAG 2.2 AA. Required in the demonstrator: colour is never the only means of conveying information (statuses, markers, pollution levels); full keyboard use, with the school list as the alternative to the map; alternative text for images; sufficient contrast. A full audit is done at the pilot.
+- **Rationale:** WCAG 2.2 (W3C Recommendation, ISO/IEC 40500:2025); the UN requires WCAG 2.1 AA for its own sites (fact-check).
+- **Consequences:** —
+
+### DEC-128 — Devices and performance
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** Supported: the last two versions of Chrome, Safari on iOS, Firefox, Edge and Samsung Internet, and the in-app browsers of Zalo and Facebook; minimum width 360 px; mobile first, with the map page keeping its list and filters on phones. Targets: Core Web Vitals "good" on a mid-range phone over 4G; Leaflet loaded on the map page only; API p95 under 500 ms. Performance is measured at the pilot.
+- **Rationale:** New — proposed by Claude.
+- **Consequences:** —
+
+### DEC-129 — Map tiles and the WAQI notification
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** The demonstrator uses `tile.openstreetmap.org` with the exact URL from the OSM tile policy, a linked attribution and no prefetching, accepting that it may be blocked; another provider or self-hosted tiles are chosen before the pilot. The notification to WAQI (`DEC-050`) describes the project exactly (independent, non-profit student team, not a registered organisation) and asks about storing history and about including AQ averages in CSV exports. Until WAQI answers, CSV exports contain no air-quality figures.
+- **Rationale:** OSM tile usage policy; AQICN terms (fact-check); `CON-002`.
+- **Consequences:** Refines `DEC-105`.
+
+### DEC-130 — Email delivery
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** A transactional email service with a Singapore or EU region if offered, on a free tier sufficient for under 100 emails a day, sends from the team's domain with SPF, DKIM and DMARC. A hard bounce or spam complaint marks the address invalid and stops sending to it. "Frequent failures" (FR-ADM-049) means 5 failures in one hour or more than 10 % of emails in 24 hours. Every email footer reads "AirConnect Hanoi — independent student project" with a link to the contact form. In the demonstrator, a technical allow-list makes it impossible to send to any address outside the team's list (FR-NOTIF-046).
+- **Rationale:** Gmail and Yahoo sender requirements (fact-check); `DEC-092`, `DEC-100`, `DEC-101`.
+- **Consequences:** The provider is chosen during development and recorded in an ADR.
+
+### DEC-131 — Operations
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** Railway Postgres backups are enabled and uploaded files are backed up; one restore is tested. Data loss at most 24 hours; restore within 1 working day. The demonstrator runs best effort but is guaranteed during scheduled partner reviews; maintenance happens outside 06:00–18:00 Hanoi time. Application errors and uptime are monitored. Staging, production and pr-* environments stay separate, and production holds no fictitious seed data. A go-live checklist covers: removal of committed secrets and plain-text seed passwords, removal of the old sensitive fields (health status, birth date, sex, phone), the WAQI notification, the legal pages and the email allow-list.
+- **Rationale:** Existing code and Railway configuration; `DEC-011`, `DEC-050`.
+- **Consequences:** —
+  - *Refined by `DEC-134`: "guaranteed during partner reviews" means a production checklist within 24 hours before, no deployment in those 24 hours, one team member on call.*
+
+### DEC-132 — Demonstrator banner, footer and legal pages
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** Every page shows a small band "Demonstrator — sample content, forms limited to test accounts". Every page has a footer with the legal pages, the contact form, "Independent platform — not an official portal" and the map and air-quality attributions. Six legal pages, in English: privacy notice, terms of use, community standards, data sources and attribution, about and disclaimer (not medical advice, not official), accessibility statement. There is no cookie banner, since no non-essential cookies are used. The demonstrator label also appears in shared-link previews, CSV exports and emails.
+- **Rationale:** `DEC-002`, `DEC-003`, `DEC-042`; `CON-002`, `CON-004`.
+- **Consequences:** Extends FR-HOME-007.
+
+### DEC-133 — Consistency corrections from the NFR review
+- **Date:** 2026-11-26
+- **Closes:** — (requirements register, area `NFR`)
+- **Decision:** (1) Vision & Scope SC-4 excepts the email exchange on an accepted help request and Need / Support connections that the users agree to. (2) Glossary: *sample data* excepts the data of a live-demonstration session; *sensitive personal data* includes location data. (3) "End and delete" keeps the audit-log entries of the session, which hold no user-written text. (4) The last sign-in date is account-security data, not tracking of user behaviour. (5) A partly masked email address on the status page does not make a visitor's email visible. (6) The register's scope line for `NFR` is updated. Vision & Scope v1.6 and Glossary v1.7.
+- **Rationale:** Inconsistencies found while gathering `NFR` candidates (`sources/register/NFR_candidates.md` §7).
+- **Consequences:** Amends `DEC-106`.
+
+### DEC-134 — Consistency corrections from the whole-register review
+- **Date:** 2026-11-27
+- **Closes:** — (whole-register consistency review)
+- **Decision:** (1) Daily recommendations are computed on display; there is no 06:00 job. (2) In the demonstrator, school highlights on the home stay empty, also during a live demonstration. (3) `FR-ACC-009` limits the personal profile; technical and security records are kept as stated in `NFR`. (4) Forms used without signing in accept a submission only with an email address on the team's allow-list. (5) Anonymisation: the author link is removed and shown as "Former user"; text and photos are kept. Analytics figures are computed on display and not stored; demonstration-session logs follow the audit log (retention at the pilot). (6) The alert banner follows the current level at any hour; only alert emails are limited to 06:00–18:00. (7) A school stays participating while it temporarily has no representative; within a demonstration session a school with a test representative counts as participating. (8) `FR-SUB-016`, `FR-HELP-001`, `FR-HELP-002` and `FR-ACC-014` are raised to Must. (9) The zero-score wording is "No verified group yet". (10) The monthly cost ceiling is 20 USD, with an alert at 80 %. (11) Plain language means sentences of at most 25 words, technical terms explained where first used, and each public page read by one person outside the team before a partner review. (12) Before each scheduled partner review: a production checklist within 24 hours, no deployment in those 24 hours, one team member on call during the review. (13) Older rows, Glossary and Vision & Scope are aligned with later decisions (findings C-04 to C-30 of the review). Vision & Scope v1.7 and Glossary v1.8.
+- **Rationale:** Whole-register consistency review after all 13 areas were agreed; later decisions take precedence over earlier text.
+- **Consequences:** Amends `DEC-021`, `DEC-023`, `DEC-031`, `DEC-054`, `DEC-079`, `DEC-080`, `DEC-109`, `DEC-116`, `DEC-131`. Requirements register and decision log approved as v1.0.
+
+---
+
+*Template:*
+
+```markdown
+### DEC-nnn — <title>
+- **Date:** YYYY-MM-DD
+- **Closes:** ISS-nnn
+- **Decision:** …
+- **Rationale:** …
+- **Consequences:** …
+```

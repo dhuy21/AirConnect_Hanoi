@@ -1,0 +1,104 @@
+SOURCE FILE: HanoiAir Pollution AI Platform .docx
+METADATA: 
+=====
+L0001: # AirConnect Hanoi: Use Case Description Overview
+L0002:  [IMAGE: media/image1.png] 
+L0003: AirConnect Hanoi <https://v0-storymap-mvp-development.vercel.app/>  is a comprehensive digital platform designed to connect facility managers across schools, shopping malls, and public spaces in Hanoi to share best practices, strategies, and resources for managing air pollution. The platform facilitates cross-sector knowledge exchange, collaborative problem-solving, and community-building to create healthier indoor environments throughout the city.
+L0004: ## Target Users
+L0005: Educational Facility Managers: Principals, administrators, and facility managers from primary schools, secondary schools, high schools, universities, and vocational institutions.
+L0006: Commercial Space Managers: Operations managers, facility directors, and environmental health officers from shopping malls, retail centers, department stores, and markets.
+L0007: Public Facility Administrators: Managers of libraries, community centers, government buildings, hospitals, transportation hubs, and other public spaces.
+L0008: Environmental Health Professionals: Consultants, researchers, and public health officials working on air quality issues.
+L0009: Community Members: Parents, shoppers, and citizens concerned about air quality in public spaces.
+L0010: ## Problem Statement
+L0011: Hanoi faces significant air pollution challenges that affect indoor air quality across all public spaces. While individual facilities implement various solutions, there is limited cross-sector knowledge sharing, resulting in:
+L0012: - Duplicated efforts and inefficient resource allocation
+L0013: - Missed opportunities for adapting successful strategies across different facility types
+L0014: - Lack of coordinated response during severe pollution episodes
+L0015: - Inability to leverage collective purchasing power for air quality equipment
+L0016: - Limited data for understanding the effectiveness of different approaches in various contexts
+L0017: ## 3. Solution & Key Features (Sorted by priority)
+L0018: AirConnect Hanoi addresses these challenges by creating an integrated platform that enables:
+L0019: - Cross-Sector Knowledge Repository
+L0020:   - Searchable database of air quality management strategies categorized by facility type
+L0021:   - Success stories and case studies from schools, malls, and public facilities
+L0022:   - Implementation guides adapted for different facility contexts
+L0023: - Interactive Facility Map
+L0024:   - Visualization of all participating facilities across Hanoi
+L0025:   - Real-time air quality data overlay with facility-specific insights
+L0026:   - Filtering by facility type, implemented strategies, and air quality metrics
+L0027: - Collaborative Community
+L0028:   - Discussion forums organized by facility type and common challenges
+L0029:   - Cross-sector working groups for shared problems
+L0030:   - Expert Q&A sessions and webinars featuring diverse facility managers
+L0031: - Resource Sharing Marketplace
+L0032:   - Bulk purchasing opportunities across facility types
+L0033:   - Equipment lending and sharing programs
+L0034:   - Vendor reviews and recommendations from different facility perspectives
+L0035: - AI-Powered Insights
+L0036:   - Predictive air quality alerts customized by facility type and occupancy patterns
+L0037:   - Cross-sector recommendation engine that adapts successful strategies between facility types
+L0038:   - Automated impact reports with cross-facility benchmarking
+L0039: Function 1 and 2 are the most critical for this website. If resources are limited, only do the above 2 first. 
+L0040: ## 4. Benefits for Target Users:
+L0041: For Educational Facilities
+L0042: - Access to commercial-grade solutions adapted for school budgets and contexts
+L0043: - Emergency partnerships with nearby malls during severe pollution events
+L0044: - Improved learning environments leading to better student health and academic performance
+L0045: For Commercial Spaces
+L0046: - Enhanced customer experience through improved air quality
+L0047: - Reputation benefits from community partnerships with schools and public facilities
+L0048: - Operational cost savings through shared resources and knowledge
+L0049: For Public Facilities
+L0050: - Cost-effective implementation of proven strategies from other sectors
+L0051: - Increased public trust through transparent air quality management
+L0052: - Better service to vulnerable populations during pollution events
+L0053: For All Participants
+L0054: - Reduced implementation costs through shared learning and resources
+L0055: - Faster adoption of effective strategies through cross-sector validation
+L0056: - Stronger community relationships and collaborative problem-solving
+L0057: - Greater collective impact on Hanoi's air quality challenges
+L0058: ## 5. Implementation Approach
+L0059: - Platform Development
+L0060:   - User-friendly web and mobile interfaces with facility-specific dashboards
+L0061:   - Secure data sharing protocols between different facility types
+L0062:   - Integration with existing air quality monitoring networks
+L0063: - Community Building
+L0064:   - Initial recruitment across all three sectors with targeted outreach
+L0065:   - Cross-sector onboarding workshops and training sessions
+L0066:   - Regular multi-facility meetups and knowledge exchange events
+L0067: - Content Development
+L0068:   - Sector-specific and cross-sector best practice guides
+L0069:   - Case studies highlighting successful adaptations between facility types
+L0070:   - Expert-reviewed implementation resources for different facility contexts
+L0071: - Continuous Improvement
+L0072:   - Regular user feedback collection from all facility types
+L0073:   - Data-driven platform enhancements based on usage patterns
+L0074:   - Ongoing research partnerships to evaluate cross-sector impact
+L0075: Success Metrics
+L0076: - Number of registered facilities across each sector
+L0077: - Quantity and quality of cross-sector knowledge exchanges
+L0078: - Measurable improvements in indoor air quality across facility types
+L0079: - Cost savings achieved through collaborative purchasing and resource sharing
+L0080: - Number of successful strategy adaptations between different facility types
+L0081: - Community health impacts, particularly for vulnerable populations
+L0082: ## 6. Long-term Vision
+L0083: AirConnect Hanoi aims to create a sustainable ecosystem where knowledge, resources, and strategies flow freely between all types of public spaces in Hanoi, leading to healthier indoor environments citywide. The platform will serve as a model for cross-sector collaboration on environmental health challenges that can be replicated in other cities facing similar air quality issues.
+L0084: ## 7. Các câu hỏi cần trả lời
+L0085: - Số lượng, danh sách các trạm quan trắc chia sẻ dữ liệu?
+L0086: - Loại thiết bị, phương thức tương tác truyền nhận dữ liệu từ các trạm quan trắc này ?
+L0087: - Định dạng dữ liệu của các hệ thống quan trắc?
+L0088: - Liên quan đến sử dụng open data (API), cách lấy dữ liệu, tần suất , số lượng trạm quan trắc cần lấy sẽ liên quan chi phí?
+L0089: - Loại người dùng, Số lượng ước tính các đơn vị (user) nhận thông báo, chia sẻ thông tin từ hệ thống ?
+L0090: - Danh sách các website cung cấp các bài báo, kiến thức về ô nhiễm không khí ?
+L0091: - Phương thức gửi thông báo: email, zalo, điện thoại hay thông qua ứng dụng mobile?
+L0092: - Ngoài kết nối nguồn dữ liệu mở thì có kết nối hệ thống bên ngoài khác?
+L0093: - Chia dự án ra các giai đoạn  (phase) ?
+L0094: Trang reference
+L0095: https://www.iqair.com/vi/air-quality-map?zoomLevel=6&lat=21.021938&lng=105.81881 <https://www.iqair.com/vi/air-quality-map?zoomLevel=6&lat=21.021938&lng=105.81881> 
+L0096: https://aqicn.org/city/vietnam/hanoi/us-embassy/vn/ <https://aqicn.org/city/vietnam/hanoi/us-embassy/vn/> 
+L0097: https://www.aqi.in/dashboard/vietnam/ha-noi/hanoi <https://www.aqi.in/dashboard/vietnam/ha-noi/hanoi> 
+L0098: Họp 7/8/2025
+L0099: Next steps:
+L0100: - Cần confirmation từ a Minh về viêc phân bổ nguồn lực phát triển platform
+L0101: - Từ phía MZC thì cần gì từ UNDP cung cấp
