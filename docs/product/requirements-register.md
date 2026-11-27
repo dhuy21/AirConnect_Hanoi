@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.0 | Product owner | 2026-11-27 |
+| Approved | 1.1 | Product owner | 2026-11-27 |
+
+**Changes in 1.1** (`DEC-135`–`DEC-156`, roles and permissions): rule on role exclusivity; amended FR-ACC-011, FR-ACC-017, FR-ADM-012, FR-ADM-015, FR-ADM-022, FR-ADM-036, FR-ADM-040, FR-FBK-030, FR-HELP-016, FR-NOTIF-029, FR-NOTIF-042, FR-SCH-019, FR-SUB-015, FR-SUB-020, NFR-010 and notes of FR-SUB-018, FR-FBK-025, FR-AQ-022; new FR-ACC-033 to FR-ACC-037, FR-FBK-033, FR-ADM-051 to FR-ADM-053, FR-NOTIF-051 (`DEC-156`: data requests also by email).
 
 Every consolidated requirement of the product, with its priority, status and
 sources. Business requirements (`BR-`), constraints (`CON-`) and assumptions
@@ -23,6 +25,11 @@ Each row is one requirement:
 | **BR** | Business requirement(s) it serves. |
 | **Sources** | Source lines (`D1:L0127`), decisions (`DEC-010`), or `New — proposed by <who>`. |
 | **Notes** | Linked issue, dependency, or clarification. |
+
+A duty a row gives to one staff role belongs to that role alone unless the row
+names another (`DEC-135`); administrators have no implicit powers of the other
+staff roles (`DEC-136`). Who may do and see what is consolidated in
+[`roles-and-permissions.md`](roles-and-permissions.md).
 
 ## Areas
 
@@ -77,7 +84,8 @@ product owner on 2026-11-24.**
 | FR-ACC-008 | Every new account shall receive the *general user* role. | Must | Agreed | — | `DEC-010`, `DEC-015` | — |
 | FR-ACC-009 | An account's personal profile shall hold only: email address, password, display name, age-confirmation record and, optionally, one linked school. It shall hold no health data and no category such as parent, teacher or pupil. Technical and security records (creation date, last sign-in, token version, email settings, consent records, email delivery status) are kept as stated in area `NFR`. | Must | Agreed | — | `DEC-011`, `DEC-020`; `D1:L0127` | Existing code collects much more (see `DEC-020`). *Amended by `DEC-134`.* |
 | FR-ACC-010 | A general user shall be able to link at most one school, optionally, and change or remove it at any time. | Must | Agreed | BR-006 | `D1:L0135`; `DEC-020` | Used by area `DASH`. |
-| FR-ACC-011 | No user's personal information (including display name, email and linked school) shall be shown to other users or to school representatives. | Must | Agreed | — | `D1:L0127`, `D2:L0392`; `DEC-011` | Which staff may view a profile → roles and permissions matrix. |
+| FR-ACC-011 | No user's personal information (including display name, email and linked school) shall be shown to other users or to school representatives. | Must | Agreed | — | `D1:L0127`, `D2:L0392`; `DEC-011` | Staff: only administrators see account data (`DEC-140`). |
+| FR-ACC-034 | A user shall be able to view all the data held about their own account and change their display name, their password (current password required) and their email address (the new address is verified as in FR-ACC-006). | Should | Agreed | — | `DEC-150`; NFR-010 | — |
 
 ### 1.3 Sign-in and credentials
 
@@ -93,10 +101,11 @@ product owner on 2026-11-24.**
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
 | FR-ACC-016 | Roles shall add to the *general user* role: a person with any role keeps all general-user capabilities. | Must | Agreed | — | `DEC-010` | — |
-| FR-ACC-017 | An administrator shall be able to grant and remove the staff roles *editor*, *moderator*, *operator* and *administrator*. | Must | Agreed | — | `DEC-015` | Permissions of each role → roles and permissions matrix. |
+| FR-ACC-017 | An administrator shall be able to grant and remove the staff roles *editor*, *moderator*, *operator* and *administrator*. | Must | Agreed | — | `DEC-015` | Permissions of each role: roles and permissions matrix (`DEC-155`). |
 | FR-ACC-018 | A person may hold several staff roles at the same time. | Should | Agreed | — | New — proposed by Claude; moderation "may overlap" with other teams early on (`D1:L0195`) | — |
 | FR-ACC-019 | A moderator shall not be able to review a submission from the school they represent. | Should | Agreed | BR-003 | New — proposed by Claude (conflict of interest) | Applies to area `SUB`. |
 | FR-ACC-020 | The first administrator shall be created when the platform is installed, not through the public interface; the administrator role cannot be removed from the last remaining administrator. | Must | Agreed | — | New — proposed by Claude | — |
+| FR-ACC-033 | A staff member shall be able to give up their own staff role, except the last administrator; the last administrator cannot delete their own account; an administrator can grant staff roles to themselves, and every such change is logged (FR-ADM-040). | Should | Agreed | — | `DEC-137`; FR-ACC-020, FR-ACC-029 | — |
 
 ### 1.5 School representatives
 
@@ -110,6 +119,7 @@ product owner on 2026-11-24.**
 | FR-ACC-026 | An administrator shall be able to remove the *school representative* role; to change representative, the administrator removes it from the current person and invites the new one. | Must | Agreed | — | `DEC-010`, `DEC-017` | — |
 | FR-ACC-027 | A school representative shall act only for their own school and shall not see the list or details of individual users, including users linked to that school. | Must | Agreed | — | `D1:L0127`; `DEC-010`, `DEC-011` | Replaces "the school sees the list of linked students" (`D1:L0029`), `Rejected` by `DEC-011`. |
 | FR-ACC-028 | After a change of representative, the school's submissions and other school content shall remain with the school and shall record which account submitted them. | Must | Agreed | BR-003 | New — proposed by Claude, following `DEC-017` | Applies to area `SUB`. |
+| FR-ACC-037 | A representative who wants to step down shall ask through the contact form, and an administrator removes the role (FR-ACC-026); access to "My school" ends at once with the role. The current representative sees earlier items as "submitted by the school's representative", without the account. | Should | Agreed | BR-002 | `DEC-149`; FR-ACC-011 | — |
 
 ### 1.6 Deletion and suspension
 
@@ -117,6 +127,7 @@ product owner on 2026-11-24.**
 |---|---|---|---|---|---|---|
 | FR-ACC-029 | A user shall be able to delete their own account. | Should | Agreed | — | `DEC-021`; `CON-001` | — |
 | FR-ACC-030 | An administrator shall be able to suspend or delete an account. | Should | Agreed | — | `DEC-021` | E.g. abuse, or a person found to be under 16. *Administrators can also reinstate a suspended account (`DEC-117`).* |
+| FR-ACC-035 | A suspended account shall not be able to sign in and shall see a suspension message; it keeps its roles and published content and may request deletion through the contact form; reinstatement restores everything. | Should | Agreed | — | `DEC-151`; FR-ADM-023, NFR-019 | — |
 | FR-ACC-031 | When an account is deleted, its profile data shall be erased; its published feedback reports and opinions shall be kept but anonymised; its school's submissions shall remain with the school. | Should | Agreed | — | `DEC-021` | Retention and anonymisation rule → area `NFR`. *Anonymisation rule: NFR-059 (`DEC-134`).* |
 
 ### 1.7 Demonstrator
@@ -124,6 +135,7 @@ product owner on 2026-11-24.**
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
 | FR-ACC-032 | The demonstrator shall provide labelled test accounts for each role: general user, school representative, editor, moderator, operator and administrator. | Must | Agreed | BR-008 | `DEC-002`; Vision & Scope §4.2 | How partner reviewers sign in is *to be specified*. *Partner reviewers: non-staff test accounts plus guided demonstrations (`DEC-108`).* *The school-representative role is held only within a demonstration session (`DEC-115`, FR-ADM-035).* |
+| FR-ACC-036 | Administrators shall create and label the test accounts; only staff mark items as Sample (FR-ADM-038). | Must | Agreed | BR-008 | `DEC-153` | — |
 
 ### 1.8 Source statements not carried over
 
@@ -199,7 +211,7 @@ product owner on 2026-11-24** (FR-SCH-012 is agreed but `Deferred`).
 | FR-SCH-016 | Each school shall have a school situation with six items: number of classrooms with an air purifier; air-quality monitoring method (on-site, online, none); indoor exercise facilities; written air-quality policy; number of pupils sensitive to air pollution; difficulties and support needs. | Must | Agreed | BR-003, BR-006 | `D3:L0056–L0063`; `DEC-024` | Value type of each item *to be specified*. |
 | FR-SCH-017 | A school representative shall complete the school situation before sending the school's first progress submission. | Must | Agreed | BR-003 | `D2:L0023`, `D3:L0056`; `DEC-024` | — |
 | FR-SCH-018 | Changes to the school situation shall be reviewed by a moderator before they are used. | Must | Agreed | BR-003 | `D3:L0072`; `DEC-024` | Review workflow → area `SUB`. |
-| FR-SCH-019 | The school situation shall be visible to staff and the school's own representatives only; it is used for daily recommendations and is never public. *(Amended by `DEC-033`: no longer an input to the completion score.)* | Must | Agreed | BR-006 | `D3:L0064–L0067`; `DEC-024`, `DEC-008` | — |
+| FR-SCH-019 | The school situation shall be visible only to moderators, operators and the school's own representatives; it is used for daily recommendations and is never public. *(Amended by `DEC-033`: no longer an input to the completion score.)* | Must | Agreed | BR-006 | `D3:L0064–L0067`; `DEC-024`, `DEC-008` | *Amended by `DEC-139`.* |
 | FR-SCH-020 | Figures about pupils in the school situation shall be anonymous aggregate figures only. | Must | Agreed | — | `D3:L0062`; `DEC-011` | — |
 
 ### 2.5 Public school information
@@ -286,17 +298,17 @@ product owner on 2026-11-24** (FR-SUB-003 is agreed but `Deferred`).
 | FR-SUB-012 | For each current solution group, each school shall have a public group status — *implemented (verified)*, *not yet implemented* or *not reported* — set only by approved submissions. | Must | Agreed | BR-002 | `D1:L0083–L0084`; `DEC-008`, `DEC-030` | Display → area `MAP`. |
 | FR-SUB-013 | A group with no approved submission shall show *not reported*. | Must | Agreed | BR-002 | `DEC-030` | Replaces the default "Chưa" (`D2:L0024`, `D2:L0417`). |
 | FR-SUB-014 | While a new submission for a group is not approved, the group's last verified status shall stay public. | Must | Agreed | BR-002 | `DEC-029` | — |
-| FR-SUB-015 | The approved note and attachments of an *implemented* group shall be public with its status; notes and difficulty reports of a *not yet implemented* group shall be visible to staff only. | Must | Agreed | BR-002 | `D2:L0443`; `DEC-031`, `DEC-034`; visibility split is New — proposed by Claude | — |
+| FR-SUB-015 | The approved note and attachments of an *implemented* group shall be public with its status; notes of a *not yet implemented* group shall be visible only to moderators and the school's own representatives, and its difficulty reports as FR-SUB-020. | Must | Agreed | BR-002 | `D2:L0443`; `DEC-031`, `DEC-034`; visibility split is New — proposed by Claude | *Amended by `DEC-139`.* |
 | FR-SUB-016 | A school's completion score shall be the number of current groups with *implemented (verified)* status divided by the number of current groups, as a percentage, shown publicly. | Must | Agreed | BR-002 | `D3:L0065`; `DEC-033` | Display → area `MAP`. *Raised to Must by `DEC-134` (needed by FR-MAP-008, FR-MAP-009, FR-MAP-020).* |
 | FR-SUB-017 | The public shall see, for each group, the date of its last approved update. | Should | Agreed | BR-002 | New — proposed by Claude; `D1:L0059` ("recently implemented") | — |
-| FR-SUB-018 | The system shall keep the history of submissions, reviews and past group statuses, visible to staff. | Should | Agreed | — | New — proposed by Claude | — |
+| FR-SUB-018 | The system shall keep the history of submissions, reviews and past group statuses, visible to staff. | Should | Agreed | — | New — proposed by Claude | *Which staff: roles and permissions matrix (`DEC-141`).* |
 
 ### 3.4 Difficulty reports
 
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
 | FR-SUB-019 | A difficulty report shall hold one or more of the categories staffing, information, time, facilities, permits, finance, and an optional description. | Must | Agreed | BR-003 | `D2:L0429–L0436`, `D3:L0085`; `DEC-031` | *Initial list; administrators manage it (`DEC-112`, FR-ADM-031).* |
-| FR-SUB-020 | Difficulty reports shall be visible to staff and the school's own representatives only, and never public. | Must | Agreed | — | `D1:L0172`; `DEC-031` | — |
+| FR-SUB-020 | Difficulty reports shall be visible only to operators, moderators and the school's own representatives, and never public; administrators see only counts (FR-ADM-044). | Must | Agreed | — | `D1:L0172`; `DEC-031` | *Amended by `DEC-139`.* |
 | FR-SUB-021 | Operators shall be able to see all difficulty reports and record their follow-up with the school (open, contacted, closed, with a note). | Should | Agreed | BR-003 | `D1:L0172`, `D1:L0193`; `DEC-031`; follow-up states are New — proposed by Claude | — |
 | FR-SUB-022 | A difficulty report shall reach operators when the submission is sent, without waiting for review. | Should | Agreed | BR-003 | New — proposed by Claude | It is staff-only, so review adds nothing. |
 | FR-SUB-023 | The form shall remind the representative not to include personal data in notes and descriptions. | Should | Agreed | — | New — proposed by Claude; `DEC-011`, `CON-001` | — |
@@ -497,7 +509,7 @@ product owner on 2026-11-24** (FR-AQ-023 and FR-AQ-024 are agreed but
 | FR-AQ-019 | The city-level display shall show, as headline, the station with the highest latest up-to-date value (named), followed by the list of stations and their latest values; out-of-date values are not used for the headline. | Must | Agreed | BR-001 | `D1:L0043`; `DEC-045` | Used by area `HOME`. *Includes the rule of FR-HOME-013 (`DEC-134`).* |
 | FR-AQ-020 | A value older than 2 hours shall be shown as out of date: greyed, with its time, without level colour or health text; a school's nearest station is not replaced by another station. | Should | Agreed | BR-001 | New — proposed by Claude | — |
 | FR-AQ-021 | When no recent data is available (including in the demonstrator), the system shall show "No recent data" rather than sample values. | Must | Agreed | BR-001, BR-008 | New — proposed by Claude; `DEC-002` | — |
-| FR-AQ-022 | The system shall keep the hourly history of readings for staff and analytics. | Should | Agreed | — | `D3:L0027`; `DEC-046` | Retention period → area `NFR`. |
+| FR-AQ-022 | The system shall keep the hourly history of readings for staff and analytics. | Should | Agreed | — | `D3:L0027`; `DEC-046` | Retention period → area `NFR`. *All staff (`DEC-141`).* |
 | FR-AQ-023 | Public history charts are postponed until official data is available or the interim provider permits them. | Won't | Deferred | BR-001 | `D3:L0027`; `DEC-046`; `CON-002` | — |
 | FR-AQ-024 | Forecasting is postponed. | Won't | Deferred | — | `D3:L0027`, `D3:L0098`; `DEC-009` | — |
 
@@ -754,6 +766,7 @@ product owner on 2026-11-24.**
 | FR-FBK-010 | When a report is rejected, a submitter who left an email or has an account receives the reason. | Should | Agreed | — | New — proposed by Claude | — |
 | FR-FBK-011 | The board shall list published reports newest first, filterable by category, ward/commune and status; resolved reports stay listed. | Should | Agreed | BR-005 | `D1:L0103`; New — proposed by Claude | — |
 | FR-FBK-012 | Published reports, progress summaries and opinion counts shall show no personal information about the submitter or about who reacted. | Must | Agreed | — | `DEC-011`; FR-ACC-011 | — |
+| FR-FBK-033 | The account that submitted a feedback report shall be hidden from all staff; reasons and replies are routed by the system. An administrator may see it only to handle an abuse case raised by a moderator, and this is logged. | Must | Agreed | BR-005 | `DEC-143`; FR-ACC-011, FR-ACC-030 | — |
 | FR-FBK-013 | Each published report shall have its own shareable address and can be shared by copying the link, to Facebook or to Zalo. | Should | Agreed | BR-005 | `D1:L0106`, `D1:L0113`; New — proposed by Claude (channels) | Same as FR-HBK-023. |
 | FR-FBK-014 | There shall be no comments on reports. | Must | Agreed | — | `D1:L0114` | — |
 
@@ -776,7 +789,7 @@ product owner on 2026-11-24.**
 | FR-FBK-022 | The target for a first reply shall be 7 days after publication. | Should | Agreed | BR-005 | `D1:L0101`; `DEC-073` | — |
 | FR-FBK-023 | The system shall record when each report was received, first replied to and closed. | Should | Agreed | BR-005 | New — proposed by Claude; Vision & Scope §2.2 (pilot metrics) | — |
 | FR-FBK-024 | A signed-in user shall see their own reports, statuses and private replies in "My reports". | Should | Agreed | BR-005 | New — proposed by Claude | — |
-| FR-FBK-025 | Operators may record the unresolved parts of a report for research, visible to staff only. | Could | Agreed | BR-005 | `D1:L0123` | — |
+| FR-FBK-025 | Operators may record the unresolved parts of a report for research, visible to staff only. | Could | Agreed | BR-005 | `D1:L0123` | *Which staff: roles and permissions matrix (`DEC-141`).* |
 | FR-FBK-026 | Replies and progress summaries shall not claim official status; "forwarded to <unit>" is not presented as that unit's acceptance. | Must | Agreed | — | `DEC-003`; `CON-004` | — |
 
 ### 8.5 Private contact form
@@ -791,7 +804,7 @@ product owner on 2026-11-24.**
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
 | FR-FBK-029 | Feedback data shared with partners shall be aggregated or anonymised; no submitter identity or contact detail is shared. | Must | Agreed | — | `D1:L0300–L0307`; New — proposed by Claude; `CON-001` | — |
-| FR-FBK-030 | Submissions shall be rate-limited, and readers shall be able to flag a published report to moderators. | Should | Agreed | — | New — proposed by Claude | — |
+| FR-FBK-030 | Submissions shall be rate-limited, and signed-in users shall be able to flag a published report to moderators; the flagger is recorded against duplicate flags but not shown to moderators. | Should | Agreed | — | New — proposed by Claude | *Amended by `DEC-145`.* |
 | FR-FBK-031 | In the demonstrator, reports shown are fictitious samples, labelled "Sample", and name no real school. | Must | Agreed | BR-008 | `DEC-002`, `DEC-025` | — |
 | FR-FBK-032 | Periodic surveys of users and schools are postponed. | Won't | Deferred | — | `D3:L0091`; New — proposed by Claude | Grouping by ward/commune if built (`CON-003`). |
 
@@ -945,7 +958,7 @@ product owner on 2026-11-25.**
 |---|---|---|---|---|---|---|
 | FR-HELP-014 | "My school" shall list the requests sent and received and the school's offers, with their states. | Should | Agreed | BR-007 | New — proposed by Claude; `DEC-040` | — |
 | FR-HELP-015 | The receiving representative shall be notified of a new request; the requester of its outcome; operators of an escalation. | Should | Agreed | BR-007 | New — proposed by Claude; `DEC-082` | Delivery → area `NOTIF`. |
-| FR-HELP-016 | Operators shall see escalated requests in full and, for all requests, only counts of requests, acceptances and connections. | Should | Agreed | — | `D3:L0092` ("admin can see the connections"); New — proposed by Claude | — |
+| FR-HELP-016 | Operators shall see escalated requests in full and, for all requests, only counts of requests, acceptances and connections. | Should | Agreed | — | `D3:L0092` ("admin can see the connections"); New — proposed by Claude | *Operators do not see the exchanged emails; administrators and other staff see counts only (`DEC-142`).* |
 | FR-HELP-017 | There shall be no public list of schools needing help and no public badge or count of help given. | Should | Agreed | — | New — proposed by Claude; Vision & Scope risk 6 | — |
 
 ### 10.4 Demonstrator
@@ -1043,7 +1056,8 @@ source; they were proposed as defaults and confirmed by the product owner.
 | FR-NOTIF-026 | A visitor's address shall be used only for messages about that report, and nothing is sent to it after the final message. | Must | Agreed | — | `DEC-067`, `DEC-096`; `CON-001` | — |
 | FR-NOTIF-027 | A submitter with an account shall be told in the list when their report is published or featured in the home highlights, and in the list and by email when it is rejected (with a link to the reason) or receives an operator's private reply. | Should | Agreed | BR-005 | `DEC-091`, `DEC-098`; FR-FBK-008, FR-FBK-021, FR-HOME-020 | — |
 | FR-NOTIF-028 | A submitter with an account shall be told in the list when the report's status or progress summary changes. | Could | Agreed | BR-005 | New — proposed by Claude; FR-FBK-020 | Visitors are not (FR-NOTIF-025). |
-| FR-NOTIF-029 | An operator's connection request shall reach the users who chose *Need* or *Support* in the list and by email, without any contact detail. When both agree, each shall receive the other's account email by email, and the operator is told in the list. | Should | Agreed | BR-005, BR-007 | `D1:L0115`; `DEC-072`; FR-FBK-018 | Details of the answer flow were not decided. |
+| FR-NOTIF-029 | An operator's connection request shall reach the users who chose *Need* or *Support* in the list and by email, without any contact detail. When both agree, each shall receive the other's account email by email, and the operator is told in the list. | Should | Agreed | BR-005, BR-007 | `D1:L0115`; `DEC-072`; FR-FBK-018 | Answer flow: FR-NOTIF-051 (`DEC-154`). |
+| FR-NOTIF-051 | Each user who receives a connection request shall answer *Agree* or *Decline* in the notification; when both agree, the emails are exchanged and the agreement is recorded as consent (NFR-006); there is no reminder, and a decline is final. | Should | Agreed | BR-005 | `DEC-154`; FR-FBK-018 | — |
 
 ### 11.7 Air-quality alerts
 
@@ -1071,7 +1085,7 @@ source; they were proposed as defaults and confirmed by the product owner.
 |---|---|---|---|---|---|---|
 | FR-NOTIF-040 | No notification shall reveal another user's personal information. Exceptions: the account emails exchanged on a help-request acceptance and, after both agree, a Need / Support connection. | Must | Agreed | — | `D1:L0127`; `DEC-011`, `DEC-085`, `DEC-072` | — |
 | FR-NOTIF-041 | No notification to a school representative shall tell which users, or how many, linked that school. | Must | Agreed | — | `DEC-011`; FR-ACC-027 | — |
-| FR-NOTIF-042 | Notifications about difficulty reports, the school situation and notes of *not yet implemented* groups shall go only to staff and the school concerned. | Must | Agreed | — | `DEC-031`, `DEC-024` | — |
+| FR-NOTIF-042 | Notifications about difficulty reports, the school situation and notes of *not yet implemented* groups shall go only to the staff roles allowed to see them (`DEC-139`) and the school concerned. | Must | Agreed | — | `DEC-031`, `DEC-024` | — |
 | FR-NOTIF-043 | Users linked to a school that is deactivated shall be told in the list. | Could | Agreed | — | `DEC-098`; FR-SCH-011 | They lose its content and alerts (`DEC-075`). |
 | FR-NOTIF-044 | A school's public general email (FR-SCH-022) shall never receive platform notifications. | Should | Agreed | — | New — proposed by Claude; `DEC-026` | Already true in the demonstrator (`DEC-101`). |
 
@@ -1142,8 +1156,10 @@ rows of this area were agreed by the product owner on 2026-11-26.**
 | FR-ADM-001 | Staff shall work in one "Staff" area, reached from the personal dashboard, with a section for each role the person holds; there is no separate staff sign-in. | Must | Agreed | BR-003, BR-005 | `D1:L0027`, `D1:L0030` (D1 proposal); `DEC-102`, `DEC-052`; FR-ACC-012, FR-HOME-002 | — |
 | FR-ADM-002 | Each role shall have a work queue of the items routed to it (FR-NOTIF-035), oldest first, with pending counts and filters by item type, school, overdue and "mine". A notification links to its item in the queue. | Must | Agreed | BR-003, BR-005 | `D3:L0128`; `DEC-102` | — |
 | FR-ADM-003 | Any holder of the role shall be able to take an item, which then shows who is handling it; a holder of the same role can release or reassign it. When the assignee loses the role, is suspended or deleted, the item returns to the queue. This applies to every kind of staff item; there is no automatic rotation. | Must | Agreed | — | `D1:L0030` (D1 proposal, not adopted); `DEC-103`; FR-FBK-019 | — |
+| FR-ADM-051 | Acting on an item nobody has taken shall take it; an item already taken can be acted on only by its assignee, and another holder must reassign it first. | Should | Agreed | — | `DEC-152`; FR-ADM-003 | — |
 | FR-ADM-004 | A moderator's queue shall exclude items from the school they represent, and a person holding several roles shall see each item once. | Should | Agreed | BR-003 | FR-ACC-019, FR-NOTIF-036, FR-NOTIF-037 | — |
 | FR-ADM-005 | The conflict-of-interest rule shall also apply to an editor reviewing an article from the school they represent and to an operator handling a difficulty report or escalation of that school. | Should | Agreed | BR-003 | New — proposed by Claude; FR-ACC-019 | — |
+| FR-ADM-052 | An administrator who represents a school shall not edit that school's record directly (the change goes to moderator review); moderators and operators shall not handle feedback reports whose related school is the one they represent. | Should | Agreed | — | `DEC-138`; FR-ACC-019, FR-ADM-004, FR-ADM-005 | — |
 | FR-ADM-006 | When reviewing, a moderator shall see the item next to the school's current verified status and its review history. | Should | Agreed | BR-003 | New — proposed by Claude; FR-SUB-018 | — |
 | FR-ADM-007 | Besides the agreed targets (7 days for a first reply, 14 days before a help escalation), queues shall mark items waiting more than 7 days as overdue; there is no other target or reminder. | Could | Agreed | — | New — proposed by Claude; FR-FBK-022, FR-HELP-011 | — |
 
@@ -1154,11 +1170,12 @@ rows of this area were agreed by the product owner on 2026-11-26.**
 | FR-ADM-008 | Moderation tools shall cover every moderator action of agreed rows: per-group review of submissions (FR-SUB-024 to FR-SUB-032), school-record and school-situation changes (FR-SUB-028), success stories (FR-HBK-016), help offers with the review states of `DEC-029`, feedback moderation (FR-FBK-006, FR-FBK-008), flags (FR-FBK-030) and featuring of reports (FR-HOME-020). | Must | Agreed | BR-003, BR-005 | `D1:L0080`; `DEC-102`, `DEC-117` | — |
 | FR-ADM-009 | For a flagged report, the moderator shall keep it or unpublish it with a recorded reason; the reader who flagged it is not told. | Should | Agreed | BR-005 | New — proposed by Claude; FR-FBK-030 | — |
 | FR-ADM-010 | A moderator shall not edit the text of a report; a report that breaks the standards is rejected with its reason, so the submitter can send it again. | Should | Agreed | — | New — proposed by Claude; FR-FBK-008 | — |
+| FR-ADM-053 | Only moderators shall unpublish a published report, flagged or not, with a recorded reason; nobody edits the text of a report. | Should | Agreed | BR-005 | `DEC-147`; FR-ADM-009, FR-ADM-010 | — |
 | FR-ADM-011 | Operations tools shall cover every operator action of agreed rows: triage and assignment (FR-FBK-019), status and progress summary (FR-FBK-020), private replies (FR-FBK-021), the "facts checked" label (FR-FBK-009), Need / Support connections (FR-FBK-017, FR-FBK-018), difficulty-report follow-up (FR-SUB-021), help escalations (FR-HELP-011, FR-HELP-016) and featuring (FR-HOME-020). | Must | Agreed | BR-003, BR-005, BR-007 | `D1:L0119`; `DEC-102` | — |
-| FR-ADM-012 | *Resolved* and *cannot be resolved now* shall close a report, and a rejected report is also closed. On closing, the visitor's final email is sent, the visitor's address is deleted and the closing time is recorded. An operator can reopen a report, without the visitor's address. | Must | Agreed | BR-005 | `DEC-114`; FR-FBK-004, FR-FBK-023, FR-NOTIF-025 | — |
+| FR-ADM-012 | *Resolved* and *cannot be resolved now* shall close a report, and a rejected report is also closed. On closing, the visitor's final email is sent, the visitor's address is deleted and the closing time is recorded. An operator can reopen a report closed as *resolved* or *cannot be resolved now*, never a rejected one, without the visitor's address. | Must | Agreed | BR-005 | `DEC-114`; FR-FBK-004, FR-FBK-023, FR-NOTIF-025 | *Amended by `DEC-147`.* |
 | FR-ADM-013 | The unit in "forwarded to" shall be chosen from the list managed by administrators (FR-ADM-031). | Should | Agreed | BR-005 | `D1:L0121`; `DEC-112` | — |
 | FR-ADM-014 | A featured report shall be removable by any holder of the roles that feature reports; featuring a fourth report removes the oldest; an unpublished report leaves the highlights. | Should | Agreed | BR-005 | `DEC-117`, `DEC-054` | — |
-| FR-ADM-015 | Contact-form messages shall go to the administrators' queue with states *new*, *answered*, *closed*; an administrator can pass a message to the operators', moderators' or editors' queue; the handler replies in the platform and the reply is emailed from the no-reply address to the address the sender entered. | Should | Agreed | BR-002 | `D1:L0033`; `DEC-111`; FR-FBK-027 | — |
+| FR-ADM-015 | Contact-form messages shall go to the administrators' queue with states *new*, *answered*, *closed*; an administrator can pass a message to the operators', moderators' or editors' queue; the handler replies in the platform and the reply is emailed from the no-reply address to the address the sender entered. | Should | Agreed | BR-002 | `D1:L0033`; `DEC-111`; FR-FBK-027 | *Handlers never see the sender's address (`DEC-144`).* |
 
 ### 12.3 Editorial tools
 
@@ -1175,7 +1192,7 @@ rows of this area were agreed by the product owner on 2026-11-26.**
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
 | FR-ADM-021 | Administrators shall be able to grant and remove staff roles and suspend, reinstate and delete accounts. | Must | Agreed | — | `DEC-015`, `DEC-021`, `DEC-117`; FR-ACC-017, FR-ACC-030 | — |
-| FR-ADM-022 | Administrators shall be able to search accounts by email and see, for each, its roles, linked school, creation date and last sign-in. | Should | Agreed | — | New — proposed by Claude | What each role may see → roles and permissions matrix. *Last sign-in is account-security data, not behaviour tracking (`DEC-133`).* |
+| FR-ADM-022 | Administrators shall be able to search accounts by email and see, for each, its display name, roles, linked school, creation date and last sign-in; age-confirmation and consent records are opened only to answer a request about the person's data (NFR-010). | Should | Agreed | — | New — proposed by Claude | *Amended by `DEC-140`.* *Last sign-in is account-security data, not behaviour tracking (`DEC-133`).* |
 | FR-ADM-023 | Suspending or deleting an account shall require a recorded reason; a suspension lasts until it is lifted. | Should | Agreed | — | New — proposed by Claude; `DEC-021` | — |
 | FR-ADM-024 | Administrators shall see, per school, its representative, its pending invitation and the invitation's state (accepted, expired), and the recorded confirmation of the person in charge. | Must | Agreed | BR-003 | `DEC-016`, `DEC-095`; FR-ACC-021, FR-ACC-024 | — |
 | FR-ADM-025 | Administrators shall be able to resend or revoke an invitation; a school has at most one pending invitation, and inviting for a school that has a representative is refused. | Should | Agreed | BR-003 | New — proposed by Claude; FR-ACC-025 | — |
@@ -1194,7 +1211,7 @@ rows of this area were agreed by the product owner on 2026-11-26.**
 | FR-ADM-033 | An administrator shall be able to open a demonstration session, choosing real schools and test accounts; everything created in it is tagged with the session (school situation, school-record proposals, submissions, difficulty reports, reviews, files, success stories, articles, help offers and requests, ratings, opinions, notifications). | Must | Agreed | BR-008 | `DEC-106`, `DEC-089`; FR-SCH-025 | *List completed by `DEC-134`.* |
 | FR-ADM-034 | "End and delete" shall remove everything tagged with the session, remove the test representatives' role and return the schools to *not reported*; only the session log (who opened and closed it, when) is kept. An administrator is reminded of a session still open after 24 hours. | Must | Agreed | BR-008 | `DEC-106`, `DEC-025` | Emails already sent cannot be recalled (FR-NOTIF-047). *The session's audit-log entries are kept (`DEC-133`).* |
 | FR-ADM-035 | Within an open session, an administrator shall assign the school-representative role directly to a labelled test account; the role ends with the session. Real accounts obtain it only by invitation. | Must | Agreed | BR-008 | `DEC-115`, `DEC-016` | Only exception to FR-ACC-022. |
-| FR-ADM-036 | Session data shall be shown only to the test accounts and signed-in staff, labelled "Live demonstration — Sample"; visitors and other users still see the school as before (FR-MAP-005). | Must | Agreed | BR-008 | `DEC-107`, `DEC-042` | — |
+| FR-ADM-036 | Session data shall be shown only to the test accounts chosen for the session and to signed-in staff within their role's permissions, labelled "Live demonstration — Sample"; visitors and other users still see the school as before (FR-MAP-005). | Must | Agreed | BR-008 | `DEC-107`, `DEC-042` | *Amended by `DEC-146`; the session log is read by administrators.* |
 | FR-ADM-037 | Partner reviewers shall receive labelled non-staff test accounts (general user); the school-representative and staff roles are shown by the team in guided demonstrations. | Should | Agreed | BR-008 | `DEC-108`; FR-ACC-032 | — |
 | FR-ADM-038 | Staff shall be able to mark an item as "Sample" when creating it (sample reports, fictitious articles, sample recommendations), and administrators can list sample items and remove them together. | Could | Agreed | BR-008 | New — proposed by Claude; `DEC-002`, `DEC-065` | — |
 | FR-ADM-039 | The fictitious scores, reviews, submissions, help exchanges, posts and air-quality readings that the existing seed data attaches to real schools shall be removed before the demonstrator goes online. | Must | Agreed | BR-008 | `DEC-025`; FR-SCH-023 | Existing code (`seed.ts`). |
@@ -1203,7 +1220,7 @@ rows of this area were agreed by the product owner on 2026-11-26.**
 
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
-| FR-ADM-040 | Every staff and administrator action that changes data or records a decision shall be logged with who, what, when and which item — role grants and removals, invitations, suspensions, reinstatements, deletions, school-record and solution-group changes, review decisions, report moderation, labels, featuring, status changes, connections, demonstration sessions, exports. User-written text is not copied into the log. | Should | Agreed | — | `DEC-110`; `CON-001`, `CON-004` | Retention → area `NFR`. |
+| FR-ADM-040 | Every staff and administrator action that changes data or records a decision shall be logged with who, what, when and which item — role grants and removals, invitations, suspensions, reinstatements, deletions, school-record and solution-group changes, review decisions, report moderation, labels, featuring, status changes, connections, demonstration sessions, exports. User-written text is not copied into the log. | Should | Agreed | — | `DEC-110`; `CON-001`, `CON-004` | Retention → area `NFR`. *Entries never hold visitor emails or the identities of users who chose Need or Support; a connection is logged as operator, report and connection identifier (`DEC-142`).* |
 | FR-ADM-041 | Only administrators shall read the audit log; nobody can edit or delete entries. | Should | Agreed | — | `DEC-110` | — |
 | FR-ADM-042 | When a staff account is deleted, its audit entries shall keep its role and an internal identifier, without its name or email. | Should | Agreed | — | New — proposed by Claude; `DEC-021` | — |
 | FR-ADM-043 | Reviews and replies shall be shown to school representatives and submitters as made by "Moderator", "Editor" or "AirConnect Hanoi operators", not by a person's name. | Should | Agreed | — | New — proposed by Claude; FR-ACC-011, FR-SUB-029 | — |
@@ -1285,7 +1302,7 @@ agreed by the product owner on 2026-11-26.**
 | NFR-007 | The old sensitive fields of the existing code (health status, birth date, sex, phone) shall be removed from the schema and the seed before going online. | Must | Agreed | — | `DEC-011`, `DEC-020`, `DEC-131` | Existing code. |
 | NFR-008 | Metadata (EXIF, including GPS location) shall be stripped from every uploaded image. | Must | Agreed | — | New — proposed by Claude; location is sensitive data (fact-check) | — |
 | NFR-009 | The browser shall contact no third-party host other than the map-tile server: marker icons, fonts and images are served by the platform, and share buttons are plain links without third-party scripts. | Should | Agreed | — | New — proposed by Claude; FR-HBK-023, FR-FBK-013 | — |
-| NFR-010 | Requests from people about their data (access, correction, deletion, withdrawal) shall be received through the contact form and answered within 15 days. | Should | Agreed | — | New — proposed by Claude; `CON-001` | Legal deadlines to check before the pilot. |
+| NFR-010 | Requests from people about their data (access, correction, deletion, withdrawal) shall be received through the contact form or by email to the address given in the privacy notice, which is not limited to test accounts, and answered within 15 days. | Should | Agreed | — | New — proposed by Claude; `CON-001` | Legal deadlines to check before the pilot. *Handled by administrators only (`DEC-144`); email channel `DEC-156`.* |
 | NFR-011 | A one-page breach procedure shall name who decides, and require notifying A05 (Ministry of Public Security) within 72 hours of a breach involving real personal data. | Should | Agreed | — | Law 91/2025 (fact-check) | — |
 
 ### 13.3 Retention

@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.0 | Product owner | 2026-11-27 |
+| Approved | 1.1 | Product owner | 2026-11-27 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -1683,6 +1683,160 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) Daily recommendations are computed on display; there is no 06:00 job. (2) In the demonstrator, school highlights on the home stay empty, also during a live demonstration. (3) `FR-ACC-009` limits the personal profile; technical and security records are kept as stated in `NFR`. (4) Forms used without signing in accept a submission only with an email address on the team's allow-list. (5) Anonymisation: the author link is removed and shown as "Former user"; text and photos are kept. Analytics figures are computed on display and not stored; demonstration-session logs follow the audit log (retention at the pilot). (6) The alert banner follows the current level at any hour; only alert emails are limited to 06:00–18:00. (7) A school stays participating while it temporarily has no representative; within a demonstration session a school with a test representative counts as participating. (8) `FR-SUB-016`, `FR-HELP-001`, `FR-HELP-002` and `FR-ACC-014` are raised to Must. (9) The zero-score wording is "No verified group yet". (10) The monthly cost ceiling is 20 USD, with an alert at 80 %. (11) Plain language means sentences of at most 25 words, technical terms explained where first used, and each public page read by one person outside the team before a partner review. (12) Before each scheduled partner review: a production checklist within 24 hours, no deployment in those 24 hours, one team member on call during the review. (13) Older rows, Glossary and Vision & Scope are aligned with later decisions (findings C-04 to C-30 of the review). Vision & Scope v1.7 and Glossary v1.8.
 - **Rationale:** Whole-register consistency review after all 13 areas were agreed; later decisions take precedence over earlier text.
 - **Consequences:** Amends `DEC-021`, `DEC-023`, `DEC-031`, `DEC-054`, `DEC-079`, `DEC-080`, `DEC-109`, `DEC-116`, `DEC-131`. Requirements register and decision log approved as v1.0.
+
+### DEC-135 — Duties are exclusive to the role named
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-01)
+- **Decision:** A duty a register row gives to one staff role belongs to that role alone, unless the row names another role.
+- **Rationale:** Least privilege; matches the per-role sections of the Staff area (FR-ADM-001).
+- **Consequences:** Register intro rule; closes most open cells of the matrix.
+
+### DEC-136 — No implicit administrator powers
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-02)
+- **Decision:** Administrators have only the administrator duties. An administrator who needs another staff role grants it to themselves, which is logged.
+- **Rationale:** Consistent with the explicit exclusions of FR-FBK-004 and FR-FBK-017; keeps the audit trail meaningful.
+- **Consequences:** —
+
+### DEC-137 — Self-actions on roles and accounts
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-03)
+- **Decision:** A staff member can give up their own staff role, except the last administrator. The last administrator cannot delete their own account. An administrator can grant staff roles to themselves; every change is logged.
+- **Rationale:** Closes the gap between FR-ACC-020 and FR-ACC-029 with the smallest rule.
+- **Consequences:** New FR-ACC-033.
+
+### DEC-138 — Conflict of interest extended
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-04)
+- **Decision:** An administrator who represents a school does not edit that school's record directly; the change goes to moderator review. Moderators and operators do not handle feedback reports whose related school is the one they represent.
+- **Rationale:** Same reason as FR-ADM-005; applied through queue filters.
+- **Consequences:** New FR-ADM-052.
+
+### DEC-139 — Staff access to school situation, difficulty reports and notes
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-05, Q-06)
+- **Decision:** The school situation is visible to moderators and operators (and the school's own representatives); editors and administrators do not see it. Difficulty reports are visible to operators and moderators (and own representatives); administrators see counts only. Notes of *not yet implemented* groups are visible to moderators and own representatives.
+- **Rationale:** Need to know: moderators review, operators support; moderators check user text for personal data.
+- **Consequences:** Amends FR-SCH-019, FR-SUB-015, FR-SUB-020, FR-NOTIF-042; Glossary v1.9.
+
+### DEC-140 — Account data visible to administrators only
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-07)
+- **Decision:** Only administrators see account data: email, display name, roles, linked school, creation date, last sign-in. Age-confirmation and consent records are opened only to answer a request about the person's data. Other staff see no account data.
+- **Rationale:** FR-NOTIF-029 shows operators can work without contact details; `DEC-011`.
+- **Consequences:** Amends FR-ACC-011 note, FR-ADM-022.
+
+### DEC-141 — Internal records: writing role, administrators read-only
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-08)
+- **Decision:** Review history, reviewer identity, the internal group-1 note, external-check notes, report internal notes and unresolved parts are seen and edited by the role that writes them and read by administrators. The internal group-1 note and external-check notes are never shown to the school. The hourly air-quality history is visible to all staff.
+- **Rationale:** Need to know; administrators already see decisions in the audit log.
+- **Consequences:** Notes on FR-SUB-018, FR-FBK-025, FR-AQ-022.
+
+### DEC-142 — Identities kept out of the audit log; help-request emails
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-09, Q-10)
+- **Decision:** Audit entries never hold visitor emails or Need / Support identities; a connection is logged as operator, report and connection identifier. Only the two representatives see the emails exchanged on a help request; operators see escalated requests without emails; administrators and other staff see counts only.
+- **Rationale:** Keeps FR-FBK-017 and FR-NOTIF-040 true without losing the audit trail.
+- **Consequences:** Notes on FR-ADM-040, FR-HELP-016.
+
+### DEC-143 — Feedback submitter hidden from staff
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-11)
+- **Decision:** The account that submitted a feedback report is hidden from all staff; the system routes reasons and replies. An administrator may see it only to handle an abuse case raised by a moderator, and this is logged.
+- **Rationale:** Routing needs no human to know the identity; abuse can still lead to suspension (FR-ACC-030).
+- **Consequences:** New FR-FBK-033.
+
+### DEC-144 — Contact-form addresses and data requests
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-12)
+- **Decision:** Contact-form handlers reply in the platform and never see the sender's address. Requests about one's own data (NFR-010) are handled by administrators only.
+- **Rationale:** Address use is automated; data requests need account access, which only administrators have (`DEC-140`).
+- **Consequences:** Notes on FR-ADM-015, NFR-010.
+
+### DEC-145 — Flags by signed-in users
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-13)
+- **Decision:** Only signed-in users can flag a published report. The flagger is recorded against duplicate flags but not shown to moderators.
+- **Rationale:** Avoids anonymous abuse; keeps FR-ACC-011 for flaggers.
+- **Consequences:** Amends FR-FBK-030.
+
+### DEC-146 — Role limits apply inside demonstration sessions
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-14)
+- **Decision:** Inside a demonstration session every role keeps its permissions. Only the test accounts chosen for the session see its data. Administrators read the session log.
+- **Rationale:** Sessions should demonstrate the real permissions (SC-1).
+- **Consequences:** Amends FR-ADM-036.
+
+### DEC-147 — Unpublishing, reopening and editing reports
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-15, Q-16)
+- **Decision:** Only moderators unpublish a published report, flagged or not. Operators reopen only reports closed as *resolved* or *cannot be resolved now*, never rejected ones. Nobody edits the text of a report.
+- **Rationale:** Publication decisions stay with moderators (FR-FBK-008); consistent with FR-ADM-010.
+- **Consequences:** Amends FR-ADM-012; new FR-ADM-053.
+
+### DEC-148 — Analytics page and export
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-17)
+- **Decision:** The analytics page is for administrators and operators; the CSV export is for administrators only.
+- **Rationale:** As written in FR-ADM-044 and FR-ADM-046 and the Glossary.
+- **Consequences:** —
+
+### DEC-149 — Representative stepping down; earlier submitters
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-18)
+- **Decision:** A representative asks to step down through the contact form and an administrator removes the role; access ends at once with the role. The current representative sees earlier items as "submitted by the school's representative", without the account.
+- **Rationale:** One path for role changes (FR-ACC-026); keeps FR-ACC-011.
+- **Consequences:** New FR-ACC-037.
+
+### DEC-150 — Managing one's own account
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-19)
+- **Decision:** Every user can view all the data held about their account and change their display name, password (current password required) and email address (new address verified).
+- **Rationale:** Needed for access and correction rights (NFR-010).
+- **Consequences:** New FR-ACC-034.
+
+### DEC-151 — Suspended accounts
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-20)
+- **Decision:** A suspended account cannot sign in and sees a suspension message. It keeps its roles and published content and may request deletion through the contact form. Reinstatement restores everything.
+- **Rationale:** Matches the immediate refusal of tokens (NFR-019) and keeps reinstatement simple.
+- **Consequences:** New FR-ACC-035.
+
+### DEC-152 — Acting on queue items
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-21)
+- **Decision:** Acting on an item nobody has taken takes it. An item already taken can be acted on only by its assignee; another holder reassigns it first.
+- **Rationale:** Avoids double handling without an extra step.
+- **Consequences:** New FR-ADM-051.
+
+### DEC-153 — Test accounts and Sample marking
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-22)
+- **Decision:** Administrators create and label the test accounts. Only staff mark items as Sample.
+- **Rationale:** Administrators already manage accounts (FR-ADM-021); FR-ADM-038.
+- **Consequences:** New FR-ACC-036; Glossary v1.9.
+
+### DEC-154 — Need / Support answer flow
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix, Q-23)
+- **Decision:** Each user who receives a connection request answers *Agree* or *Decline* in the notification. When both agree, the emails are exchanged and the agreement is recorded as consent. There is no reminder; a decline is final.
+- **Rationale:** Simplest flow that records consent (NFR-006).
+- **Consequences:** New FR-NOTIF-051.
+
+### DEC-155 — Roles and permissions matrix adopted
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix)
+- **Decision:** The roles and permissions matrix has seven role columns (visitor, general user, school representative, editor, moderator, operator, administrator), general rules, an action matrix by area and a table of who sees each sensitive field. Test accounts, partner reviewers and demonstration sessions are covered by rules, not columns. Requirements register v1.1.
+- **Rationale:** Product owner's choices on the form of the matrix; questions moved from the register (§12.11, FR-ACC-011, FR-ADM-022).
+- **Consequences:** New document `roles-and-permissions.md`.
+
+### DEC-156 — Data requests by email; matrix interpretations confirmed
+- **Date:** 2026-11-27
+- **Closes:** — (roles and permissions matrix)
+- **Decision:** (1) Requests about one's own data can also be sent by email to an address of the team given in the privacy notice; this channel is not limited to test accounts, and administrators answer within 15 days. (2) Interpretations made while writing the matrix are confirmed: administrators do not see which account submitted a school's items; administrators view but do not edit other people's email address and linked school; operators do not see the emails exchanged in a Need / Support connection.
+- **Rationale:** In the online demonstrator the contact form accepts only test accounts and allow-listed addresses (`DEC-118`), so people outside the team need another channel (`CON-001`). Least privilege (`DEC-140`, `DEC-142`, FR-NOTIF-040).
+- **Consequences:** Amends NFR-010; the privacy notice (`DEC-132`) gives the address.
 
 ---
 

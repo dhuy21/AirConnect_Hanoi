@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.8 | Product owner | 2026-11-27 |
+| Approved | 1.9 | Product owner | 2026-11-27 |
+
+**Changes in 1.9** (`DEC-139`, `DEC-153`): *school situation* and *difficulty report* name the staff roles that see them; *test account* created by administrators.
 
 **Changes in 1.8** (`DEC-134`): *test account*, *partner reviewer*, *demonstration session* and *Staff area* added; *school representative*, *operator*, *administrator*, *participating school*, *school situation*, *response scenario*, *review*, *review state*, *verified*, *difficulty report*, *monitoring station*, *article*, *success story*, *community standards*, *personal dashboard*, *linked school* and *alert* updated.
 
@@ -55,7 +57,7 @@ everyone. This glossary separates them.
 | **Account** | A personal sign-in for one person aged 16 or older. One account per person. | Tài khoản | `DEC-010`, `DEC-013` |
 | **General user** | A person with an account and no other role: pupils aged 16+, parents, teachers, school staff. Default role of every account. | Tài khoản Student | `D1:L0127`; `DEC-010` |
 | **Role** | A set of permissions granted to an account by an administrator, on top of *general user*. | — | `DEC-010` |
-| **Test account** | A labelled account held by the team or given to partner reviewers to use the demonstrator; the online forms accept only test accounts or an allow-listed email address. | — | `DEC-002`, `DEC-118`, `DEC-134` |
+| **Test account** | A labelled account, created by an administrator, held by the team or given to partner reviewers to use the demonstrator; the online forms accept only test accounts or an allow-listed email address. | — | `DEC-002`, `DEC-118`, `DEC-134`, `DEC-153` |
 | **Partner reviewer** | A person from a partner who explores the demonstrator with a non-staff test account; representative and staff roles are shown to them in guided demonstrations. | — | `DEC-108` |
 | **School representative** | Role granted to a person for one specific school. Reports that school's progress and difficulties, sends and answers help requests and writes help offers. A school can have several representatives over time. | Người phụ trách vấn đề ô nhiễm không khí của trường; tài khoản School | `D1:L0128`; `DEC-010` |
 | **Staff** | Collective name for people with a staff role (*editor*, *moderator*, *operator*, *administrator*). | Ban Quản lý website (BQL), Ban Điều hành, admin | `D1:L0186–L0197`; `DEC-010` |
@@ -79,7 +81,7 @@ everyone. This glossary separates them.
 | **Participating school** | A school for which a school representative has accepted an invitation. It stays participating while it temporarily has no representative; within a demonstration session, a school with a test representative counts as participating. Only participating schools appear on the school map (demonstrator exception: `DEC-025`). | — | `DEC-006`, `DEC-023`, `DEC-134` |
 | **Official school list** | The list of schools registered with the Hanoi Department of Education and Training (Sở GD&ĐT), imported when a partner provides it. | Các trường đăng ký với Sở GD&ĐT | `D1:L0076`; `DEC-006` |
 | **Ward / commune** | Lowest administrative unit (phường / xã); Hanoi has 126 since 2025-07-01. Used for locations instead of districts. | Phường / xã | `CON-003` |
-| **School situation** | Baseline facts about a school's conditions, in six items: classrooms with an air purifier, monitoring method, indoor exercise facilities, written air-quality policy, aggregate number of sensitive pupils, difficulties and support needs. Reviewed; visible to staff and the school's own representatives only; never public. | Hiện trạng trường | `D2:L0020`, `D2:L0023`, `D3:L0056–L0063`; `DEC-011`, `DEC-024` |
+| **School situation** | Baseline facts about a school's conditions, in six items: classrooms with an air purifier, monitoring method, indoor exercise facilities, written air-quality policy, aggregate number of sensitive pupils, difficulties and support needs. Reviewed; visible only to moderators, operators and the school's own representatives; never public. | Hiện trạng trường | `D2:L0020`, `D2:L0023`, `D3:L0056–L0063`; `DEC-011`, `DEC-024` |
 
 ## 4. Solution groups and progress
 
@@ -93,7 +95,7 @@ everyone. This glossary separates them.
 | **Review state** | The workflow state of an item under review (in a submission, of each solution group): **pending**, **approved**, **changes requested** or **rejected**. | review_status | `D3:L0055`, `D3:L0074`, `D3:L0079`; `DEC-029` |
 | **Verified** | Approved in review. Only verified school information is public; published feedback reports are labelled "Unverified report" until their facts are checked (FR-FBK-009). | Đã được phê duyệt | `D1:L0031`, `D1:L0080` |
 | **Completion score** | The share of a school's current solution groups whose group status is *implemented (verified)*, as a percentage. Public. Not a grade or a ranking. | Điểm hoàn thiện | `D3:L0065`; `DEC-033` |
-| **Difficulty report** | Part of a submission: for a solution group not yet implemented, the school indicates why, choosing one or more categories (initially finance, staffing, information, time, facilities, permits; managed by administrators, `DEC-112`) and adding an optional description. Visible to staff and the school's own representatives only; never public. Distinct from a *feedback report*. | Báo cáo khó khăn | `D1:L0161–L0172`, `D3:L0082–L0085`; `DEC-031` |
+| **Difficulty report** | Part of a submission: for a solution group not yet implemented, the school indicates why, choosing one or more categories (initially finance, staffing, information, time, facilities, permits; managed by administrators, `DEC-112`) and adding an optional description. Visible only to operators, moderators and the school's own representatives; never public. Distinct from a *feedback report*. | Báo cáo khó khăn | `D1:L0161–L0172`, `D3:L0082–L0085`; `DEC-031` |
 
 ## 5. Air quality
 
