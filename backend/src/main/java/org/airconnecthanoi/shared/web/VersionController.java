@@ -18,9 +18,9 @@ public class VersionController {
 
 	@GetMapping(produces = "application/json")
 	public VersionResponse version() {
-		return new VersionResponse("AirConnect Hanoi", version);
+		return new VersionResponse("AirConnect Hanoi", version, "probe");
 	}
 
-	public record VersionResponse(String name, String version) {
+	public record VersionResponse(String name, String version, String probe) {
 	}
 }
