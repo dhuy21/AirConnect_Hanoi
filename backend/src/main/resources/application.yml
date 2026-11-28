@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: airconnect-hanoi
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/airconnect}
+    username: ${DATABASE_USERNAME:airconnect}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # the schema is created by Flyway only (ADR 0004)
+  flyway:
+    enabled: true
+  web:
+    resources:
+      add-mappings: false  # static files are served by SpaWebConfig
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  api-docs:
+    enabled: false         # enabled in tests to export openapi.json
+    path: /api/openapi
+  writer-with-order-by-keys: true
+  writer-with-default-pretty-printer: true
+
+airconnect:
+  version: '@project.version@'
