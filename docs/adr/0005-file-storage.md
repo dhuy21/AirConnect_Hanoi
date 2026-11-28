@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted (DEC-192)
 date: 2026-11-28
 decision-makers: Product owner
 ---
@@ -108,5 +108,8 @@ exceed 2 GB, whichever comes first.
 
 ## More Information
 
-- Related: [ADR 0004](0004-database.md); [ADR 0007](README.md) checks the
-  database storage size and price at the host.
+- At the host chosen in [ADR 0007](0007-hosting.md) (Railway), database volume
+  storage costs 0.15 USD per GB a month and the volume backups (daily kept 6
+  days, weekly kept 27 days) cover the files; S3-compatible buckets exist in
+  Singapore if files move out of PostgreSQL later.
+- Related: [ADR 0004](0004-database.md).

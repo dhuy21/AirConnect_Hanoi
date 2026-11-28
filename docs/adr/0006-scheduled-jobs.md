@@ -77,7 +77,7 @@ idempotent.
 - Good, because job history is in the database and visible on the status page.
 - Bad, because jobs only run while the backend is running: **the host must
   keep the backend always on**, not sleep it when idle. This is a requirement
-  for [ADR 0007](README.md).
+  for [ADR 0007](0007-hosting.md).
 - Bad, because a long job shares the backend's resources with user requests;
   acceptable for jobs of a few seconds.
 
@@ -111,5 +111,5 @@ idempotent.
 
 - Emails triggered by user actions (verification, review outcomes…) are not
   scheduled jobs; how they are queued and retried is decided in
-  [ADR 0008](README.md).
+  [ADR 0008](0008-email.md).
 - Related: [ADR 0004](0004-database.md).

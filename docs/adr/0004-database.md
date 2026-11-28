@@ -51,7 +51,7 @@ Additional store for sessions and token versions:
 
 Chosen options: **1. PostgreSQL** and **a. None**, because PostgreSQL fits the
 relational model, is offered by every managed host considered for
-[ADR 0007](README.md), and has the collation support needed for Vietnamese;
+[ADR 0007](0007-hosting.md), and has the collation support needed for Vietnamese;
 at the demonstrator's scale a second store would add cost without need.
 
 - **Schema changes** are versioned migration scripts (Flyway), run at
@@ -62,7 +62,7 @@ at the demonstrator's scale a second store would add cost without need.
   NFR-060).
 - **Vietnamese order (NFR-048)**: name columns that are sorted use the ICU
   collation for Vietnamese (`vi-x-icu`). The managed host must provide a
-  PostgreSQL built with ICU; this is checked in [ADR 0007](README.md).
+  PostgreSQL built with ICU; this is checked in [ADR 0007](0007-hosting.md).
 - **Search without diacritics (FR-MAP-013, NFR-048)**: the backend stores, next
   to each searchable text, a normalised copy (lower case, diacritics removed,
   đ → d) and searches that copy. The normalisation is Java code with unit

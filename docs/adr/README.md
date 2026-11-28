@@ -14,8 +14,8 @@ recorded as a decision (`DEC-nnn`).
 | [0002](0002-application-architecture-and-repository-layout.md) | Application architecture and repository layout | A | Accepted (`DEC-191`) |
 | [0003](0003-frontend-rendering-and-delivery.md) | Frontend rendering and delivery | A | Accepted (`DEC-191`) |
 | [0004](0004-database.md) | Database | A | Accepted (`DEC-191`) |
-| [0005](0005-file-storage.md) | Storage of uploaded files | A | Proposed — decided with 0007 (`DEC-191`) |
+| [0005](0005-file-storage.md) | Storage of uploaded files | A | Accepted (`DEC-192`) |
 | [0006](0006-scheduled-jobs.md) | Scheduled jobs | A | Accepted (`DEC-191`) |
-| 0007 | Hosting provider, region, environments and backups | B | To write |
-| 0008 | Email provider | B | To write |
+| [0007](0007-hosting.md) | Hosting provider, region, environments and backups | B | Accepted (`DEC-192`) |
+| [0008](0008-email.md) | Email provider and sending | B | Accepted (`DEC-192`) |
 | 0009 | Sessions and cookies | C | To write |

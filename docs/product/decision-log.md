@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.10 | Product owner | 2026-11-28 |
+| Approved | 2.11 | Product owner | 2026-11-28 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -1615,6 +1615,7 @@ as a provisional name ("tạm gọi là").
 - **Rationale:** FR-NOTIF-008; Railway regions and DPA (fact-check).
 - **Consequences:** Region recorded in an architecture decision record (ADR).
   - *Amended by `DEC-180`: a provider-neutral managed host in the Singapore region; the provider is chosen in an ADR (NFR-032).*
+  - *Applied by `DEC-192`: Railway, Singapore region (ADR 0007).*
 
 ### DEC-121 — Legal pages in English only
 - **Date:** 2026-11-26
@@ -1665,6 +1666,7 @@ as a provisional name ("tạm gọi là").
   - *Amended by `DEC-161`: the test accounts' consent records are deleted by "End and delete".*
   - *Refined by `DEC-169`: in the demonstrator, data is deleted on request and when the demonstrator ends; these periods apply once real users are admitted.*
   - *Amended by `DEC-180`, `DEC-181`: backup retention follows the host chosen in the hosting ADR, not the 89 days of the former host.*
+  - *Applied by `DEC-192`: backups at the host kept up to 27 days (ADR 0007).*
 
 ### DEC-127 — Accessibility
 - **Date:** 2026-11-26
@@ -1694,6 +1696,7 @@ as a provisional name ("tạm gọi là").
 - **Rationale:** Gmail and Yahoo sender requirements (fact-check); `DEC-092`, `DEC-100`, `DEC-101`.
 - **Consequences:** The provider is chosen during development and recorded in an ADR.
   - *Amended by `DEC-166`: bounced addresses of accounts, visitors and contact-form senders go to a blocked-address list, stored as a hash (`DEC-160`); the allow-list is configuration outside the interface.*
+  - *Applied by `DEC-192`: Scaleway Transactional Email, Paris region (ADR 0008).*
 
 ### DEC-131 — Operations
 - **Date:** 2026-11-26
@@ -2133,6 +2136,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) ADR 0002: one Spring Boot backend organised as a modular monolith, one package per functional area of the register; a monorepo with `backend/`, `frontend/`, `docs/` and `.github/`; a JSON API under `/api` whose OpenAPI description is generated from the backend, committed and checked for drift in CI, and from which the frontend client is generated. The code of the discarded implementation is not carried over to the rewrite branch; it stays in the git history. ADR 0001 is superseded. (2) ADR 0003: the Angular application is a single-page application served by the backend on the same origin as the API, in one container image; `X-Robots-Tag: noindex` follows demonstrator mode at runtime; shared-link previews are generic and carry the demonstrator label; server-side rendering is revisited at the pilot. (3) ADR 0004: PostgreSQL with Flyway migrations, no Redis; Vietnamese order through the ICU collation, diacritic-free search through normalised copies computed in Java, nearest station computed in Java without PostGIS, instants stored in UTC and shown in Hanoi time. (4) ADR 0006: scheduled jobs run inside the backend with a lock in PostgreSQL and a recorded run per execution; missed runs are not replayed; the host must keep the backend always on. (5) ADR 0005 (storage of uploaded files) stays proposed and is decided with the hosting ADR (0007), once the host's storage prices are known.
 - **Rationale:** Small team and a budget of about 5–10 USD a month: one service, one database, one backup; requirements NFR-023, NFR-033, NFR-048, FR-AQ-016, FR-ADM-048 and NFR-038 met without extra services.
 - **Consequences:** ADRs 0002, 0003, 0004 and 0006 accepted; `DEC-124` annotated (no Redis). No register change. Requirements for the hosting ADR: an always-on backend, a managed PostgreSQL with ICU collations, in the Singapore region.
+
+### DEC-192 — Architecture decision records, batch B (hosting and email)
+- **Date:** 2026-11-28
+- **Closes:** — (architecture decision records, batch B; ADR 0005 left open by `DEC-191`)
+- **Decision:** (1) ADR 0007: the platform is hosted on Railway (Hobby plan), region Southeast Asia (Singapore), in one project with a `production` and a `staging` environment, each with its own database; staging is deployed when needed; pull-request environments are CI checks against a throw-away database and are not deployed (clarifies NFR-036). Daily backups (kept 6 days) and weekly backups (kept 27 days); the privacy notice states backups kept up to 27 days; one restore tested before go-live. Spending alert at 16 USD and hard limit at 20 USD a month (NFR-040). Monitoring by the platform's own notifications and an external uptime check of a health endpoint, with no third-party error tracking. (2) ADR 0005: uploaded files are stored in PostgreSQL during the demonstrator, revisited at the pilot or above 2 GB. (3) ADR 0008: email is sent by Scaleway Transactional Email (Paris), from a no-reply address on the team's domain with SPF, DKIM and DMARC, through an outbox and one email component that applies the blocked list, the allow-list and the recipient's settings; bounces and spam reports are read from the provider's API every 15 minutes.
+- **Rationale:** Research of providers on 2026-11-28 (sources in the ADRs): Railway is the only finalist meeting Singapore, always-on, backups and the budget (about 9–13 USD a month) with a spending limit; Scaleway keeps all data in the EU, adds no tracking and is free at the demonstrator's volume.
+- **Consequences:** ADRs 0005, 0007 and 0008 accepted; `DEC-120`, `DEC-126` and `DEC-130` annotated; register 2.9 (notes on NFR-005, NFR-032, NFR-036). To check at set-up: Singapore on a Hobby account, the `vi-x-icu` collation, Railway's log retention (NFR-012), Scaleway's bounce fields.
 
 ---
 
