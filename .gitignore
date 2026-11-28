@@ -1,118 +1,29 @@
-# ============================================
-# Environment Variables
-# ============================================
+# Environment and secrets (NFR-026)
 .env
-.env*
+.env.*
 !.env.example
 
-# ============================================
-# Node.js / pnpm
-# ============================================
-node_modules/
-.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# Original requirement documents kept locally only
+/*.docx
 
-# pnpm store
-.pnpm-store/
+# Backend (Maven)
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
 
-# pnpm workspace: only the root pnpm-lock.yaml is authoritative.
-# Reject stray npm/yarn lockfiles left over from pre-monorepo history.
-apps/*/package-lock.json
-apps/*/yarn.lock
-packages/*/package-lock.json
-packages/*/yarn.lock
+# Frontend (Angular)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/src/app/api/generated/
+frontend/coverage/
 
-# Logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+# Root leftovers of the discarded code (not tracked)
+/node_modules/
 
-# Testing
-coverage/
-*.lcov
-.nyc_output
-
-# ============================================
-# Next.js
-# ============================================
-.next/
-out/
-next-env.d.ts
-*.tsbuildinfo
-
-# ============================================
-# NestJS
-# ============================================
-dist/
-
-# ============================================
-# Turborepo
-# ============================================
-.turbo/
-
-# ============================================
-# Build / Production
-# ============================================
-build/
-
-# ============================================
-# IDE / Editor
-# ============================================
+# Editors and OS
+.idea/
+*.iml
 .vscode/*
 !.vscode/extensions.json
-!.vscode/settings.json
-.idea/
-*.swp
-*.swo
-*.sw?
-
-# ============================================
-# OS Files
-# ============================================
 .DS_Store
-Thumbs.db
-Desktop.ini
-*~
-
-# ============================================
-# Misc
-# ============================================
-*.pem
-*.tmp
-*.temp
-*.db
-*.sqlite
-*.sqlite3
-.vercel
-.cache/
-.eslintcache
-
-# ============================================
-# Playwright / E2E (Phase 6)
-# ============================================
-playwright-report/
-test-results/
-.playwright/
-
-# ============================================
-# Sentry
-# ============================================
-.sentryclirc
-
-# ============================================
-# Product source documents (local working copies)
-# ============================================
-# Original requirement .docx files live at the repo root on the owner's
-# machine only. Their line-numbered text extractions are versioned in
-# docs/product/sources/ instead.
-/*.docx
-# LibreOffice / OpenOffice lock files
-.~lock.*#
-
+*.log
