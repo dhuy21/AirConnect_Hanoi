@@ -192,4 +192,4 @@ The domain (a few USD a year) and email ([ADR 0008](0008-email.md)) come on top.
   Railway keeps service logs (server logs must be deleted after 30 days,
   NFR-012).
 - Related: [ADR 0005](0005-file-storage.md), [ADR 0006](0006-scheduled-jobs.md),
-  [ADR 0008](0008-email.md), [ADR 0009](README.md).
+  [ADR 0008](0008-email.md), [ADR 0009](0009-sessions-and-cookies.md).

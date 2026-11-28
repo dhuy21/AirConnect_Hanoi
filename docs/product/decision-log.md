@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.11 | Product owner | 2026-11-28 |
+| Approved | 2.12 | Product owner | 2026-11-28 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -1646,6 +1646,7 @@ as a provisional name ("tạm gọi là").
 - **Consequences:** —
   - *Amended by `DEC-180`: where the token version is stored is decided in the session ADR, instead of "cached in Redis".*
   - *Amended by `DEC-191`: no Redis; the token version lives in PostgreSQL (ADR 0004); the session design is decided in ADR 0009.*
+  - *Applied by `DEC-193`: ADR 0009 keeps the JWT design; the 30 days are counted from sign-in; without "remember me", the session ends after 24 hours without activity.*
 
 ### DEC-125 — Link lifetimes and rate limits
 - **Date:** 2026-11-26
@@ -2143,6 +2144,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) ADR 0007: the platform is hosted on Railway (Hobby plan), region Southeast Asia (Singapore), in one project with a `production` and a `staging` environment, each with its own database; staging is deployed when needed; pull-request environments are CI checks against a throw-away database and are not deployed (clarifies NFR-036). Daily backups (kept 6 days) and weekly backups (kept 27 days); the privacy notice states backups kept up to 27 days; one restore tested before go-live. Spending alert at 16 USD and hard limit at 20 USD a month (NFR-040). Monitoring by the platform's own notifications and an external uptime check of a health endpoint, with no third-party error tracking. (2) ADR 0005: uploaded files are stored in PostgreSQL during the demonstrator, revisited at the pilot or above 2 GB. (3) ADR 0008: email is sent by Scaleway Transactional Email (Paris), from a no-reply address on the team's domain with SPF, DKIM and DMARC, through an outbox and one email component that applies the blocked list, the allow-list and the recipient's settings; bounces and spam reports are read from the provider's API every 15 minutes.
 - **Rationale:** Research of providers on 2026-11-28 (sources in the ADRs): Railway is the only finalist meeting Singapore, always-on, backups and the budget (about 9–13 USD a month) with a spending limit; Scaleway keeps all data in the EU, adds no tracking and is free at the demonstrator's volume.
 - **Consequences:** ADRs 0005, 0007 and 0008 accepted; `DEC-120`, `DEC-126` and `DEC-130` annotated; register 2.9 (notes on NFR-005, NFR-032, NFR-036). To check at set-up: Singapore on a Hobby account, the `vi-x-icu` collation, Railway's log retention (NFR-012), Scaleway's bounce fields.
+
+### DEC-193 — Architecture decision records, batch C (sessions and cookies)
+- **Date:** 2026-11-28
+- **Closes:** — (architecture decision records, batch C; cookie set-up left open by `DEC-180`)
+- **Decision:** (1) ADR 0009: sessions keep the JWT design of NFR-018 — a 15-minute JWT access token and a rotating, opaque refresh token stored as a hash in PostgreSQL, both in HttpOnly, Secure, `SameSite=Lax` cookies on the platform's single origin, with CSRF protection and no cross-origin requests; the token version is checked against PostgreSQL on every request (NFR-019). Server-side sessions were compared and not chosen. (2) Lifetimes: with "remember me" a session ends 30 days after sign-in; without it, the cookies end with the browser and the session ends after 24 hours without activity; staff sessions end 12 hours after sign-in or after 2 hours without activity. (3) The ADR step is complete: ADRs 0002 to 0009 accepted.
+- **Rationale:** The product owner kept the agreed requirement; the 30 days counted from sign-in limit the life of a stolen refresh token; the 24-hour limit covers phone browsers that are rarely closed.
+- **Consequences:** ADR 0009 accepted; register 2.10 (NFR-018 clarified); `DEC-124` annotated. Next: a new MVP and roadmap for the rewrite (`DEC-170`).
 
 ---
 

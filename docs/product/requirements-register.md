@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.9 | Product owner | 2026-11-28 |
+| Approved | 2.10 | Product owner | 2026-11-28 |
+
+**Changes in 2.10** (`DEC-193`, ADR 0009): NFR-018 clarified — "remember me" sessions end 30 days after sign-in; without it, browser-session cookies and an end after 24 hours without activity; one origin, no cross-origin cookies.
 
 **Changes in 2.9** (`DEC-192`, ADRs batch B): notes only, no priority or wording change — NFR-005 (host and email processors, backup retention up to 27 days), NFR-032 (Railway, Singapore), NFR-036 (pull-request environments are CI checks, not deployments).
 
@@ -1343,7 +1345,7 @@ agreed by the product owner on 2026-11-26.**
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
 | NFR-017 | Passwords shall be at least 8 characters, allow at least 64, have no composition rules, refuse common and known-breached passwords, and be hashed with Argon2id (19 MiB, t = 2, p = 1). | Must | Agreed | — | `DEC-122`; FR-ACC-015 | *Amended by `DEC-180`: no existing hashes to migrate.* |
-| NFR-018 | Sign-in shall issue a 15-minute JWT access token and a rotating refresh token in HttpOnly, Secure, SameSite cookies, never in browser storage. Refresh lifetime: general users 30 days with "remember me"; staff 12 hours, ending after 2 hours of inactivity. | Must | Agreed | — | `DEC-124` | *The cookie set-up across the frontend and backend domains is decided in an ADR (`DEC-180`).* |
+| NFR-018 | Sign-in shall issue a 15-minute JWT access token and a rotating refresh token in HttpOnly, Secure, SameSite cookies, never in browser storage. Refresh lifetime: general users 30 days with "remember me"; staff 12 hours, ending after 2 hours of inactivity. | Must | Agreed | — | `DEC-124` | *The cookie set-up across the frontend and backend domains is decided in an ADR (`DEC-180`).* *Clarified by `DEC-193` (ADR 0009): the 30 days are counted from sign-in; without "remember me" the cookies end with the browser and the session after 24 hours without activity; frontend and API share one origin.* |
 | NFR-019 | A per-account token version shall be checked on every request; a password change, role removal, suspension or deletion increments it, so existing tokens are refused at once. Permissions are checked on the server for every request. | Must | Agreed | — | `DEC-124` | — |
 | NFR-020 | Verification links shall last 48 hours, reset links 1 hour and invitations 14 days; each works once and is invalidated by a newer one; unsubscribe links do not expire. | Must | Agreed | — | `DEC-125`; FR-ACC-006, FR-ACC-014, FR-ACC-022 | — |
 | NFR-021 | Rate limits: 3 verification resends per hour per account; 3 reset requests per hour per address with a neutral answer; 20 invitations per day per administrator; 5 feedback reports and 3 contact messages per hour per IP; temporary lock of 15 minutes after 10 failed sign-ins, with a notice email, lifted at once by a password reset; honeypot field on public forms; no CAPTCHA unless abuse appears. | Must | Agreed | — | `DEC-125` | *Amended by `DEC-166`.* *Raised to Must by `DEC-180`.* |

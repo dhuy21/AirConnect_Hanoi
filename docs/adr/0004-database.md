@@ -78,7 +78,7 @@ at the demonstrator's scale a second store would add cost without need.
   rule needs the local hour or day (alert window, one alert email per day).
 - **No Redis**: the per-account token version (NFR-019) and any session data
   live in PostgreSQL. A short in-memory cache may be added inside the backend
-  if measurements show the need. [ADR 0009](README.md) confirms this.
+  if measurements show the need. [ADR 0009](0009-sessions-and-cookies.md) confirms this.
 - **Tests** run against the same PostgreSQL major version in a container
   (Testcontainers), including one test of Vietnamese order and one of
   diacritic-free search.
@@ -140,6 +140,6 @@ at the demonstrator's scale a second store would add cost without need.
 ## More Information
 
 - Amends the wording of `DEC-124` ("cached in Redis"), as `DEC-180` foresaw; the
-  final session design is in [ADR 0009](README.md).
+  final session design is in [ADR 0009](0009-sessions-and-cookies.md).
 - Rate limits (NFR-021) are counted in PostgreSQL or in memory; decided with
   the skeleton.

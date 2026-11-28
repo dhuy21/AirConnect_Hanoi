@@ -16,7 +16,7 @@ each request (server-side rendering, SSR), or ahead of time into static HTML
 How are pages rendered, and where are the built frontend files served from?
 The answer decides whether the hosting needs a Node server besides the Java
 backend ([ADR 0007](0007-hosting.md)), and whether the browser talks to one origin
-or two ([ADR 0009](README.md)).
+or two ([ADR 0009](0009-sessions-and-cookies.md)).
 
 ## Decision Drivers
 
@@ -70,7 +70,7 @@ security policy), and the demonstrator does not need search ranking.
 - Good, because one container serves the whole platform: one service to host,
   deploy and monitor.
 - Good, because the browser and the API share one origin, which simplifies
-  the session cookies ([ADR 0009](README.md)) and the content security policy.
+  the session cookies ([ADR 0009](0009-sessions-and-cookies.md)) and the content security policy.
 - Bad, because a frontend change needs a new deployment of the backend image.
   Acceptable: both are built and released together ([ADR 0002](0002-application-architecture-and-repository-layout.md)).
 - Bad, because shared links show one generic preview, not the page's own
@@ -128,6 +128,6 @@ security policy), and the demonstrator does not need search ranking.
 ## More Information
 
 - Related: [ADR 0002](0002-application-architecture-and-repository-layout.md),
-  [ADR 0007](0007-hosting.md), [ADR 0009](README.md) (to be written).
+  [ADR 0007](0007-hosting.md), [ADR 0009](0009-sessions-and-cookies.md).
 - Revisit at the pilot gate, when the platform may be indexed and per-page
   previews matter.

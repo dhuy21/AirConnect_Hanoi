@@ -18,4 +18,4 @@ recorded as a decision (`DEC-nnn`).
 | [0006](0006-scheduled-jobs.md) | Scheduled jobs | A | Accepted (`DEC-191`) |
 | [0007](0007-hosting.md) | Hosting provider, region, environments and backups | B | Accepted (`DEC-192`) |
 | [0008](0008-email.md) | Email provider and sending | B | Accepted (`DEC-192`) |
-| 0009 | Sessions and cookies | C | To write |
+| [0009](0009-sessions-and-cookies.md) | Sessions and cookies | C | Accepted (`DEC-193`) |
