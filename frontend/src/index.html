@@ -5,9 +5,14 @@
   <title>AirConnect Hanoi</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Filled by the backend when it serves this page (ADR 0003, NFR-058). -->
+  <meta property="og:site_name" content="AirConnect Hanoi">
+  <meta property="og:title" content="__OG_TITLE__">
+  <meta property="og:description" content="__OG_DESCRIPTION__">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
-  <app-root></app-root>
+  <!-- The nonce lets Angular's styles pass the content security policy (NFR-025). -->
+  <app-root ngCspNonce="__CSP_NONCE__"></app-root>
 </body>
 </html>

@@ -27,6 +27,12 @@ import org.springframework.web.servlet.resource.PathResourceResolver;
 @Configuration
 public class SpaWebConfig implements WebMvcConfigurer {
 
+	private final IndexHtmlTransformer indexHtmlTransformer;
+
+	public SpaWebConfig(IndexHtmlTransformer indexHtmlTransformer) {
+		this.indexHtmlTransformer = indexHtmlTransformer;
+	}
+
 	private static final String STATIC = "classpath:/static/";
 
 	/** Angular build output names hashed files like {@code main-AB12CD34.js}. */
@@ -36,7 +42,7 @@ public class SpaWebConfig implements WebMvcConfigurer {
 	public void addResourceHandlers(ResourceHandlerRegistry registry) {
 		registry.addResourceHandler("/**")
 			.addResourceLocations(STATIC)
-			.resourceChain(true)
+			.resourceChain(false) // no caching: index.html is filled per request
 			.addResolver(new PathResourceResolver() {
 				@Override
 				protected Resource getResource(String resourcePath, Resource location) throws IOException {
@@ -50,7 +56,8 @@ public class SpaWebConfig implements WebMvcConfigurer {
 					Resource index = new ClassPathResource("static/index.html");
 					return index.exists() ? index : null;
 				}
-			});
+			})
+			.addTransformer(indexHtmlTransformer);
 	}
 
 	/** Long cache for hashed assets; {@code index.html} and other files are revalidated. */
