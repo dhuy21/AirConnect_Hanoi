@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.8 | Product owner | 2026-11-28 |
+| Approved | 2.9 | Product owner | 2026-11-28 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -2118,6 +2118,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) The 21 staff screens of batch 3 are approved; their layout proposals become approved layouts; staff screens are desktop-first and stay usable at 360 px. (2) An escalated help request can be withdrawn by the requesting representative, which closes the escalation and removes it from the operators' queue; this amends `DEC-168` (4), as `DEC-188` already said; domain model §4.19 and §4.20 amended. (3) FR-SCH-006 (official school code, optional, unique when present) is raised to Must, since the duplicate rule of FR-ADM-027 uses it. (4) NFR-029 (frequent email failures: 5 in one hour or more than 10 % in 24 hours) is raised to Must, since the alert of FR-ADM-049 uses it. (5) Group 1, the response-scenario group, cannot be retired; a reinstated group shows each school's last approved status again; FR-SUB-001 amended. (6) A hidden station can be shown again; while hidden it leaves the public lists and cannot be the headline station; FR-ADM-032 amended. (7) Errata: the school location is optional in the domain model (`DEC-183`); the audit actions include reference-list changes, stations hidden or shown, home content changes, abuse-case outcomes and sample removals; in UF-28 an administrator views but does not correct another person's data (`DEC-156`); UF-31 counts the 14-day help escalation as a reminder, not as a queue mark. (8) Behaviour fixed within existing rows: retired reference-list entries can be reinstated; analytics count help connections as accepted requests, reports handled as reports closed in the month, and the first-reply time as the median number of days from publication to first reply, with snapshot figures taken at the end of the month; a report to follow up is marked overdue only while its first reply is missing; a reopened difficulty report creates a new queue item; staff members who are not the last administrator give up their role from "My account" (FR-ACC-033); in demonstrator mode the representative invitation is hidden, since the role exists only within demonstration sessions (`DEC-115`); an administrator passes on only contact messages in the administrators' queue; an abuse case on a report sent without an account can only end with "No action"; editors see the condition of each recommendation key, read-only; the confirmation through the account's own address is made by email outside the platform and is not recorded; administrators may read review histories and report notes, but the MVP has no dedicated screen for it; Need and Support users are shown to operators by display name; backups and uptime are watched in the host's tools.
 - **Rationale:** Points raised while drawing the staff wireframes; each decided by the product owner. Point (2) corrects a proposal made without checking `DEC-168`.
 - **Consequences:** Register v2.8 (Changes in 2.8): FR-SCH-006, NFR-029, FR-SUB-001, FR-ADM-032; 377 Must rows. Domain model v2.2. PRD v1.5; user flows v1.3 (UF-26, UF-28, UF-31). `DEC-168` annotated. Wireframes batches 1 to 3 updated.
+
+### DEC-190 — Wireframes batch 4 (demonstrator mode) and approval of the wireframes
+- **Date:** 2026-11-28
+- **Closes:** — (findings of the wireframes, batch 4)
+- **Decision:** (1) The two screens of batch 4 (Demonstration session, Sample items) are approved; they exist only in demonstrator mode, and their layout proposals become approved layouts. (2) Sample recommendations are sample wordings, labelled "Sample", for the existing recommendation keys fixed in the software (FR-ADM-019); no key is added. (3) Removing sample items together removes every item labelled Sample, whether loaded as a set or created by staff (FR-ADM-038). (4) A test representative is not removed during a demonstration session; the role ends with the session (FR-ADM-034, FR-ADM-035). (5) The wireframes of the 53 screens (`docs/product/wireframes/`) are approved as version 1.0.
+- **Rationale:** Points raised while drawing the last batch; each decided by the product owner.
+- **Consequences:** Wireframes v1.0; README updated. No register change.
 
 ---
 

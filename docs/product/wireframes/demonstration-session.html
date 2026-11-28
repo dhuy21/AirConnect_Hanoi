@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demonstration session — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Staff screen, demonstrator mode only; desktop-first, one column at 360 px. */
+  .crumb { font-size: 12px; margin: 0 0 8px; }
+  .narrow { max-width: 960px; }
+  .wf-only { font-size: 12px; font-weight: 600; color: var(--note); }
+  .sec { border: 1px solid var(--line); padding: 12px; margin-top: 12px; }
+  .two { display: grid; gap: 12px; }
+  @container dev (min-width: 768px) { .two { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .fld { margin: 0 0 10px; }
+  .fld > label, .fld > p.lbl { display: block; font-weight: 600; font-size: 13px; margin: 0 0 2px; }
+  .fld input[type=search], .fld select { display: block; width: 100%; font: inherit; padding: 5px; border: 1px solid var(--line); background: var(--paper); }
+  .fld .hint { font-size: 12px; color: var(--muted); margin: 2px 0; }
+  .pick { list-style: none; padding: 0; margin: 4px 0; font-size: 13px; }
+  .pick li { border-top: 1px solid var(--soft); padding: 4px 0; overflow-wrap: anywhere; }
+  .err { border-left: 4px solid var(--ink); padding: 6px 10px; font-weight: 600; margin: 8px 0; }
+  .msg { border-left: 4px solid var(--line); padding: 6px 10px; margin: 8px 0; }
+  .dlg { border: 2px solid var(--ink); padding: 12px; margin: 12px 0; background: var(--paper); }
+  .dlg ul, .sec ul { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .act .btn, .tbl .btn { white-space: nowrap; }
+  .tbl select { font: inherit; font-size: 12px; padding: 3px; max-width: 100%; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .tbl thead { display: none; }
+  .tbl tr { display: block; border: 1px solid var(--line); padding: 6px 8px; margin-bottom: 6px; }
+  .tbl td { display: block; padding: 1px 0; overflow-wrap: anywhere; }
+  .tbl td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+  @container dev (min-width: 768px) {
+    .tbl thead { display: table-header-group; }
+    .tbl tr { display: table-row; border: 0; padding: 0; margin: 0; }
+    .tbl th, .tbl td { display: table-cell; border-top: 1px solid var(--soft); padding: 5px 8px; text-align: left; vertical-align: top; }
+    .tbl th { font-size: 12px; color: var(--muted); }
+    .tbl td[data-label]::before { content: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Demonstration session</h1>
+  <a href="index.html">All screens</a>
+  <span class="wf-only">Exists only in demonstrator mode: with it off, the page does not exist.</span>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+      </select></label>
+    <label>Step
+      <select data-key="step">
+        <option value="none">No session open: open one</option>
+        <option value="openerr">Not opened: errors</option>
+        <option value="busy">Not opened: another session is open</option>
+        <option value="open">Session open, representatives assigned</option>
+        <option value="late">Session open for more than 24 hours</option>
+        <option value="confirm">"End and delete": confirmation</option>
+        <option value="ended">Ended and deleted</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Demonstrator mode off: the page does not exist -->
+  <div class="unavailable" data-when="mode:off">
+    <h1>This page does not exist</h1>
+    <p><a class="btn" data-to="home">Go to the home page</a> <i class="n">1</i></p>
+  </div>
+
+  <!-- Other staff roles: no access -->
+  <div class="unavailable" data-when="mode:on role:operator | mode:on role:moderator | mode:on role:editor">
+    <h1>This page is not available</h1>
+    <p>It belongs to the administrators' section of the Staff area.</p>
+    <p><a class="btn" data-to="staff-area">Back to the Staff area</a> <i class="n">11</i></p>
+  </div>
+
+  <div class="narrow" data-when="mode:on role:admin">
+    <p class="crumb"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+    <h1>Demonstration session <i class="n">2</i></h1>
+    <p class="small">Show every module on real schools with test accounts, then delete everything the session created. One session at a time.</p>
+
+    <!-- ========== Open a session ========== -->
+    <section class="sec" data-when="step:none step:openerr step:busy">
+      <h2>Open a session <i class="n">3</i></h2>
+      <p class="err" role="alert" data-when="step:busy">✗ The session was not opened: another session is open (opened 28 Nov 2026, 09:00 by Administrator [#1050]). End it first.</p>
+      <p class="err" role="alert" data-when="step:openerr">✗ The session was not opened. Please correct the fields below.</p>
+      <div class="two">
+        <div class="fld">
+          <p class="lbl">Real schools (required)</p>
+          <input type="search" placeholder="Search a school by name" aria-label="Search a school">
+          <ul class="pick" data-when="step:none step:busy">
+            <li>☑ Trường Tiểu học Ví Dụ · Phường Ví Dụ</li>
+            <li>☑ Trường THCS Mẫu · Phường Mẫu</li>
+          </ul>
+          <p class="err" data-when="step:openerr">⚠ Choose at least one school.</p>
+        </div>
+        <div class="fld">
+          <p class="lbl">Test accounts (required)</p>
+          <p class="hint">Only labelled test accounts are listed.</p>
+          <ul class="pick">
+            <li>☑ test-rep-1@[team domain] · Test account · General user</li>
+            <li>☑ test-rep-2@[team domain] · Test account · General user</li>
+            <li>☑ test-moderator@[team domain] · Test account · Moderator</li>
+            <li>☑ test-user@[team domain] · Test account · General user</li>
+            <li>☐ test-operator@[team domain] · Test account · Operator</li>
+          </ul>
+        </div>
+      </div>
+      <div class="act"><button class="btn primary" type="button">Open the session</button></div>
+    </section>
+
+    <!-- ========== Session open ========== -->
+    <div data-when="step:open step:late step:confirm">
+      <p class="warn" data-when="step:late" role="alert">◷ This session has been open for more than 24 hours. End it when the demonstration is over. <i class="n">9</i></p>
+
+      <section class="sec">
+        <h2>● Session open <i class="n">4</i></h2>
+        <p class="small">Opened <span data-when="step:open step:confirm">28 Nov 2026, 09:00</span><span data-when="step:late">27 Nov 2026, 09:00</span> by Administrator [#1042] · <span data-when="step:open step:confirm">18</span><span data-when="step:late">31</span> items created so far</p>
+        <p><span class="label">Live demonstration — Sample</span> <i class="n">6</i></p>
+        <ul>
+          <li>Everything created in the session carries this label. Only the chosen test accounts and signed-in staff, within their role, see it.</li>
+          <li>Visitors and other users see these schools as before, labelled "Public information only — this school does not report on the platform". Session data never appears on the home.</li>
+          <li>Emails are really sent, only to the team's addresses, marked "[Demonstrator]".</li>
+          <li>No sample air-quality value is used: the dashboard alert appears only if real data reaches a threshold.</li>
+        </ul>
+      </section>
+
+      <section class="sec">
+        <h2>Schools and test representatives <i class="n">5</i></h2>
+        <table class="tbl">
+          <thead><tr><th>School</th><th>Test representative</th><th></th></tr></thead>
+          <tbody>
+            <tr><td data-label="School"><strong>Trường Tiểu học Ví Dụ</strong><br><span class="small">Phường Ví Dụ · Primary</span></td><td data-label="Test representative">test-rep-1@[team domain] · Test account</td><td></td></tr>
+            <tr><td data-label="School"><strong>Trường THCS Mẫu</strong><br><span class="small">Phường Mẫu · Lower-secondary</span></td><td data-label="Test representative"><select aria-label="Choose a test account"><option>Choose a test account…</option><option>test-rep-2@[team domain]</option><option>test-user@[team domain]</option></select></td><td><button class="btn" type="button">Assign as representative</button></td></tr>
+          </tbody>
+        </table>
+        <p class="small muted">The role holds only within this session. A school with a test representative counts as participating within the session. Real accounts obtain the role only by invitation.</p>
+        <p class="small">Test accounts in this session: test-rep-1, test-rep-2, test-moderator, test-user (@[team domain]).</p>
+      </section>
+
+      <div class="act" data-when="step:open step:late"><button class="btn primary" type="button">End and delete…</button> <i class="n">7</i></div>
+
+      <!-- Confirmation -->
+      <section class="dlg" role="dialog" aria-label="End and delete" data-when="step:confirm">
+        <h2>End the session and delete 18 items? <i class="n">7</i></h2>
+        <p>Schools: <strong>Trường Tiểu học Ví Dụ</strong>, <strong>Trường THCS Mẫu</strong>.</p>
+        <ul>
+          <li>Every item created in the session is deleted: 18 items, including notifications and the test accounts' consent records.</li>
+          <li>The test representatives lose the role.</li>
+          <li>Both schools return to "not reported".</li>
+          <li>Emails already sent cannot be recalled.</li>
+          <li>Only the session log and the session's audit-log entries are kept.</li>
+        </ul>
+        <p><strong>This cannot be undone.</strong></p>
+        <div class="act">
+          <button class="btn primary" type="button">End and delete</button>
+          <button class="btn" type="button">Cancel</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========== Result ========== -->
+    <section class="sec" data-when="step:ended">
+      <h2>✓ Session ended and deleted <i class="n">8</i></h2>
+      <p>18 items were deleted. Trường Tiểu học Ví Dụ and Trường THCS Mẫu show "not reported" again, and the test representatives no longer hold the role.</p>
+      <p class="small">Emails already sent during the session cannot be recalled.</p>
+      <div class="act"><button class="btn primary" type="button">Open a new session</button></div>
+    </section>
+
+    <!-- ========== Session log ========== -->
+    <section class="sec">
+      <h2>Session log <i class="n">10</i></h2>
+      <table class="tbl">
+        <thead><tr><th>Opened</th><th>Opened by</th><th>Ended</th><th>Ended by</th></tr></thead>
+        <tbody>
+          <tr data-when="step:ended"><td data-label="Opened">28 Nov 2026, 09:00</td><td data-label="Opened by">Administrator [#1042]</td><td data-label="Ended">28 Nov 2026, 11:40</td><td data-label="Ended by">Administrator [#1042]</td></tr>
+          <tr data-when="step:open step:confirm"><td data-label="Opened">28 Nov 2026, 09:00</td><td data-label="Opened by">Administrator [#1042]</td><td data-label="Ended">— open</td><td data-label="Ended by">—</td></tr>
+          <tr data-when="step:busy"><td data-label="Opened">28 Nov 2026, 09:00</td><td data-label="Opened by">Administrator [#1050]</td><td data-label="Ended">— open</td><td data-label="Ended by">—</td></tr>
+          <tr data-when="step:late"><td data-label="Opened">27 Nov 2026, 09:00</td><td data-label="Opened by">Administrator [#1042]</td><td data-label="Ended">— open</td><td data-label="Ended by">—</td></tr>
+          <tr><td data-label="Opened">21 Nov 2026, 14:00</td><td data-label="Opened by">Administrator [#1050]</td><td data-label="Ended">21 Nov 2026, 16:15</td><td data-label="Ended by">Administrator [#1050]</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Demonstration sessions belong to demonstrator mode. With demonstrator mode off the page does not exist and the Staff area has no link to it. <strong>Wording approved, DEC-190</strong> for an address opened directly.</td><td><code>FR-ACC-038, FR-ADM-033, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>In the administrators' section of the Staff area: a live demonstration shows every module on real schools with test accounts, then leaves no trace (UF-33).</td><td><code>FR-ADM-033, FR-ADM-034, FR-SCH-025, FR-ADM-001</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Opening: the administrator chooses real schools and labelled test accounts; only one session can be open at a time (E1). Errors (<strong>wording approved, DEC-190</strong>): another session is open; no school chosen. Test accounts are created and labelled in Account administration. <strong>Approved layout (DEC-190):</strong> school search with ticked choices, and the test accounts listed with their roles.</td><td><code>FR-ADM-033, DEC-161, FR-ACC-032, FR-ACC-036, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>An open session shows who opened it and when, and how many items it has created so far. <strong>Approved layout (DEC-190):</strong> the running item count.</td><td><code>FR-ADM-033, FR-ADM-034</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Within the open session the administrator assigns the school-representative role directly to a chosen test account, for a chosen school; one representative per school; the role ends with the session; real accounts obtain it only by invitation; the server refuses an account that is not a labelled test account (E2). A school with a test representative counts as participating within the session. The test representatives then show submissions and review (UF-14, UF-22) and the help flow on two schools (UF-18, UF-19). <strong>Approved layout (DEC-190):</strong> one row per chosen school, with "Assign as representative" until it has one.</td><td><code>FR-ADM-035, FR-SCH-025, DEC-115, FR-HELP-005, FR-SUB-034, FR-HELP-018, FR-ACC-025</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Everything created in the session is tagged and labelled "Live demonstration — Sample", and shown only to the chosen test accounts and to signed-in staff within their role's limits; visitors and other users still see the schools as before, with the "Public information only" label; session data never appears on the home. Emails are really sent, only to the team's addresses, marked "[Demonstrator]". The dashboard of a test general user uses real air quality only: no fake alert (E3).</td><td><code>FR-ADM-036, FR-SCH-026, DEC-107, DEC-146, FR-MAP-005, FR-HOME-018, FR-NOTIF-046, NFR-031, FR-DASH-024, DEC-186 (1), FR-ADM-039</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>"End and delete" asks for a confirmation naming the schools and the number of items to be deleted. It deletes everything tagged with the session — including notifications and the test accounts' consent records — removes the test representatives' role and returns the schools to <em>not reported</em>; emails already sent cannot be recalled; only the session log and the session's audit entries are kept.</td><td><code>FR-ADM-034, DEC-186 (2), FR-NOTIF-047, DEC-161, DEC-133, FR-SCH-025</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Result after "End and delete"; the action is logged (demonstration session). <strong>Approved layout (DEC-190):</strong> the result repeats the count and the schools.</td><td><code>FR-ADM-034, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>A session still open after 24 hours: the administrator who opened it is reminded (notification list and email). <strong>Approved layout (DEC-190):</strong> the same reminder repeated at the top of this page.</td><td><code>FR-ADM-034</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>The session log keeps only who opened and ended each session and when; administrators read it. After "End and delete" the chosen schools and test accounts are no longer recorded. Identifiers as in the audit log.</td><td><code>FR-ADM-034, DEC-146, DEC-133, FR-ADM-042</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>Only administrators open, run and end sessions and read the log; other staff roles see session data within their limits on their own screens. <strong>Wording approved, DEC-189</strong> (as in batch 3).</td><td><code>FR-ADM-033, FR-ADM-036, DEC-135, DEC-189 (1)</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-190):</strong> desktop-first, one column at most 960 px wide; at 360 px the tables become stacked cards.</td><td><code>NFR-043, DEC-189 (1)</code></td></tr>
+      <tr><td>—</td><td><em>Later:</em> before a scheduled partner review, a production checklist, no deployment and one team member on call (Should).</td><td><code>NFR-034</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

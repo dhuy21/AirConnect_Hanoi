@@ -13,7 +13,7 @@ conflict is raised in the decision log.
 | Document | Purpose | Status |
 |---|---|---|
 | [`sources/`](sources/README.md) | Original requirement documents (line-numbered extractions) and their analysis. Evidence only, not requirements. | Complete |
-| [`decision-log.md`](decision-log.md) | Open issues (`ISS-`) and the decisions that close them (`DEC-`). Started first and kept up to date throughout. | Approved v2.8 |
+| [`decision-log.md`](decision-log.md) | Open issues (`ISS-`) and the decisions that close them (`DEC-`). Started first and kept up to date throughout. | Approved v2.9 |
 | [`vision-and-scope.md`](vision-and-scope.md) | Problem, goals and success metrics, users, scope (in / out / later), constraints, risks. | Approved v2.0 |
 | [`glossary.md`](glossary.md) | One agreed meaning per term. | Approved v3.0 |
 | [`requirements-register.md`](requirements-register.md) | Every consolidated requirement with its status, priority and sources. | Approved v2.8 |
@@ -21,13 +21,13 @@ conflict is raised in the decision log.
 | [`domain-model.md`](domain-model.md) | Entities, attributes, relationships, lifecycles and data classification (logical). | Approved v2.2 |
 | [`prd.md`](prd.md) | Product requirements: product overview, users and personas, user stories per module (MVP / Later), release scope, open questions. Summarises the register; adds no requirement. | Approved v1.5 |
 | [`user-flows.md`](user-flows.md) | 33 user flows (UF-01 to UF-33): steps with screens and register rows, error paths, demonstrator-mode differences, diagrams; screen inventory. | Approved v1.3 |
-| [`wireframes/`](wireframes/README.md) | Low-fidelity HTML wireframes of the 53 screens of the user flows, at 360 px and 1200 px, with states and notes citing the register. | Batches 0 to 3 approved (51 of 53 screens) |
+| [`wireframes/`](wireframes/README.md) | Low-fidelity HTML wireframes of the 53 screens of the user flows, at 360 px and 1200 px, with states and notes citing the register. | Approved v1.0 |
 | [`gap-analysis.md`](gap-analysis.md) | Snapshot of the code at `a105153` against the register, the roles matrix and the domain model; urgent actions and prioritised work list. | Superseded — describes the discarded code (`DEC-170`) |
 | [`mvp-roadmap.md`](mvp-roadmap.md) | MVP scope (all Must rows, modules M1–M7), phases ordered by dependencies, acceptance criteria, later releases. | Superseded — describes the discarded code (`DEC-170`) |
 | [`../operations/`](../operations/) | Operations documents: [go-live runbook](../operations/go-live-runbook.md) for the P0 hotfixes; [WAQI notification draft](../operations/waqi-notification.md). | Runbook: Superseded — describes the discarded code (`DEC-170`); WAQI notification draft: still valid |
 
-Next: the remaining wireframe batches, architecture decision records (ADRs)
-and a new MVP and roadmap for the rewrite (`DEC-170`).
+Next: architecture decision records (ADRs) and a new MVP and roadmap for the
+rewrite (`DEC-170`).
 
 ## Order of work
 

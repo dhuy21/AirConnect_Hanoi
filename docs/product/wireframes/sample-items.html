@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample items — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Staff screen, demonstrator mode only; desktop-first, one column at 360 px. */
+  .crumb { font-size: 12px; margin: 0 0 8px; }
+  .narrow { max-width: 960px; }
+  .wf-only { font-size: 12px; font-weight: 600; color: var(--note); }
+  .sec { border: 1px solid var(--line); padding: 12px; margin-top: 12px; }
+  .head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+  .cols { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+  .file { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .file .name { border: 1px dashed var(--line); padding: 5px 10px; font-size: 13px; background: var(--fill); }
+  .err { border-left: 4px solid var(--ink); padding: 6px 10px; font-weight: 600; margin: 8px 0; }
+  .msg { border-left: 4px solid var(--line); padding: 6px 10px; margin: 8px 0; }
+  .dlg { border: 2px solid var(--ink); padding: 12px; margin: 12px 0; background: var(--paper); }
+  .dlg ul { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+  .sum { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 6px 0; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .act .btn { white-space: nowrap; }
+  h3 { margin-top: 12px !important; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .tbl thead { display: none; }
+  .tbl tr { display: block; border: 1px solid var(--line); padding: 6px 8px; margin-bottom: 6px; }
+  .tbl td { display: block; padding: 1px 0; overflow-wrap: anywhere; }
+  .tbl td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+  @container dev (min-width: 768px) {
+    .tbl thead { display: table-header-group; }
+    .tbl tr { display: table-row; border: 0; padding: 0; margin: 0; }
+    .tbl th, .tbl td { display: table-cell; border-top: 1px solid var(--soft); padding: 5px 8px; text-align: left; vertical-align: top; }
+    .tbl th { font-size: 12px; color: var(--muted); }
+    .tbl td[data-label]::before { content: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Sample items</h1>
+  <a href="index.html">All screens</a>
+  <span class="wf-only">Exists only in demonstrator mode: with it off, the page does not exist.</span>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+      </select></label>
+    <label>Step
+      <select data-key="step">
+        <option value="empty">No sample item: load a set</option>
+        <option value="rows">Not valid: errors in rows</option>
+        <option value="preview">Preview of the set</option>
+        <option value="list">Sample items listed by type</option>
+        <option value="confirm">Remove all: confirmation</option>
+        <option value="removed">All removed</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Demonstrator mode off: the page does not exist -->
+  <div class="unavailable" data-when="mode:off">
+    <h1>This page does not exist</h1>
+    <p><a class="btn" data-to="home">Go to the home page</a> <i class="n">1</i></p>
+  </div>
+
+  <!-- Other staff roles: no access -->
+  <div class="unavailable" data-when="mode:on role:operator | mode:on role:moderator | mode:on role:editor">
+    <h1>This page is not available</h1>
+    <p>It belongs to the administrators' section of the Staff area.</p>
+    <p><a class="btn" data-to="staff-area">Back to the Staff area</a> <i class="n">9</i></p>
+  </div>
+
+  <div class="narrow" data-when="mode:on role:admin">
+    <p class="crumb"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+    <div class="head">
+      <h1>Sample items <i class="n">2</i></h1>
+      <button class="btn" type="button" data-when="step:list">Remove all sample items…</button>
+    </div>
+    <p class="small">Fictitious items that show the platform, each labelled "Sample". A sample item never names or belongs to a real school.</p>
+
+    <p class="msg" data-when="step:list" role="status">✓ 14 sample items loaded, each labelled "Sample".</p>
+    <p class="msg" data-when="step:removed" role="status">✓ 14 sample items removed. The removal is recorded in the audit log. <i class="n">8</i></p>
+
+    <!-- ========== Load a set ========== -->
+    <section class="sec" data-when="step:empty step:rows step:removed">
+      <h2>Load a sample set <i class="n">3</i></h2>
+      <p><a class="btn" href="#">Download the template [file format]</a></p>
+      <details>
+        <summary class="small">What the template holds</summary>
+        <ul class="cols">
+          <li><strong>Articles</strong> — type (one of the five handbook types), title, summary, body, related solution groups, references.</li>
+          <li><strong>Feedback reports</strong> — category, pollution-cause type, title, description, ward / commune. No school.</li>
+          <li><strong>Recommendations</strong> — [recommendation key], text.</li>
+        </ul>
+      </details>
+      <div class="file">
+        <button class="btn" type="button">Choose file</button>
+        <span class="name" data-when="step:empty step:removed">No file chosen</span>
+        <span class="name" data-when="step:rows">sample-set.[ext]</span>
+        <button class="btn primary" type="button">Check the file</button>
+      </div>
+      <p class="small muted">Nothing is loaded until you have seen the preview and confirmed.</p>
+
+      <div data-when="step:rows">
+        <p class="err" role="alert">✗ The file is not valid: 3 problems in 3 rows. Nothing has been loaded. Correct the file and upload it again. <i class="n">4</i></p>
+        <table class="tbl">
+          <thead><tr><th>Sheet</th><th>Row</th><th>Problem</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Sheet">Feedback reports</td><td data-label="Row">6</td><td data-label="Problem">A sample item cannot name a school ("Trường Tiểu học Ví Dụ"). Remove the school.</td></tr>
+            <tr><td data-label="Sheet">Feedback reports</td><td data-label="Row">9</td><td data-label="Problem">"Phường Ví Dụ Cũ" is not one of Hanoi's 126 wards / communes.</td></tr>
+            <tr><td data-label="Sheet">Articles</td><td data-label="Row">3</td><td data-label="Problem">Type missing. Use implementation guide, research summary, policy summary, FAQ or checklist.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== Preview ========== -->
+    <section class="sec" data-when="step:preview">
+      <h2>Preview <i class="n">5</i></h2>
+      <p class="small">File: sample-set.[ext] · <a href="#">Upload another file</a></p>
+      <div class="sum"><strong>14 items</strong><span>4 articles</span><span>6 feedback reports</span><span>4 recommendations</span></div>
+      <table class="tbl">
+        <thead><tr><th>Type</th><th>Title or key</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Type">Article</td><td data-label="Title or key">[Sample article title]</td><td data-label="Details">Implementation guide · group 1</td></tr>
+          <tr><td data-label="Type">Feedback report</td><td data-label="Title or key">[Sample report title]</td><td data-label="Details">Pollution cause: waste burning · Phường Mẫu</td></tr>
+          <tr><td data-label="Type">Recommendation</td><td data-label="Title or key">[recommendation key]</td><td data-label="Details">[Sample recommendation text]</td></tr>
+        </tbody>
+      </table>
+      <p class="small"><a href="#">Show all 14</a></p>
+      <p class="small">Each item will be labelled "Sample". None is attached to a school.</p>
+      <div class="act"><button class="btn primary" type="button">Load 14 sample items</button><button class="btn" type="button">Cancel</button></div>
+    </section>
+
+    <!-- ========== List ========== -->
+    <section class="sec" data-when="step:list step:confirm">
+      <h2>Sample items on the platform (14) <i class="n">6</i></h2>
+      <h3>Articles (4)</h3>
+      <table class="tbl">
+        <thead><tr><th>Title</th><th>Type</th><th>Added</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Title"><a data-to="article-page">[Sample article title]</a> <span class="label">Sample</span></td><td data-label="Type">Implementation guide</td><td data-label="Added">Loaded in a set · 28 Nov 2026</td></tr>
+          <tr><td data-label="Title"><a data-to="article-page">[Sample article title]</a> <span class="label">Sample</span></td><td data-label="Type">FAQ</td><td data-label="Added">Created by an editor · 25 Nov 2026</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">… 2 more</p>
+      <h3>Feedback reports (6)</h3>
+      <table class="tbl">
+        <thead><tr><th>Title</th><th>Category</th><th>Added</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Title"><a data-to="feedback-report-page">[Sample report title]</a> <span class="label">Sample</span></td><td data-label="Category">Pollution cause: waste burning · Phường Mẫu</td><td data-label="Added">Loaded in a set · 28 Nov 2026</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">… 5 more</p>
+      <h3>Recommendations (4)</h3>
+      <table class="tbl">
+        <thead><tr><th>Key</th><th>Text</th><th>Added</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Key">[recommendation key]</td><td data-label="Text">[Sample recommendation text] <span class="label">Sample</span></td><td data-label="Added">Loaded in a set · 28 Nov 2026</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">… 3 more</p>
+    </section>
+
+    <!-- ========== Remove all: confirmation ========== -->
+    <section class="dlg" role="dialog" aria-label="Remove all sample items" data-when="step:confirm">
+      <h2>Remove all 14 sample items? <i class="n">7</i></h2>
+      <ul>
+        <li>4 articles, 6 feedback reports and 4 recommendations will be deleted, whether loaded in a set or created by staff.</li>
+        <li>Their "Sample" pages will show "This content is no longer available".</li>
+      </ul>
+      <p><strong>This cannot be undone.</strong></p>
+      <div class="act"><button class="btn primary" type="button">Remove all</button><button class="btn" type="button">Cancel</button></div>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Sample items exist only in demonstrator mode; with it off, production holds no fictitious data and this page does not exist. <strong>Wording approved, DEC-190</strong> for an address opened directly.</td><td><code>FR-ACC-038, NFR-036, FR-ADM-038, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>In the administrators' section of the Staff area: sample items are fictitious articles, feedback reports and recommendations, each labelled "Sample"; none is attributed to or attached to a real school.</td><td><code>FR-ADM-038, FR-ADM-039, FR-HBK-014, FR-FBK-031, DEC-182 (5), FR-ADM-001</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>A sample set is prepared from a template file, validated and previewed before loading, like the school import (UF-32 step 8). The template follows the fields of each item type; a feedback report has a ward / commune but no school. The file format is not fixed. <strong>Approved layout (DEC-190):</strong> one sheet per item type, and the same two-step layout as the school import.</td><td><code>DEC-186 (2), DEC-182 (5), FR-HBK-001, FR-HBK-003, FR-FBK-002, FR-FBK-003</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>A file that fails validation is not loaded at all; each problem is listed by sheet and row. A row that names a school is refused, since no sample item may be attached to a real school (E2 of UF-32). <strong>Wording proposed here.</strong></td><td><code>DEC-186 (2), FR-ADM-039, FR-SCH-004, NFR-025, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Preview before loading: counts by type and the items. Loading labels each item "Sample". <strong>Approved layout (DEC-190):</strong> the first rows with "Show all".</td><td><code>DEC-186 (2), NFR-036</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Administrators list the sample items, grouped by type, whether loaded in a set or created by staff who marked them "Sample" when creating them; each links to its page. <strong>Approved layout (DEC-190):</strong> grouping by type and the "Added" column.</td><td><code>FR-ADM-038, FR-ACC-036, DEC-153</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Administrators remove the sample items together. <strong>Approved layout (DEC-190):</strong> a confirmation with the count by type; the removed pages then show "This content is no longer available", as for any removed content.</td><td><code>FR-ADM-038, NFR-036, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>The removal is logged as a sample removal.</td><td><code>FR-ADM-040, DEC-189 (7)</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Only administrators load, list and remove sample sets; other staff only mark items "Sample" when creating them, on their own screens. <strong>Wording approved, DEC-189</strong> (as in batch 3).</td><td><code>FR-ADM-038, FR-ACC-036, DEC-135, DEC-189 (1)</code></td></tr>
+      <tr><td>—</td><td>Sample items are not live-demonstration data: a session's items are deleted by "End and delete" on the Demonstration session page.</td><td><code>FR-ADM-034, FR-ADM-036</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-190):</strong> desktop-first, one column at most 960 px wide; at 360 px the tables become stacked cards.</td><td><code>NFR-043, DEC-189 (1)</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

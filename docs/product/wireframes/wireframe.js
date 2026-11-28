@@ -63,8 +63,8 @@ const SCREENS = [
   { file: 'status-page.html', name: 'Status page', batch: 3, flows: 'UF-30' , drawn: true },
   { file: 'audit-log.html', name: 'Audit log', batch: 3, flows: 'UF-30' , drawn: true },
   // Batch 4 — demonstrator mode only (UF-32, UF-33)
-  { file: 'demonstration-session.html', name: 'Demonstration session', batch: 4, flows: 'UF-33' },
-  { file: 'sample-items.html', name: 'Sample items', batch: 4, flows: 'UF-32' },
+  { file: 'demonstration-session.html', name: 'Demonstration session', batch: 4, flows: 'UF-33' , drawn: true },
+  { file: 'sample-items.html', name: 'Sample items', batch: 4, flows: 'UF-32' , drawn: true },
 ];
 
 const BATCHES = {
