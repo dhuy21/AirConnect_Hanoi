@@ -277,13 +277,15 @@ Milestone: The empty shell with the shared layout (band, header, footer) runs on
 | Flows | — |
 | ADRs | 0002, 0003, 0004 |
 | Register Must rows (1) | NFR-039 |
-| Status | Not started |
+| Status | In progress: built and checked locally; CI on GitHub pending |
 
 **Builds.** New layout on the rewrite branch: `backend/`, `frontend/`, `docs/`, `.github/`; the discarded `apps/`, `packages/`, pnpm and Turborepo files are not carried over (they stay in the git history). Spring Boot backend with one top-level package per area (`accounts`, `schools`, `submissions`, `airquality`, `handbook`, `feedback`, `dashboard`, `help`, `notifications`, `staff`, `shared`). Angular frontend with lazy-loaded routes. Multi-stage Docker image: the Angular build is served by Spring Boot; any path that is not `/api/**` or a static file returns `index.html`; hashed assets are cached long, `index.html` is not cached. Flyway with an empty baseline; Hibernate never creates tables. Testcontainers PostgreSQL in tests. OpenAPI generated from the code and committed as `backend/openapi.json`; the TypeScript client is generated during the frontend build. GitHub Actions on every pull request: backend tests, frontend tests, OpenAPI drift check, architecture test of module boundaries, secret scan. A local mail catcher for development.
 
 **Set-up checks.** Choose and record the build tool and the versions of Java, Spring Boot and Angular (ADR 0002); choose the OpenAPI client generator (ADR 0002); fix the PostgreSQL major version used by tests, the same as on Railway (ADR 0004, ADR 0007).
 
 **Notes.** NFR-039 is cross-cutting: every later package adds tests for the rules of its rows (§2.3).
+
+**Set-up record (2026-11-28).** Maven 3.10.2 through the wrapper; Java 25; Spring Boot 4.2.0; springdoc-openapi 3.2.1; ArchUnit 1.5.1; Angular 22.3 with Vitest; OpenAPI client generator ng-openapi-gen 1.1.0; PostgreSQL 18 (tests and Railway); gitleaks 8.30.1, scanning the commits of each change and the current files, not the history before the rewrite (`DEC-194`); Mailpit as local mail catcher. Root package `org.airconnecthanoi`. Locally: the image serves an Angular route on reload; a module reaching into another module's `internal` package, an API change without regenerating `openapi.json` and a fake secret each fail their check; the `vi-x-icu` collation exists in `postgres:18` and sorts Đ after D.
 
 **Done when.** Three test pull requests fail CI: one with a module using another module's repository, one changing the API without regenerating `openapi.json`, one with a fake secret. A clean pull request passes. The Docker image, run locally, serves an Angular route on reload (first part of the ADR 0003 confirmation).
 
