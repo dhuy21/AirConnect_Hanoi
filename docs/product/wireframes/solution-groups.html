@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solution groups — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Staff screen, desktop-first; one column at 360 px, tables become stacked cards. */
+  .crumb { font-size: 12px; margin: 0 0 8px; }
+  .narrow { max-width: 960px; }
+  .head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+  .msg { border-left: 4px solid var(--line); padding: 6px 10px; margin: 8px 0; }
+  .dlg { border: 2px solid var(--ink); padding: 12px; margin: 12px 0; background: var(--paper); }
+  .dlg ul { margin: 6px 0; padding-left: 18px; }
+  .frm { border: 1px solid var(--line); padding: 12px; margin: 12px 0; }
+  .fld { margin: 0 0 10px; }
+  .fld > label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .fld input, .fld textarea { display: block; width: 100%; font: inherit; padding: 6px; border: 1px solid var(--line); }
+  .fld textarea { height: 80px; }
+  .fld input.num { width: 90px; }
+  .fld .hint { font-size: 12px; color: var(--muted); margin: 2px 0; }
+  .fld.bad input { border: 2px solid var(--ink); }
+  .err { border-left: 4px solid var(--ink); padding: 2px 8px; font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; }
+  .act .btn { font-size: 12px; padding: 3px 8px; white-space: nowrap; }
+  tr.retired td { color: var(--muted); }
+  /* Tables: stacked cards on phones, real tables from 768 px */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .tbl thead { display: none; }
+  .tbl tr { display: block; border: 1px solid var(--line); padding: 6px 8px; margin-bottom: 6px; }
+  .tbl td { display: block; padding: 1px 0; overflow-wrap: anywhere; }
+  .tbl td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+  @container dev (min-width: 768px) {
+    .tbl thead { display: table-header-group; }
+    .tbl tr { display: table-row; border: 0; padding: 0; margin: 0; }
+    .tbl th, .tbl td { display: table-cell; border-top: 1px solid var(--soft); padding: 5px 8px; text-align: left; vertical-align: top; }
+    .tbl th { font-size: 12px; color: var(--muted); }
+    .tbl td[data-label]::before { content: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Solution groups</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+      </select></label>
+    <label>Step
+      <select data-key="step">
+        <option value="list">List: six current groups</option>
+        <option value="add">Add a group</option>
+        <option value="adderr">Add: not saved (name missing)</option>
+        <option value="edit">Rename or edit a group</option>
+        <option value="retire">Retire: confirmation</option>
+        <option value="retired">Group retired</option>
+        <option value="reinstate">Reinstate: confirmation</option>
+        <option value="reinstated">Group reinstated</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Other staff roles: no access -->
+  <div class="unavailable" data-when="role:operator role:moderator role:editor">
+    <h1>This page is not available</h1>
+    <p>It belongs to the administrators' section of the Staff area.</p>
+    <p><a class="btn" data-to="staff-area">Back to the Staff area</a> <i class="n">8</i></p>
+  </div>
+
+  <div class="narrow" data-when="role:admin">
+    <p class="crumb"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+    <div class="head">
+      <h1>Solution groups <i class="n">1</i></h1>
+      <button class="btn primary" type="button" data-when="step:list step:retired step:reinstated">Add a group</button>
+    </div>
+    <p class="small">The measures schools report on. A school's completion score is the share of current groups verified as implemented. Groups are never deleted: retire a group to take it out of use. <i class="n">2</i></p>
+
+    <!-- Messages after an action -->
+    <p class="msg" data-when="step:retired" role="status">✓ "5. Mask-use guidance" was retired. Completion scores now count 5 groups.</p>
+    <p class="msg" data-when="step:reinstated" role="status">✓ "5. Mask-use guidance" was reinstated. Completion scores count 6 groups again.</p>
+
+    <!-- Add / edit form -->
+    <section class="frm" data-when="step:add step:adderr step:edit">
+      <h2><span data-when="step:add step:adderr">Add a solution group</span><span data-when="step:edit">Edit "3. Air-quality monitoring"</span> <i class="n">3</i></h2>
+      <p class="warn" data-when="step:adderr" role="alert"><strong>The group was not saved.</strong> Please correct the field below.</p>
+      <div class="fld" data-when="step:add">
+        <label>Name (required)</label>
+        <input type="text" value="">
+      </div>
+      <div class="fld bad" data-when="step:adderr">
+        <label>Name (required)</label>
+        <input type="text" value="">
+        <p class="err">⚠ Enter a name for the group.</p>
+      </div>
+      <div class="fld" data-when="step:edit">
+        <label>Name (required)</label>
+        <input type="text" value="Air-quality monitoring">
+      </div>
+      <div class="fld">
+        <label>Description</label>
+        <p class="hint">Shown with the group.</p>
+        <textarea data-when="step:add step:adderr"></textarea>
+        <textarea data-when="step:edit">[Description]</textarea>
+      </div>
+      <div class="fld">
+        <label>Display order</label>
+        <p class="hint">Order on school pages, the map filter and the submission form.</p>
+        <input class="num" type="number" value="7" data-when="step:add step:adderr">
+        <input class="num" type="number" value="3" data-when="step:edit">
+      </div>
+      <p class="small" data-when="step:edit">A new name is shown at once wherever the group appears; its history is kept.</p>
+      <div class="act">
+        <button class="btn primary" type="button"><span data-when="step:add step:adderr">Add group</span><span data-when="step:edit">Save changes</span></button>
+        <button class="btn" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <!-- Retire confirmation -->
+    <section class="dlg" role="dialog" aria-label="Retire a group" data-when="step:retire">
+      <h2>Retire "5. Mask-use guidance"? <i class="n">5</i></h2>
+      <ul class="small">
+        <li>It will no longer appear in new submissions, on the school map and its filter, or on school pages.</li>
+        <li>Every school's completion score will count the 5 remaining current groups.</li>
+        <li>Group updates on it still pending will be closed as "withdrawn by the system".</li>
+        <li>Help offers and success stories on it will be hidden. Open help requests on it stay open.</li>
+        <li>Its past submissions and history are kept. You can reinstate it later.</li>
+      </ul>
+      <div class="act">
+        <button class="btn primary" type="button">Retire group</button>
+        <button class="btn" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <!-- Reinstate confirmation -->
+    <section class="dlg" role="dialog" aria-label="Reinstate a group" data-when="step:reinstate">
+      <h2>Reinstate "5. Mask-use guidance"? <i class="n">6</i></h2>
+      <ul class="small">
+        <li>It will appear again in new submissions, on the school map and its filter, and on school pages.</li>
+        <li>Every school's completion score will count 6 current groups again.</li>
+        <li>Each school shows its last approved status on it again; schools that never had one show "Not reported".</li>
+        <li>Approved help offers and success stories on it are shown again where the school's group is verified.</li>
+      </ul>
+      <div class="act">
+        <button class="btn primary" type="button">Reinstate group</button>
+        <button class="btn" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <!-- List -->
+    <section>
+      <h2 class="small" style="margin-top:12px">Groups <i class="n">4</i></h2>
+      <table class="tbl">
+        <thead><tr><th>Order</th><th>Name</th><th>Description</th><th>State</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Order">1</td><td data-label="Name"><strong>Pollution-level response scenario</strong><br><span class="small">★ Response-scenario group (fixed) — cannot be retired <i class="n">7</i></span></td><td data-label="Description">[Description]</td><td data-label="State"><span class="status">● Current</span></td><td><span class="act"><button class="btn" type="button">Rename or edit</button></span></td></tr>
+          <tr><td data-label="Order">2</td><td data-label="Name"><strong>Adapted facilities</strong></td><td data-label="Description">[Description]</td><td data-label="State"><span class="status">● Current</span></td><td><span class="act"><button class="btn" type="button">Rename or edit</button><button class="btn" type="button">Retire</button></span></td></tr>
+          <tr><td data-label="Order">3</td><td data-label="Name"><strong>Air-quality monitoring</strong></td><td data-label="Description">[Description]</td><td data-label="State"><span class="status">● Current</span></td><td><span class="act"><button class="btn" type="button">Rename or edit</button><button class="btn" type="button">Retire</button></span></td></tr>
+          <tr><td data-label="Order">4</td><td data-label="Name"><strong>Periodic respiratory check-ups</strong></td><td data-label="Description">[Description]</td><td data-label="State"><span class="status">● Current</span></td><td><span class="act"><button class="btn" type="button">Rename or edit</button><button class="btn" type="button">Retire</button></span></td></tr>
+          <tr data-when="step:list step:add step:adderr step:edit step:retire step:reinstated"><td data-label="Order">5</td><td data-label="Name"><strong>Mask-use guidance</strong></td><td data-label="Description">[Description]</td><td data-label="State"><span class="status">● Current</span></td><td><span class="act"><button class="btn" type="button">Rename or edit</button><button class="btn" type="button">Retire</button></span></td></tr>
+          <tr class="retired" data-when="step:retired step:reinstate"><td data-label="Order">5</td><td data-label="Name"><strong>Mask-use guidance</strong></td><td data-label="Description">[Description]</td><td data-label="State"><span class="status none">⊘ Retired 28 Nov 2026</span></td><td><span class="act"><button class="btn" type="button">Reinstate</button></span></td></tr>
+          <tr><td data-label="Order">6</td><td data-label="Name"><strong>ENT-hygiene guidance</strong></td><td data-label="Description">[Description]</td><td data-label="State"><span class="status">● Current</span></td><td><span class="act"><button class="btn" type="button">Rename or edit</button><button class="btn" type="button">Retire</button></span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Administrators add, rename, edit, retire and reinstate solution groups, in the administrators' section of the Staff area. Groups are never deleted. Initially the six groups of DEC-007. Every change is logged as a solution-group change.</td><td><code>FR-SUB-001, DEC-007, DEC-165 (5), FR-ADM-040, FR-ADM-001</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Effect on scores: the completion score is the number of current groups verified as implemented divided by the number of current groups. Adding a group therefore lowers every school's score until schools report on it; retiring one removes it from the score. Only current groups count.</td><td><code>FR-SUB-016, FR-SUB-002, DEC-033</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Each group has a name (required), a description (optional, shown with the group) and a display order (school page, map filter, submission form). Renaming changes the name everywhere; history is kept. Error (<strong>wording approved, DEC-189</strong>): name missing. <strong>Approved layout (DEC-189):</strong> one form for adding and editing, shown above the list.</td><td><code>FR-SUB-001, FR-SUB-018, NFR-025, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Groups in display order with their state, written in text and symbol (● Current, ⊘ Retired). A retired group stays in the list with "Reinstate". <strong>Approved layout (DEC-189):</strong> one table; on phones each group is a card.</td><td><code>FR-SUB-001, NFR-042</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Retiring: the group leaves new submissions, the map and the completion score; its past submissions and history are kept; pending group updates on it are closed as <em>withdrawn by the system</em>; its help offers and success stories are hidden; open help requests on it stay open. <strong>Approved layout (DEC-189):</strong> a confirmation listing these effects.</td><td><code>FR-SUB-002, DEC-165 (3)</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Reinstating: the group is current again, counts in every score, and shows each school's last approved status again (statuses are derived from the latest approved update, never stored); approved help offers and success stories are shown again where the group is verified at that school. <strong>Approved layout (DEC-189):</strong> a confirmation listing these effects.</td><td><code>FR-SUB-001, DEC-189 (5), DEC-165 (5), DEC-158 (3), FR-SUB-012, FR-SUB-013, FR-HELP-002, FR-HBK-018</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Exactly one group carries the fixed response-scenario marker (initially group 1); it cannot be retired, so it has no "Retire" action. The marker is fixed so that renaming it never breaks the rules tied to it: the dashboard's scenario link, and the moderators' internal directives note (a Should row).</td><td><code>FR-SUB-001, DEC-189 (5), FR-SUB-031, FR-DASH-009</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Only administrators manage solution groups; operators, moderators and editors have no access. <strong>Wording approved, DEC-189</strong> for an address opened directly.</td><td><code>FR-ADM-001, DEC-135, DEC-136</code></td></tr>
+      <tr><td>—</td><td>No demonstrator-mode difference: real schools show every group <em>not reported</em> whatever the list.</td><td><code>FR-SCH-023</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first, one column at most 960 px wide; at 360 px the table becomes stacked cards and nothing scrolls sideways.</td><td><code>NFR-043</code></td></tr>
+      <tr><td>—</td><td><em>Later:</em> a warning before adding a group that it lowers every score (Could); telling representatives in the list when a group with a pending item of theirs is retired (Could).</td><td><code>FR-ADM-030, FR-NOTIF-018</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

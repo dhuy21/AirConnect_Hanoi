@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference lists — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Staff screen, desktop-first: three lists side by side from 768 px, stacked on phones. */
+  .crumb { font-size: 12px; margin: 0 0 8px; }
+  .rl { display: grid; gap: 12px; margin-top: 12px; }
+  @container dev (min-width: 768px) { .rl { grid-template-columns: repeat(3, 1fr); align-items: start; } }
+  .list { border: 1px solid var(--line); padding: 10px; }
+  .list h2 { font-size: 15px; }
+  .list ul { list-style: none; padding: 0; margin: 6px 0; }
+  .list li { border-top: 1px solid var(--soft); padding: 6px 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; justify-content: space-between; }
+  .list li.retired .nm { color: var(--muted); }
+  .act { display: flex; flex-wrap: wrap; gap: 4px; }
+  .act .btn { font-size: 12px; padding: 2px 8px; }
+  .inl { border: 1px solid var(--line); background: var(--fill); padding: 8px; margin: 6px 0; font-size: 13px; width: 100%; }
+  .inl input { display: block; width: 100%; font: inherit; padding: 5px; border: 1px solid var(--line); margin: 4px 0 6px; }
+  .inl.bad input { border: 2px solid var(--ink); }
+  .err { border-left: 4px solid var(--ink); padding: 2px 8px; font-size: 12px; font-weight: 600; margin: 0 0 6px; }
+  .dlg { border: 2px solid var(--ink); padding: 10px; margin: 6px 0; background: var(--paper); font-size: 13px; width: 100%; }
+  .msg { border-left: 4px solid var(--line); padding: 6px 10px; margin: 8px 0; }
+  .fixed { margin-top: 12px; font-size: 13px; }
+  .fixed ul { margin: 4px 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Reference lists</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+      </select></label>
+    <label>Step
+      <select data-key="step">
+        <option value="list">Lists</option>
+        <option value="add">Add an entry</option>
+        <option value="adderr">Add: not saved (name missing)</option>
+        <option value="rename">Rename an entry</option>
+        <option value="retire">Retire: confirmation</option>
+        <option value="retired">Entry retired</option>
+        <option value="reinstated">Entry reinstated</option>
+      </select></label>
+    <label>Forwarded-to units
+      <select data-key="units">
+        <option value="some">Some units</option>
+        <option value="none">No unit yet</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Other staff roles: no access -->
+  <div class="unavailable" data-when="role:operator role:moderator role:editor">
+    <h1>This page is not available</h1>
+    <p>It belongs to the administrators' section of the Staff area.</p>
+    <p><a class="btn" data-to="staff-area">Back to the Staff area</a> <i class="n">7</i></p>
+  </div>
+
+  <div data-when="role:admin">
+    <p class="crumb"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+    <h1>Reference lists <i class="n">1</i></h1>
+    <p class="small">Add, rename or retire entries. Entries are never deleted: a retired entry is no longer offered on new items, stays on existing ones and can be reinstated.</p>
+    <p class="msg" data-when="step:retired" role="status">✓ "Permits" was retired. It is no longer offered on new difficulty reports.</p>
+    <p class="msg" data-when="step:reinstated" role="status">✓ "Permits" was reinstated. It is offered again on new difficulty reports.</p>
+
+    <div class="rl">
+      <!-- Difficulty categories -->
+      <section class="list">
+        <h2>Difficulty categories <i class="n">2</i></h2>
+        <p class="small muted">Chosen by school representatives on a difficulty report.</p>
+        <ul>
+          <li><span class="nm">Staffing</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li><span class="nm">Information</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li data-when="step:list step:add step:adderr step:retire step:retired step:reinstated"><span class="nm">Time</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li data-when="step:rename">
+            <form class="inl"><label><strong>Rename "Time"</strong> <i class="n">5</i><input type="text" value="Time available"></label>
+            <span class="act"><button class="btn primary" type="button">Save</button><button class="btn" type="button">Cancel</button></span></form>
+          </li>
+          <li><span class="nm">Facilities</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li data-when="step:list step:add step:adderr step:rename step:reinstated"><span class="nm">Permits</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li data-when="step:retire"><span class="nm">Permits</span>
+            <div class="dlg" role="dialog" aria-label="Retire an entry">
+              <p><strong>Retire "Permits"?</strong> <i class="n">6</i></p>
+              <p>It will no longer be offered on new difficulty reports. Reports that use it keep it. It cannot be deleted.</p>
+              <span class="act"><button class="btn primary" type="button">Retire</button><button class="btn" type="button">Cancel</button></span>
+            </div>
+          </li>
+          <li class="retired" data-when="step:retired"><span class="nm">Permits</span><span class="act"><span class="status none">⊘ Retired</span><button class="btn" type="button">Reinstate</button></span></li>
+          <li><span class="nm">Finance</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+        </ul>
+        <button class="btn" type="button" data-when="step:list step:rename step:retire step:retired step:reinstated">+ Add a category</button>
+        <form class="inl" data-when="step:add"><label><strong>New difficulty category</strong> <i class="n">5</i><input type="text" value=""></label>
+          <span class="act"><button class="btn primary" type="button">Add</button><button class="btn" type="button">Cancel</button></span></form>
+        <form class="inl bad" data-when="step:adderr"><label><strong>New difficulty category</strong><input type="text" value=""></label>
+          <p class="err" role="alert">⚠ Enter a name.</p>
+          <span class="act"><button class="btn primary" type="button">Add</button><button class="btn" type="button">Cancel</button></span></form>
+      </section>
+
+      <!-- Pollution-cause types -->
+      <section class="list">
+        <h2>Pollution-cause types <i class="n">3</i></h2>
+        <p class="small muted">Chosen on a feedback report of the category "pollution cause around a school". Shown publicly.</p>
+        <ul>
+          <li><span class="nm">Construction site</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li><span class="nm">Traffic</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li><span class="nm">Waste burning</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li><span class="nm">Industry</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li><span class="nm">Other</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+        </ul>
+        <button class="btn" type="button">+ Add a type</button>
+      </section>
+
+      <!-- Forwarded-to units -->
+      <section class="list">
+        <h2>Forwarded-to units <i class="n">4</i></h2>
+        <p class="small muted">Chosen by operators when a feedback report is forwarded. Named in progress summaries.</p>
+        <ul data-when="units:some">
+          <li><span class="nm">UBND Phường Ví Dụ</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li><span class="nm">[Unit name, Vietnamese form]</span><span class="act"><button class="btn" type="button">Rename</button><button class="btn" type="button">Retire</button></span></li>
+          <li class="retired"><span class="nm">[Former unit name]</span><span class="act"><span class="status none">⊘ Retired</span><button class="btn" type="button">Reinstate</button></span></li>
+        </ul>
+        <p class="muted small" data-when="units:none">No unit yet. Operators cannot record "forwarded to" until a unit is added.</p>
+        <button class="btn" type="button">+ Add a unit</button>
+      </section>
+    </div>
+
+    <!-- Fixed lists -->
+    <section class="fixed box">
+      <h2>Fixed lists — not editable <i class="n">8</i></h2>
+      <ul>
+        <li>Feedback report categories (2): pollution cause around a school; difficulty in implementing a solution.</li>
+        <li>Handbook article types (5): implementation guide, research summary, policy summary, FAQ, checklist.</li>
+        <li>Wards / communes (126), in force since 1 Jul 2025.</li>
+      </ul>
+      <p class="small muted">Solution groups have their own page: <a data-to="solution-groups">Solution groups</a>. Monitoring stations come from the data source: <a data-to="monitoring-stations">Monitoring stations</a>.</p>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Administrators add, rename and retire, never delete, the entries of three lists: difficulty categories, pollution-cause types and forwarded-to units. A retired entry is not offered on new items, stays on existing ones and can be reinstated, which offers it again. Every change is logged as a reference-list change.</td><td><code>FR-ADM-031, DEC-112, DEC-189 (7), DEC-189 (8), FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Difficulty categories, initially staffing, information, time, facilities, permits, finance. Internal: a difficulty report is seen only by operators, moderators and the school's own representative.</td><td><code>FR-SUB-019, FR-SUB-020, FR-ADM-031</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Pollution-cause types, initially construction site, traffic, waste burning, industry, other. Only the types are managed; the two report categories are fixed.</td><td><code>FR-FBK-002, FR-ADM-031, DEC-167</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Units used when an operator records "forwarded to"; names of authorities keep their Vietnamese form. No initial list is fixed, hence the empty state. <strong>Wording approved, DEC-189</strong> for the empty state.</td><td><code>FR-ADM-013, FR-ADM-031, NFR-045, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Add and rename in place, with a name field. Error (<strong>wording approved, DEC-189</strong>): name missing. <strong>Approved layout (DEC-189):</strong> inline forms inside each list.</td><td><code>FR-ADM-031, NFR-025, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Retiring keeps the entry on existing items and removes it from new ones; status written in text and symbol (⊘ Retired), with "Reinstate". No delete action exists. <strong>Approved layout (DEC-189):</strong> a confirmation before retiring.</td><td><code>FR-ADM-031, DEC-189 (8), NFR-042</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Only administrators manage reference lists; operators, moderators and editors have no access, even to the lists they use. <strong>Wording approved, DEC-189</strong> for an address opened directly.</td><td><code>FR-ADM-031, FR-ADM-001, DEC-135, DEC-136</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Lists nobody can change: the two report categories, the five handbook article types and the 126 wards / communes; there are no tags. Solution groups and stations are managed on their own pages. <strong>Approved layout (DEC-189):</strong> this read-only box, so administrators know why these lists cannot be edited.</td><td><code>FR-FBK-002, FR-HBK-001, FR-SCH-004, FR-ADM-031, FR-ADM-032</code></td></tr>
+      <tr><td>—</td><td>No demonstrator-mode difference.</td><td><code>FR-ACC-038</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first; three lists side by side from 768 px, stacked on phones.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

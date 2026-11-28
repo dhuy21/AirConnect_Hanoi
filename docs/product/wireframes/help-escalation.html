@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help escalation — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Desktop-first: the request on the left, the operator's actions on the right from 768 px. */
+  .s-main { overflow-wrap: anywhere; }
+  .ab { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; border: 1px solid var(--line); background: var(--fill); padding: 8px 10px; font-size: 13px; margin: 8px 0 12px; }
+  .cols { display: grid; gap: 12px; }
+  @container dev (min-width: 768px) { .cols { grid-template-columns: 3fr 2fr; align-items: start; } }
+  .stack > * + * { margin-top: 12px; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; font-size: 13px; margin: 6px 0; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .log { list-style: none; padding: 0; margin: 6px 0 0; font-size: 13px; }
+  .log li { border-top: 1px solid var(--soft); padding: 4px 0; }
+  .note-q { border-left: 3px solid var(--line); background: var(--fill); padding: 4px 8px; margin: 4px 0; font-size: 13px; }
+  .done { border: 2px solid var(--ink); padding: 8px; }
+  .ovd { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Help escalation</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="op" data-shell="staff">Operator</option>
+        <option value="opown" data-shell="staff">Operator who represents one of the two schools</option>
+        <option value="mod" data-shell="staff">Moderator</option>
+        <option value="ed" data-shell="staff">Editor</option>
+        <option value="adm" data-shell="staff">Administrator</option>
+      </select></label>
+    <label>Assignment
+      <select data-key="asg">
+        <option value="you">Taken by you</option>
+        <option value="un">Unassigned</option>
+        <option value="other">Taken by another operator</option>
+      </select></label>
+    <label>Escalation
+      <select data-key="st">
+        <option value="waiting">Escalated, no reminder yet</option>
+        <option value="reminded">School reminded, still no answer (overdue)</option>
+        <option value="accepted">The school accepted</option>
+        <option value="refused">The school refused</option>
+        <option value="noresp">Recording "no response" (confirmation)</option>
+        <option value="answered">Closed — answered</option>
+        <option value="closed">Closed — no response</option>
+        <option value="withdrawn">Withdrawn by the requesting school</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- No access -->
+  <div class="unavailable" data-when="role:mod role:ed role:adm">
+    <h1>You do not have access to this page</h1>
+    <p>Escalated help requests are handled by operators.</p>
+    <p data-when="role:adm">Administrators see help requests only as counts, on the <a data-to="analytics">analytics page</a>. To act as an operator, grant yourself the role in <a data-to="account-administration">Account administration</a>; the change is logged.</p>
+    <p><a data-to="staff-area">Back to the Staff area</a> <i class="n">9</i></p>
+  </div>
+  <div class="unavailable" data-when="role:opown">
+    <h1>You cannot handle this escalation</h1>
+    <p>It concerns the school you represent.</p>
+    <p><a data-to="work-queue">Back to the work queue</a> <i class="n">8</i></p>
+  </div>
+
+  <div data-when="role:op">
+    <p class="small"><a data-to="work-queue">← Operators' work queue</a></p>
+    <h1>Escalated help request <i class="n">1</i></h1>
+    <p>
+      <span class="label" data-when="mode:on">Live demonstration — Sample</span>
+      <span class="status" data-when="st:waiting st:reminded st:accepted st:refused st:noresp">↑ Escalated</span>
+      <span class="status done" data-when="st:answered">■ Escalation closed — answered</span>
+      <span class="status" data-when="st:closed">■ Closed — no response from the school</span>
+      <span class="status" data-when="st:withdrawn">⊘ Withdrawn — escalation closed</span>
+      <span class="small">· escalated 25 Nov 2026</span>
+      <span class="ovd small" data-when="st:reminded st:noresp">· ⚠ Overdue · waiting 9 days</span> <i class="n">2</i></p>
+
+    <div class="ab" data-when="asg:you st:waiting | asg:you st:reminded | asg:you st:accepted | asg:you st:refused | asg:you st:noresp"><strong>Taken by you</strong> since 25 Nov 2026 <button class="btn" type="button">Release</button> <button class="btn" type="button">Reassign</button> <i class="n">3</i></div>
+    <div class="ab" data-when="asg:un st:waiting | asg:un st:reminded | asg:un st:accepted | asg:un st:refused | asg:un st:noresp"><span>Unassigned. Acting on it takes it for you.</span> <button class="btn" type="button">Take</button> <i class="n">3</i></div>
+    <div class="ab" data-when="asg:other st:waiting | asg:other st:reminded | asg:other st:accepted | asg:other st:refused | asg:other st:noresp"><span>Taken by <strong>[Operator name]</strong>. You can act only after it is reassigned.</span> <button class="btn" type="button">Reassign to me</button> <i class="n">3</i></div>
+
+    <div class="cols">
+      <section class="box">
+        <h2>The request <i class="n">4</i></h2>
+        <dl class="kv">
+          <dt>From</dt><dd><a data-to="school-page">Trường THCS Ví Dụ</a></dd>
+          <dt>To</dt><dd><a data-to="school-page">Trường Mầm non Ví Dụ</a></dd>
+          <dt>About</dt><dd>2. Adapted facilities — implemented (verified) at Trường Mầm non Ví Dụ</dd>
+          <dt>Sent</dt><dd>10 Nov 2026</dd>
+          <dt>Escalated</dt><dd>25 Nov 2026, after 14 days without an answer</dd>
+        </dl>
+        <p class="note-q">[Requesting school's note, up to 1,000 characters]</p>
+        <p class="small muted">The representatives' email addresses are not shown. Escalation is private: it never appears on the feedback board.</p>
+      </section>
+
+      <div class="stack">
+        <!-- Waiting for the school -->
+        <section class="box" data-when="st:waiting st:reminded">
+          <h2>Remind the receiving school <i class="n">5</i></h2>
+          <p class="small">The reminder reaches the school's representative in the notification list and by email. You cannot force an answer; the school can still accept or refuse.</p>
+          <div class="act"><button class="btn primary" type="button">Send a reminder</button></div>
+          <ul class="log" data-when="st:reminded"><li>26 Nov 2026 · reminder sent by [Operator name]</li></ul>
+        </section>
+
+        <!-- School answered -->
+        <section class="box" data-when="st:accepted st:refused">
+          <h2>The school answered <i class="n">6</i></h2>
+          <p data-when="st:accepted"><span class="status done">✓ Accepted</span> <span class="small">27 Nov 2026 — the two representatives received each other's email.</span></p>
+          <p data-when="st:refused"><span class="status">✕ Refused</span> <span class="small">27 Nov 2026</span></p>
+          <p class="small">You were told in your notification list. Record the outcome to close the escalation.</p>
+          <div class="act"><button class="btn primary" type="button">Record outcome: answered</button></div>
+        </section>
+
+        <!-- Outcome: no response -->
+        <section class="box" data-when="st:waiting st:reminded">
+          <h2>Outcome <i class="n">7</i></h2>
+          <p class="small">If the school does not answer, record "no response". There is no fixed delay; the overdue mark after 7 days is a guide.</p>
+          <div class="act"><button class="btn" type="button">Record outcome: no response…</button></div>
+        </section>
+        <section class="box" data-when="st:noresp">
+          <h2>Outcome <i class="n">7</i></h2>
+          <p class="warn">Record <strong>no response</strong>? The help request is closed and the escalation leaves the queue.</p>
+          <div class="act"><button class="btn primary" type="button">Record no response</button> <button class="btn" type="button">Cancel</button></div>
+        </section>
+
+        <!-- Closed -->
+        <div class="done" data-when="st:answered">
+          <p><strong>Escalation closed — answered</strong> on 28 Nov 2026 by [Operator name]. It has left the queue. <i class="n">7</i></p>
+        </div>
+        <div class="done" data-when="st:closed">
+          <p><strong>Closed — no response from the school</strong> on 5 Dec 2026 by [Operator name]. It has left the queue. <i class="n">7</i></p>
+        </div>
+        <div class="done" data-when="st:withdrawn">
+          <p><strong>Withdrawn by the requesting school</strong> on 29 Nov 2026; the escalation is closed and has left the queue. Nothing more to do. <i class="n">10</i></p>
+        </div>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:12px">Operators see other help requests only as counts, on the <a data-to="analytics">analytics page</a>.</p>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>An escalated help request in the operators' queue; handled by operators only. Demonstrator mode: help requests exist only in a live demonstration session; emails go only to team addresses. <strong>Approved layout (DEC-189):</strong> two columns from 768 px, one column at 360 px (desktop-first).</td><td><code>FR-HELP-011, FR-NOTIF-035, DEC-135, FR-HELP-018, NFR-031</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>States in text and symbol; overdue after 7 days in the queue.</td><td><code>FR-ADM-007, NFR-042</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Assignment: acting on an unassigned item takes it; an item taken by another operator is acted on only after reassignment.</td><td><code>FR-ADM-003, FR-ADM-051</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>The request in full — both schools, the group, dates, the note — without the representatives' email addresses; escalation is private, never through the feedback board.</td><td><code>FR-HELP-016, FR-HELP-006, FR-HELP-011, DEC-142</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Remind the receiving school (list and email); the operator cannot force an answer and the school can still accept or refuse. <strong>Approved layout (DEC-189):</strong> the list of reminders sent.</td><td><code>FR-HELP-011, FR-NOTIF-024, DEC-164</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>When the school answers, the operator is told in the list and records <em>answered</em>; on acceptance, the two representatives receive each other's email (not shown here).</td><td><code>FR-HELP-008, FR-HELP-009, DEC-185</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Outcome <em>answered</em> or <em>no response</em>; <em>no response</em> closes the request; no fixed delay, the 7-day overdue mark guides it. The item leaves the queue and the action is logged. <strong>Approved layout (DEC-189):</strong> "answered" is offered only once the school has answered, "no response" only before; a confirmation before "no response".</td><td><code>FR-HELP-011, FR-ADM-002, FR-ADM-040, DEC-164, DEC-185</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>An operator who represents either school does not handle it. <strong>Wording approved, DEC-189.</strong></td><td><code>FR-ADM-005, NFR-019</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Moderators and editors have no access; administrators see help requests as counts only. <strong>Wording approved, DEC-189.</strong></td><td><code>FR-HELP-016, DEC-135, DEC-136, DEC-142</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>The requesting school can withdraw an escalated request: the escalation closes and the item leaves the operators' queue (amends DEC-168 (4)).</td><td><code>DEC-189, DEC-188</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

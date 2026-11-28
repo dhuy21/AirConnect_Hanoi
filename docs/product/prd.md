@@ -2,25 +2,25 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.4 | Product owner | 2026-11-28 |
+| Approved | 1.5 | Product owner | 2026-11-28 |
 
 This document explains what AirConnect Hanoi is, who it serves and what its
 first release contains. It is written for partners (for example UNDP Vietnam
 staff) and for the development team. It adds nothing to the approved product
-documents of baseline 2.0 and their errata (register v2.7); it summarises
-them. The [requirements register](requirements-register.md) (v2.7) is the source of
+documents of baseline 2.0 and their errata (register v2.8); it summarises
+them. The [requirements register](requirements-register.md) (v2.8) is the source of
 truth for every requirement. Each statement here cites the register IDs it
 summarises, in parentheses, for example (FR-MAP-020). Objectives (`BR-`),
 success criteria (`SC-`), constraints (`CON-`) and assumptions (`ASM-`) come
 from [vision and scope](vision-and-scope.md) (v2.0). Decisions (`DEC-`) come
-from the [decision log](decision-log.md) (v2.7, up to DEC-188). Terms
+from the [decision log](decision-log.md) (v2.8, up to DEC-189). Terms
 are used exactly as defined in the [glossary](glossary.md) (v3.0). Roles come
 from [roles and permissions](roles-and-permissions.md) (v2.0). Entities and
 lifecycles are in the [domain model](domain-model.md) (v2.0). If this PRD and
 the register differ, the register is right.
 
 **Tags used in this document.** **MVP**: the main register rows of the story
-have priority *Must*; they are part of the 375 Must rows that make up the MVP.
+have priority *Must*; they are part of the 377 Must rows that make up the MVP.
 **Later**: the main rows are *Should* or *Could* (section 6). In "Key rules",
 a rule that rests only on Should or Could rows is also marked Later.
 
@@ -276,7 +276,7 @@ user class of V&S §3.1.
 ## 3. Modules
 
 The seven modules of the first release (DEC-004, confirmed by DEC-170). The
-number of Must rows per module comes from the register v2.7.
+number of Must rows per module comes from the register v2.8.
 
 ### M1 — Public home (`HOME`, 22 Must rows)
 
@@ -693,7 +693,7 @@ granted on top of *general user*; every person controls their own data
 portals (replaced, DEC-010); two-factor sign-in for staff (NFR-022,
 Deferred).
 
-### 4.2 School records (`SCH`, 23 Must rows)
+### 4.2 School records (`SCH`, 24 Must rows)
 
 **Purpose.** Hold each school's public record and its internal school
 situation. A school record exists independently of any representative
@@ -702,9 +702,9 @@ situation. A school record exists independently of any representative
 | # | User story | Release | Register IDs |
 |---|---|---|---|
 | 1 | As an administrator, I want to create, edit, deactivate and reactivate school records, and change a record directly without review, so that the list stays correct. | MVP | FR-SCH-001, FR-SCH-011, FR-SCH-014 |
-| 2 | As an administrator, I want to load real schools from a spreadsheet template, with validation and a preview of new and duplicate records, so that the platform holds the schools compiled from public sources. | MVP | FR-ADM-027, FR-SCH-027 |
+| 2 | As an administrator, I want to load real schools from a spreadsheet template, with validation and a preview of new and duplicate records (matched by the official school code when recorded), so that the platform holds the schools compiled from public sources. | MVP | FR-ADM-027, FR-SCH-027, FR-SCH-006 |
 | 3 | As an administrator, I want a live demonstration to return a school to *not reported* afterwards, so that no demonstration data stays on a real school. | MVP | FR-SCH-025, FR-SCH-026 |
-| 4 | As an administrator, I want to record the official school code, and record "dân lập" schools as private and multi-level schools as one record per level, so that records match the official list later. | Later | FR-SCH-006, FR-SCH-007, FR-SCH-008 |
+| 4 | As an administrator, I want to record "dân lập" schools as private and multi-level schools as one record per level, so that records match the official list later. | Later | FR-SCH-007, FR-SCH-008 |
 
 **Key rules**
 
@@ -846,7 +846,7 @@ records (DEC-180).
 | Privacy | Privacy notice with controllers, purposes, processors, storage outside Vietnam, retention (including the host's backup retention) and rights. Each consent recorded with date, wording and channel. The data never holds users' health status, birth date, sex or phone number. Image metadata, including location, is removed. No third-party host except the map-tile server. Data requests answered within 15 days. A one-page breach procedure. | NFR-005 to NFR-011 (Must) |
 | Retention | Fixed deletion periods (for example unverified accounts after 7 days; notification items after 12 months; logs after 30 days), applied once real users are admitted. Consent records kept until 1 year after withdrawal or deletion. Deleted users' kept reports show "Former user". Recommendations and analytics computed on display. Other periods decided at the pilot. | NFR-012 to NFR-015, NFR-059, NFR-060 (Must); NFR-016 (Deferred) |
 | Security | Passwords of 8 to at least 64 characters, no composition rules, common and breached passwords refused, stored with a strong one-way hash. Short-lived sign-in sessions (15 minutes, renewed for up to 30 days for general users and 12 hours for staff), never kept in browser storage. Every request checked on the server, and access revoked at once after a password change, role removal, suspension or deletion. Single-use links (48 h verification, 1 h reset, 14 days invitation). Rate limits. Private uploads of limited types and sizes. Safe CSV exports. Standard security headers and encrypted connections only. No secret in the repository. | NFR-017 to NFR-021, NFR-023 to NFR-026 (Must); NFR-022 (Deferred) |
-| Email delivery | A transactional email service from the team's domain, with sender authentication. In demonstrator mode a technical allow-list blocks any address outside the team's list. Bounces and complaints block an address. | NFR-027, NFR-028, NFR-031 (Must); NFR-029, NFR-030 (Should) |
+| Email delivery | A transactional email service from the team's domain, with sender authentication. In demonstrator mode a technical allow-list blocks any address outside the team's list. Bounces and complaints block an address. | NFR-027 to NFR-029, NFR-031 (Must); NFR-030 (Should) |
 | Hosting and operations | A managed host in the Singapore region, on a .org or .com domain controlled by the team; the provider is chosen in an architecture decision record. The platform starts from an empty database. Backups with one restore tested; at most 24 h of data loss; restore within 1 working day. Error and uptime monitoring. Separate environments; production holds no fictitious data, except a labelled sample set in demonstrator mode, never attached to real schools and removable together. A go-live checklist. Automated tests of the core rules on every change. | NFR-032, NFR-033, NFR-035 to NFR-037, NFR-039 (Must); NFR-034, NFR-038, NFR-040 (Should) |
 | Accessibility | Target WCAG 2.2 AA. In every mode: colour is never the only signal; keyboard access, with the school list as alternative to the map; alternative text; contrast criteria 1.4.3 and 1.4.11. | NFR-041, NFR-042 (Must) |
 | Devices and performance | Last two versions of the main browsers and the Zalo and Facebook in-app browsers, from 360 px wide, mobile first. Performance targets ("good" page-speed measures on a mid-range phone over 4G; server responses under 500 ms for 95 % of requests) stay Should and are measured at the pilot. | NFR-043 (Must); NFR-044 (Should) |
@@ -867,9 +867,9 @@ their order will be set in a new roadmap, written after the architecture.
 
 **MVP.** The MVP is the demonstrator with all seven modules M1–M7 and the
 shared capabilities at the Must level of the register: every *Must* /
-*Agreed* row, **375 rows**, is implemented and verified. The MVP matches the
+*Agreed* row, **377 rows**, is implemented and verified. The MVP matches the
 scope of M1–M7 in vision and scope (register "Changes in 2.0" to "Changes in
-2.7", DEC-170 to DEC-188). The few remaining references from Must rows to
+2.8", DEC-170 to DEC-189). The few remaining references from Must rows to
 non-Must rows are conditional ("once built", "only when …"): FR-HELP-010 →
 FR-HELP-012, FR-NOTIF-035 → FR-NOTIF-038, FR-ADM-008 → FR-SUB-032,
 FR-ADM-016 → FR-HBK-012, FR-MAP-011 → FR-MAP-014, NFR-004 → NFR-003 and
@@ -885,16 +885,16 @@ NFR-048 → FR-HBK-005.
 | M6 Personal dashboard (`DASH`) | 21 |
 | M7 School-to-school help (`HELP`) | 17 |
 | Accounts and roles (`ACC`) | 38 |
-| School records (`SCH`) | 23 |
+| School records (`SCH`) | 24 |
 | Air quality (`AQ`) | 21 |
 | Notifications (`NOTIF`) | 40 |
 | Staff tools (`ADM`) | 48 |
-| Non-functional (`NFR`) | 46 |
-| **Total** | **375** |
+| Non-functional (`NFR`) | 47 |
+| **Total** | **377** |
 
 **Later releases**, in this order:
 
-1. **Should rows** (30 rows), for example map filters by level and score
+1. **Should rows** (28 rows), for example map filters by level and score
    range, article search, the operators' first-reply reminders, performance
    targets.
 2. **Could rows** (19 rows), for example the 30-day expiry of help requests,
@@ -989,7 +989,7 @@ The documents leave these points undecided. This PRD does not resolve them.
 
 The points found while updating this PRD to baseline 2.0 were resolved by
 DEC-182 (register v2.1); those found while writing the user flows by
-DEC-183 to DEC-186 (register v2.7). No disagreement is known at this version.
+DEC-183 to DEC-186 (register v2.8). No disagreement is known at this version.
 
 ---
 

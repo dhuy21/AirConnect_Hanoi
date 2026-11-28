@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit log — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Staff screen, desktop-first: filters in one row from 768 px, entries as a table; stacked on phones. */
+  .crumb { font-size: 12px; margin: 0 0 8px; }
+  .flt { display: grid; gap: 8px; margin: 10px 0; }
+  .flt label { font-size: 12px; font-weight: 600; display: block; }
+  .flt input, .flt select { display: block; width: 100%; font: inherit; padding: 5px; border: 1px solid var(--line); background: var(--paper); }
+  .flt .pair { display: flex; gap: 6px; }
+  .flt .act { display: flex; gap: 6px; align-items: end; }
+  @container dev (min-width: 768px) {
+    .flt { grid-template-columns: 1.4fr 1fr 1fr 1.4fr auto; align-items: end; }
+  }
+  .muted-cell { color: var(--muted); }
+  .pager { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; margin-top: 8px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .tbl thead { display: none; }
+  .tbl tr { display: block; border: 1px solid var(--line); padding: 6px 8px; margin-bottom: 6px; }
+  .tbl td { display: block; padding: 1px 0; overflow-wrap: anywhere; }
+  .tbl td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+  @container dev (min-width: 768px) {
+    .tbl thead { display: table-header-group; }
+    .tbl tr { display: table-row; border: 0; padding: 0; margin: 0; }
+    .tbl th, .tbl td { display: table-cell; border-top: 1px solid var(--soft); padding: 5px 8px; text-align: left; vertical-align: top; }
+    .tbl th { font-size: 12px; color: var(--muted); }
+    .tbl td[data-label]::before { content: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Audit log</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+      </select></label>
+    <label>Entries
+      <select data-key="list">
+        <option value="all">Latest entries, no filter</option>
+        <option value="filtered">Filtered: role Administrator, action Account deletion</option>
+        <option value="none">No entry matches the filters</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Other staff roles: no access -->
+  <div class="unavailable" data-when="role:operator role:moderator role:editor">
+    <h1>This page is not available</h1>
+    <p>It belongs to the administrators' section of the Staff area.</p>
+    <p><a class="btn" data-to="staff-area">Back to the Staff area</a> <i class="n">8</i></p>
+  </div>
+
+  <div data-when="role:admin">
+    <p class="crumb"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+    <h1>Audit log <i class="n">1</i></h1>
+    <p class="small">Actions of staff that change data or record a decision. Entries cannot be edited or deleted.</p>
+
+    <!-- Filters -->
+    <form class="flt" aria-label="Filter the audit log">
+      <div><label>Date</label>
+        <span class="pair"><input type="text" value="01/11/2026" aria-label="From"><input type="text" value="28/11/2026" aria-label="To"></span></div>
+      <div><label>Role</label>
+        <select data-when="list:all"><option>Any role</option><option>Editor</option><option>Moderator</option><option>Operator</option><option>Administrator</option></select>
+        <select data-when="list:filtered list:none"><option>Administrator</option><option>Any role</option><option>Editor</option><option>Moderator</option><option>Operator</option><option>Administrator</option></select></div>
+      <div><label>Action</label>
+        <select data-when="list:all"><option>Any action</option><option>Role grant</option><option>Role removal</option><option>Invitation</option><option>Suspension</option><option>Reinstatement</option><option>Account deletion</option><option>School-record change</option><option>Solution-group change</option><option>Review decision</option><option>Report moderation</option><option>Label change</option><option>Featuring</option><option>Status change</option><option>Connection</option><option>Demonstration session</option><option>Export</option><option>Access to a feedback submitter</option><option>Reference-list change</option><option>Station hidden or shown</option><option>Home content change</option><option>Abuse-case outcome</option><option>Sample removal</option></select>
+        <select data-when="list:filtered"><option>Account deletion</option><option>Any action</option><option>Role grant</option><option>Role removal</option><option>Invitation</option><option>Suspension</option><option>Reinstatement</option><option>Account deletion</option><option>School-record change</option><option>Solution-group change</option><option>Review decision</option><option>Report moderation</option><option>Label change</option><option>Featuring</option><option>Status change</option><option>Connection</option><option>Demonstration session</option><option>Export</option><option>Access to a feedback submitter</option><option>Reference-list change</option><option>Station hidden or shown</option><option>Home content change</option><option>Abuse-case outcome</option><option>Sample removal</option></select>
+        <select data-when="list:none"><option>Demonstration session</option><option>Any action</option><option>Role grant</option><option>Role removal</option><option>Invitation</option><option>Suspension</option><option>Reinstatement</option><option>Account deletion</option><option>School-record change</option><option>Solution-group change</option><option>Review decision</option><option>Report moderation</option><option>Label change</option><option>Featuring</option><option>Status change</option><option>Connection</option><option>Demonstration session</option><option>Export</option><option>Access to a feedback submitter</option><option>Reference-list change</option><option>Station hidden or shown</option><option>Home content change</option><option>Abuse-case outcome</option><option>Sample removal</option></select></div>
+      <div><label>Item</label>
+        <span class="pair">
+          <select aria-label="Item type"><option>Any item</option><option>Account</option><option>School</option><option>Solution group</option><option>Group update</option><option>School-record proposal</option><option>School-situation change</option><option>Success story</option><option>Help offer</option><option>Article</option><option>Feedback report</option><option>Contact message</option><option>Abuse case</option><option>Reference-list entry</option><option>Monitoring station</option><option>Home content</option><option>Sample items</option><option>Demonstration session</option><option>Export</option></select>
+          <input type="text" placeholder="Identifier" aria-label="Item identifier">
+        </span></div>
+      <div class="act"><button class="btn primary" type="button">Apply</button><button class="btn" type="button">Clear</button> <i class="n">2</i></div>
+    </form>
+
+    <p class="small"><strong data-when="list:all">1–8 of [412] entries</strong><strong data-when="list:filtered">2 entries</strong><strong data-when="list:none">0 entries</strong> · newest first</p>
+
+    <div class="box" data-when="list:none">
+      <p><strong>No entry matches these filters.</strong> Change the dates or choose "Any" for a filter.</p>
+    </div>
+
+    <table class="tbl" data-when="list:all list:filtered">
+      <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Item</th><th>Details</th><th data-when="mode:on">Session</th></tr></thead>
+      <tbody>
+        <tr data-when="list:all"><td data-label="When">28 Nov 2026, 14:05</td><td data-label="Who">Administrator [#1042]</td><td data-label="Action">Export</td><td data-label="Item">Analytics CSV</td><td data-label="Details">Sep–Nov 2026</td><td data-label="Session" data-when="mode:on" class="muted-cell">—</td></tr>
+        <tr><td data-label="When">28 Nov 2026, 11:20</td><td data-label="Who">Administrator [#1042]</td><td data-label="Action">Account deletion</td><td data-label="Item">Account [#5531]</td><td data-label="Details">Reason: at the person's request <i class="n">4</i></td><td data-label="Session" data-when="mode:on" class="muted-cell">—</td></tr>
+        <tr data-when="list:all"><td data-label="When">27 Nov 2026, 16:02</td><td data-label="Who">Moderator [#2210]</td><td data-label="Action">Review decision</td><td data-label="Item">Group update [#8811] · Trường Tiểu học Ví Dụ</td><td data-label="Details">Approved</td><td data-label="Session" data-when="mode:on">[Session #3]</td></tr>
+        <tr data-when="list:all"><td data-label="When">27 Nov 2026, 10:40</td><td data-label="Who">Deleted account — Operator [#3307] <i class="n">3</i></td><td data-label="Action">Connection</td><td data-label="Item">Feedback report [#311] · connection [#19]</td><td data-label="Details" class="muted-cell">—</td><td data-label="Session" data-when="mode:on" class="muted-cell">—</td></tr>
+        <tr data-when="list:all"><td data-label="When">26 Nov 2026, 15:12</td><td data-label="Who">Administrator [#1050]</td><td data-label="Action">Access to a feedback submitter</td><td data-label="Item">Abuse case [#4] · feedback report [#305] <i class="n">5</i></td><td data-label="Details" class="muted-cell">—</td><td data-label="Session" data-when="mode:on" class="muted-cell">—</td></tr>
+        <tr data-when="list:all"><td data-label="When">26 Nov 2026, 11:05</td><td data-label="Who">Administrator [#1050]</td><td data-label="Action">Abuse-case outcome</td><td data-label="Item">Abuse case [#4]</td><td data-label="Details">Outcome: no action</td><td data-label="Session" data-when="mode:on" class="muted-cell">—</td></tr>
+        <tr data-when="list:all"><td data-label="When">26 Nov 2026, 10:12</td><td data-label="Who">Administrator [#1042]</td><td data-label="Action">Station hidden or shown</td><td data-label="Item">Monitoring station [Station name 4]</td><td data-label="Details">Hidden</td><td data-label="Session" data-when="mode:on" class="muted-cell">—</td></tr>
+        <tr data-when="list:all"><td data-label="When">26 Nov 2026, 09:30</td><td data-label="Who">Administrator [#1042]</td><td data-label="Action">Role grant</td><td data-label="Item">Account [#1042]</td><td data-label="Details">Moderator role, granted to themselves</td><td data-label="Session" data-when="mode:on" class="muted-cell">—</td></tr>
+        <tr data-when="list:filtered"><td data-label="When">14 Nov 2026, 08:47</td><td data-label="Who">Administrator [#1050]</td><td data-label="Action">Account deletion</td><td data-label="Item">Account [#4980]</td><td data-label="Details">Reason: under 16</td><td data-label="Session" data-when="mode:on" class="muted-cell">—</td></tr>
+      </tbody>
+    </table>
+    <div class="pager" data-when="list:all"><button class="btn" type="button" disabled>← Newer</button><span>Page 1 of [69]</span><button class="btn" type="button">Older →</button> <i class="n">6</i></div>
+    <p class="small muted" data-when="mode:on">Entries made inside a demonstration session are kept after "End and delete". <i class="n">7</i></p>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Read-only log of every staff and administrator action that changes data or records a decision, with who, what, when and which item. Only administrators read it; nobody can edit or delete entries, so the page has no edit or delete action. User-written text is never copied: no reasons, notes or report text; no visitor email and no Need / Support identity.</td><td><code>FR-ADM-040, FR-ADM-041, DEC-110, DEC-142</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Filters by date (from – to, day / month / year), role (editor, moderator, operator, administrator), action and item (type and identifier). The action list follows FR-ADM-040 and the domain model, including reference-list changes, stations hidden or shown, home content changes, abuse-case outcomes and sample removals; the item types cover the items staff act on, including the abuse case. <strong>Approved layout (DEC-189):</strong> one row of filters with "Apply" and "Clear"; an empty result shows a short message (<strong>wording approved, DEC-189</strong>).</td><td><code>DEC-185 (4), FR-ADM-040, DEC-189 (7), NFR-049, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>"Who" is the role the action was taken in and an internal identifier, never a name or email; a deleted staff account keeps its role and identifier. A connection is logged as operator, report and connection identifier only. The identifier format is not fixed.</td><td><code>FR-ADM-042, FR-ADM-040, DEC-142, DEC-159</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>An account deletion records its reason as a category, without free text: at the person's request, breach of the platform's rules, under 16, other.</td><td><code>FR-ADM-023, DEC-159, DEC-185 (3)</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>An administrator handling an abuse case raised by a moderator may see the account that submitted a feedback report; that access is logged with the abuse case and the report, and the outcome (no action, account suspended, account deleted) is logged too. Self-granted staff roles are logged too.</td><td><code>FR-FBK-033, DEC-185 (1), DEC-186 (2), DEC-189 (7), FR-ACC-033, DEC-136</code></td></tr>
+      <tr><td><i class="n">6</i></td><td><strong>Approved layout (DEC-189):</strong> newest first, paged; the page size is not fixed.</td><td><code>FR-ADM-041</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Demonstrator mode: entries made inside a demonstration session show the session and are kept by "End and delete", like the session log. <strong>Approved layout (DEC-189):</strong> the "Session" column, shown only in demonstrator mode.</td><td><code>FR-ADM-034, DEC-133</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Operators, moderators and editors have no access. <strong>Wording approved, DEC-189</strong> for an address opened directly.</td><td><code>FR-ADM-041, DEC-135</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first; filters in one row from 768 px; on phones filters stack and each entry is a card.</td><td><code>NFR-043</code></td></tr>
+      <tr><td>—</td><td>Retention of the audit log is decided at the pilot.</td><td><code>NFR-016</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

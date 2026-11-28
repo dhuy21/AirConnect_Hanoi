@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expert review — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl { display: block; font-weight: 600; margin-bottom: 2px; }
+  .field input[type=text], .field input[type=date] { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field:has(.err:not([hidden])) input { border-width: 3px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .err-summary h3 { margin: 0; }
+  .err-summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; margin: 3px 0; }
+
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--soft); }
+  .tbl th { font-size: 12px; color: var(--muted); }
+  @container dev (max-width: 767px) {
+    .tbl thead { display: none; }
+    .tbl tr { display: block; border-top: 1px solid var(--line); padding: 6px 0; }
+    .tbl td { display: block; border: 0; padding: 2px 0; }
+    .tbl td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: 12px; }
+  }
+  /* Layout: the content read-only on the left, the review form on the right from 768 px. */
+  .ed { display: grid; gap: 12px; }
+  .ed-side { display: grid; gap: 12px; align-content: start; }
+  @container dev (min-width: 768px) { .ed { grid-template-columns: 3fr 2fr; align-items: start; } }
+  .preview { border: 1px dashed var(--ink); padding: 6px 10px; font-size: 13px; background: var(--fill); }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Expert review</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="list">Content waiting for a review</option>
+        <option value="empty">Nothing waiting</option>
+        <option value="form">Recording a review</option>
+        <option value="err">Recording — errors</option>
+        <option value="done">Label removed</option>
+        <option value="reviewed">Reviewed content</option>
+        <option value="versions">Versions (read-only)</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="unavailable" data-when="role:editor role:moderator role:operator">
+    <h1>You don't have access to this page</h1>
+    <p>Only administrators record expert reviews. <i class="n">1</i></p>
+    <p><a data-to="staff-area">Back to the Staff area</a></p>
+  </div>
+
+  <div data-when="role:admin">
+    <p class="small"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+
+    <!-- ============ LIST ============ -->
+    <div data-when="st:list st:empty">
+      <h1>Expert review <i class="n">1</i></h1>
+      <p class="small">Content labelled "Draft — not yet reviewed by experts". Record the expert's review to remove the label. <i class="n">2</i></p>
+      <p class="muted" data-when="st:empty">No content is waiting for an expert review.</p>
+      <table class="tbl" data-when="st:list">
+        <thead><tr><th>Content</th><th>Kind</th><th>Last edited</th><th></th></tr></thead>
+        <tbody>
+          <tr><td data-l="Content">Protecting children with asthma on high-pollution days</td><td data-l="Kind">Article (health-related)</td><td data-l="Last edited">24/11/2026</td><td><a href="#">Record a review</a></td></tr>
+          <tr><td data-l="Content">Home infographic</td><td data-l="Kind">Infographic</td><td data-l="Last edited">21/11/2026</td><td><a href="#">Record a review</a></td></tr>
+          <tr><td data-l="Content">Response scenario — level 4 · Bad</td><td data-l="Kind">Guidance text</td><td data-l="Last edited">20/11/2026</td><td><a href="#">Record a review</a></td></tr>
+          <tr><td data-l="Content">Health advice — VN_AQI level 5 · Very bad</td><td data-l="Kind">Guidance text</td><td data-l="Last edited">14/11/2026</td><td><a href="#">Record a review</a></td></tr>
+          <tr><td data-l="Content">Daily recommendation <span class="small">[key 1]</span></td><td data-l="Kind">Guidance text</td><td data-l="Last edited">14/11/2026</td><td><a href="#">Record a review</a></td></tr>
+          <tr data-when="mode:on"><td data-l="Content">Summary of [a real source]</td><td data-l="Kind">Article (research summary)</td><td data-l="Last edited">10/11/2026</td><td><a href="#">Record a review</a></td></tr>
+        </tbody>
+      </table>
+      <p class="small muted" data-when="st:list">Most recently edited first. <i class="n">7</i></p>
+    </div>
+
+    <!-- ============ CONTENT + FORM ============ -->
+    <div data-when="st:form st:err st:done st:reviewed st:versions">
+      <p class="small"><a data-to="expert-review">← Expert review</a></p>
+      <h1>Protecting children with asthma on high-pollution days <i class="n">3</i></h1>
+      <p class="muted">Article · FAQ · health-related · published</p>
+
+      <div class="ok" role="status" data-when="st:done">
+        <p><strong>Label removed.</strong> The article now shows: "Reviewed by [Expert name], [qualification], on 26/11/2026." The change is recorded in the audit log. <i class="n">5</i></p>
+        <p>If an editor changes the article, the label comes back and these details are cleared.</p>
+      </div>
+
+      <div class="ed" data-when="st:form st:err st:done st:reviewed">
+        <article class="box">
+          <p class="small muted">Current version · saved 24/11/2026 by [Editor display name] · <a href="#">Versions (3)</a></p>
+          <h2>Protecting children with asthma on high-pollution days</h2>
+          <p>[Summary]</p>
+          <div class="img" style="height:110px">Body text with illustrations (read-only)</div>
+          <p class="small" style="margin-top:8px">References: [Reference]</p>
+        </article>
+
+        <aside class="ed-side">
+          <form class="box" onsubmit="return false" data-when="st:form st:err">
+            <h2>Record the expert review <i class="n">4</i></h2>
+            <p><span class="label">Draft — not yet reviewed by experts</span></p>
+            <div class="err-summary" role="alert" data-when="st:err">
+              <h3>There is a problem</h3>
+              <ul>
+                <li><a href="#">Enter the expert's qualification</a></li>
+                <li><a href="#">Enter the date the expert agreed to be named</a></li>
+              </ul>
+            </div>
+            <label class="field">
+              <span class="lbl">Expert's name</span>
+              <span class="hint">Shown publicly with the content.</span>
+              <input type="text" value="[Expert name]">
+            </label>
+            <label class="field">
+              <span class="lbl">Qualification</span>
+              <span class="hint">Shown publicly.</span>
+              <span class="err" data-when="st:err">Enter the expert's qualification</span>
+              <input type="text" data-when="st:err">
+              <input type="text" value="[qualification]" data-when="st:form">
+            </label>
+            <label class="field">
+              <span class="lbl">Date the expert agreed to be named</span>
+              <span class="hint">Record only after the expert has agreed to have their name and qualification shown.</span>
+              <span class="err" data-when="st:err">Enter the date the expert agreed to be named</span>
+              <input type="text" placeholder="dd/mm/yyyy" data-when="st:err">
+              <input type="text" value="25/11/2026" data-when="st:form">
+            </label>
+            <label class="field">
+              <span class="lbl">Date of the review</span>
+              <input type="text" value="26/11/2026">
+            </label>
+            <p class="small">Public line: </p>
+            <p class="preview">Reviewed by [Expert name], [qualification], on 26/11/2026.</p>
+            <p style="margin-top:10px"><button class="btn primary" type="submit">Remove the draft label</button></p>
+          </form>
+
+          <section class="box" data-when="st:done st:reviewed">
+            <h2>Expert review</h2>
+            <dl class="small" style="margin:0">
+              <dt><strong>Expert</strong></dt><dd style="margin:0 0 6px">[Expert name], [qualification]</dd>
+              <dt><strong>Agreed to be named</strong></dt><dd style="margin:0 0 6px">25/11/2026</dd>
+              <dt><strong>Reviewed</strong></dt><dd style="margin:0">26/11/2026</dd>
+            </dl>
+            <p class="small muted" style="margin-top:8px">The next edit brings the draft label back. <i class="n">5</i></p>
+          </section>
+        </aside>
+      </div>
+
+      <!-- Versions -->
+      <div data-when="st:versions">
+        <h2>Versions <i class="n">6</i></h2>
+        <p class="small muted">Read-only.</p>
+        <table class="tbl">
+          <thead><tr><th>Saved</th><th>By</th><th>Label at the time</th><th></th></tr></thead>
+          <tbody>
+            <tr><td data-l="Saved">24/11/2026 10:42 · current</td><td data-l="By">[Editor display name]</td><td data-l="Label at the time">Draft — not yet reviewed by experts</td><td><a href="#">View</a></td></tr>
+            <tr><td data-l="Saved">20/11/2026 16:05</td><td data-l="By">[Editor display name]</td><td data-l="Label at the time">Reviewed by [Expert name], 20/11/2026</td><td><a href="#">View</a></td></tr>
+            <tr><td data-l="Saved">12/11/2026 09:30</td><td data-l="By">[Editor display name]</td><td data-l="Label at the time">Draft — not yet reviewed by experts</td><td><a href="#">View</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Only an administrator removes the "Draft — not yet reviewed by experts" label; editors, moderators and operators have no access.</td><td><code>FR-ADM-017, DEC-113, DEC-135, NFR-019</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Content carrying the label: health-related articles, the home infographic and every guidance text (response scenarios, daily-recommendation texts, health advice). In demonstrator mode, summaries of real sources also carry it.</td><td><code>FR-HBK-013, FR-HOME-017, FR-AQ-025, FR-DASH-008, FR-HBK-014, DEC-162</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>The content is shown read-only, as currently saved, with who saved it. Administrators do not edit it.</td><td><code>FR-ADM-016, DEC-136, DEC-162</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>To remove the label, the administrator records the reviewing expert's name and qualification, the date the expert agreed to be named (consent) and the date of the review; all are required. The name, qualification and review date are shown publicly with the content. <strong>Approved layout (DEC-189):</strong> a preview of the public line and the validation wording.</td><td><code>FR-ADM-017, DEC-162, NFR-006, NFR-042</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>After removal the public line replaces the label. Any later edit by an editor brings the label back and clears the expert details; the reviewed text stays in its version. Removing the label is recorded in the audit log.</td><td><code>FR-ADM-017, DEC-168, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Administrators read the previous versions of articles, the infographic and guidance texts, read-only. <strong>Approved layout (DEC-189):</strong> they read them here, since the editing screens are for editors.</td><td><code>FR-ADM-016, DEC-162</code></td></tr>
+      <tr><td><i class="n">7</i></td><td><strong>Approved layout (DEC-189):</strong> one list of all labelled content, most recently edited first, with its kind.</td><td><code>—</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first; the content on the left and the review form on the right from 768 px; at 360 px one column and the list as stacked cards, usable but not optimised.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

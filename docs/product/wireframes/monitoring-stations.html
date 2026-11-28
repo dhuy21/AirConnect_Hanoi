@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring stations — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Staff screen, desktop-first; at 360 px the table becomes stacked cards. */
+  .crumb { font-size: 12px; margin: 0 0 8px; }
+  .narrow { max-width: 1000px; }
+  .msg { border-left: 4px solid var(--line); padding: 6px 10px; margin: 8px 0; }
+  .dlg { border: 2px solid var(--ink); padding: 12px; margin: 12px 0; background: var(--paper); }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; }
+  .act .btn { font-size: 12px; padding: 3px 8px; white-space: nowrap; }
+  .val { font-weight: 700; }
+  .tbl .btn { white-space: nowrap; }
+  tr.old td, tr.hid td { color: var(--muted); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .tbl thead { display: none; }
+  .tbl tr { display: block; border: 1px solid var(--line); padding: 6px 8px; margin-bottom: 6px; }
+  .tbl td { display: block; padding: 1px 0; overflow-wrap: anywhere; }
+  .tbl td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+  @container dev (min-width: 768px) {
+    .tbl thead { display: table-header-group; }
+    .tbl tr { display: table-row; border: 0; padding: 0; margin: 0; }
+    .tbl th, .tbl td { display: table-cell; border-top: 1px solid var(--soft); padding: 5px 8px; text-align: left; vertical-align: top; }
+    .tbl th { font-size: 12px; color: var(--muted); }
+    .tbl td[data-label]::before { content: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Monitoring stations</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+      </select></label>
+    <label>Step
+      <select data-key="step">
+        <option value="list">Stations with latest data</option>
+        <option value="hide">Hide: confirmation</option>
+        <option value="hidden">Station hidden</option>
+        <option value="show">Show again: confirmation</option>
+        <option value="shown">Station shown again</option>
+        <option value="none">No station yet</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Other staff roles: no access -->
+  <div class="unavailable" data-when="role:operator role:moderator role:editor">
+    <h1>This page is not available</h1>
+    <p>It belongs to the administrators' section of the Staff area.</p>
+    <p><a class="btn" data-to="staff-area">Back to the Staff area</a> <i class="n">7</i></p>
+  </div>
+
+  <div class="narrow" data-when="role:admin">
+    <p class="crumb"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+    <h1>Monitoring stations <i class="n">1</i></h1>
+    <p class="small">Stations come from the air-quality source and cannot be added or edited here. You can hide a faulty station and show it again later; each time, schools' nearest stations are recomputed.</p>
+
+    <p class="msg" data-when="step:hidden" role="status">✓ [Station name 4] is hidden. Nearest stations of schools have been recomputed. <i class="n">6</i></p>
+    <p class="msg" data-when="step:shown" role="status">✓ [Station name 6] is shown again. Nearest stations of schools have been recomputed.</p>
+
+    <!-- Hide confirmation -->
+    <section class="dlg" role="dialog" aria-label="Hide a station" data-when="step:hide">
+      <h2>Hide [Station name 4]? <i class="n">5</i></h2>
+      <p>It will leave the public station lists and cannot be the headline station. Every school's nearest station will be recomputed among the other stations. You can show it again later.</p>
+      <div class="act">
+        <button class="btn primary" type="button">Hide station</button>
+        <button class="btn" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <!-- Show-again confirmation -->
+    <section class="dlg" role="dialog" aria-label="Show a station again" data-when="step:show">
+      <h2>Show [Station name 6] again? <i class="n">5</i></h2>
+      <p>It will return to the public station lists and can be the headline station again. Every school's nearest station will be recomputed with it.</p>
+      <div class="act">
+        <button class="btn primary" type="button">Show station</button>
+        <button class="btn" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <!-- Empty -->
+    <div class="box" data-when="step:none">
+      <p><strong>No station yet.</strong></p>
+      <p class="small">Stations appear after the first successful air-quality fetch. See the <a data-to="status-page">status page</a>. <i class="n">8</i></p>
+    </div>
+
+    <!-- List -->
+    <section data-when="step:list step:hide step:hidden step:show step:shown">
+      <p class="small"><strong>14 stations</strong> · hourly values · times in Hanoi time <i class="n">2</i></p>
+      <table class="tbl">
+        <thead><tr><th>Station</th><th>Type</th><th>Latest value</th><th>Measured</th><th>State</th><th></th></tr></thead>
+        <tbody>
+          <tr><td data-label="Station"><strong>[Station name 1]</strong></td><td data-label="Type">Reference station</td><td data-label="Latest value"><span class="val">162</span> US AQI — AQICN · Unhealthy (4th of 6 levels)</td><td data-label="Measured">28 Nov 2026, 21:00</td><td data-label="State"><span class="status">✓ Up to date</span></td><td><button class="btn" type="button">Hide</button></td></tr>
+          <tr><td data-label="Station"><strong>[Station name 2]</strong></td><td data-label="Type">Sensor</td><td data-label="Latest value"><span class="val">118</span> US AQI — AQICN · Unhealthy for sensitive groups (3rd of 6 levels)</td><td data-label="Measured">28 Nov 2026, 21:00</td><td data-label="State"><span class="status">✓ Up to date</span></td><td><button class="btn" type="button">Hide</button></td></tr>
+          <tr class="old"><td data-label="Station"><strong>[Station name 3]</strong></td><td data-label="Type">Community station</td><td data-label="Latest value"><span class="val">97</span> US AQI — AQICN</td><td data-label="Measured">28 Nov 2026, 15:00</td><td data-label="State"><span class="status">◷ Out of date (older than 2 h)</span> <i class="n">3</i></td><td><button class="btn" type="button">Hide</button></td></tr>
+          <tr data-when="step:list step:hide step:show step:shown"><td data-label="Station"><strong>[Station name 4]</strong></td><td data-label="Type">Sensor</td><td data-label="Latest value"><span class="val">999</span> US AQI — AQICN · Hazardous (6th of 6 levels)</td><td data-label="Measured">28 Nov 2026, 21:00</td><td data-label="State"><span class="status">✓ Up to date</span></td><td><button class="btn" type="button">Hide</button></td></tr>
+          <tr class="old"><td data-label="Station"><strong>[Station name 5]</strong></td><td data-label="Type">Sensor</td><td data-label="Latest value">No recent data</td><td data-label="Measured">—</td><td data-label="State"><span class="status none">– No recent data</span></td><td><button class="btn" type="button">Hide</button></td></tr>
+          <tr class="hid" data-when="step:hidden"><td data-label="Station"><strong>[Station name 4]</strong></td><td data-label="Type">Sensor</td><td data-label="Latest value"><span class="val">999</span> US AQI — AQICN</td><td data-label="Measured">28 Nov 2026, 21:00</td><td data-label="State"><span class="status none">⊘ Hidden 28 Nov 2026</span> <i class="n">4</i></td><td><button class="btn" type="button">Show again</button></td></tr>
+          <tr class="hid" data-when="step:list step:hide step:hidden step:show"><td data-label="Station"><strong>[Station name 6]</strong></td><td data-label="Type">Community station</td><td data-label="Latest value"><span class="val">41</span> US AQI — AQICN</td><td data-label="Measured">28 Nov 2026, 21:00</td><td data-label="State"><span class="status none">⊘ Hidden 12 Nov 2026</span></td><td><button class="btn" type="button">Show again</button></td></tr>
+          <tr data-when="step:shown"><td data-label="Station"><strong>[Station name 6]</strong></td><td data-label="Type">Community station</td><td data-label="Latest value"><span class="val">41</span> US AQI — AQICN · Good (1st of 6 levels)</td><td data-label="Measured">28 Nov 2026, 21:00</td><td data-label="State"><span class="status">✓ Up to date</span></td><td><button class="btn" type="button">Hide</button></td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">… 8 more stations</p>
+      <p class="small muted">Air quality: World Air Quality Index project (aqicn.org) and [originating agency].</p>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Stations come from the data source; nobody adds or edits them. An administrator can only hide a faulty station and show it again; each time, schools' nearest stations are recomputed. Hiding and showing are logged.</td><td><code>FR-ADM-032, DEC-189 (6), FR-AQ-016, DEC-112, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Each station with its name, type (reference station, sensor, community station) and latest hourly value with source, index, level in words and position, and time of measurement in Hanoi time. Values from the interim source are US AQI, labelled "US AQI — AQICN", never converted or combined. Attribution shown with the data. <strong>Approved layout (DEC-189):</strong> one table, out-of-date and hidden stations kept in it; on phones each station is a card.</td><td><code>FR-AQ-008, FR-AQ-014, FR-AQ-003, FR-AQ-004, FR-AQ-005, FR-AQ-006, FR-AQ-012, NFR-049</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>A value older than 2 hours is out of date: greyed, with its time, without level; "No recent data" when the station has none. States are written in text and symbol (✓, ◷, –, ⊘), not colour alone.</td><td><code>FR-AQ-020, FR-AQ-021, NFR-042</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>A hidden station stays listed here, marked hidden with its date, with "Show again". While hidden it leaves the public station lists (home, school pages) and cannot be the headline station.</td><td><code>FR-ADM-032, DEC-189 (6), FR-AQ-019</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Confirmations before hiding and before showing again, stating the public effect and that nearest stations will be recomputed. <strong>Approved layout (DEC-189):</strong> the confirmations.</td><td><code>FR-ADM-032, DEC-189 (6), FR-AQ-016, FR-AQ-019</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>After hiding or showing, every school gets the nearest visible station, with its distance; the 10 km warning then applies as usual.</td><td><code>FR-AQ-016, FR-AQ-014, FR-AQ-015, DEC-158 (2)</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Only administrators hide and show stations; operators, moderators and editors have no access to this page. <strong>Wording approved, DEC-189</strong> for an address opened directly.</td><td><code>FR-ADM-032, FR-ADM-001, DEC-135, DEC-136</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Before the first fetch there is no station. <strong>Wording approved, DEC-189</strong> for the empty state, with a link to the status page.</td><td><code>FR-ADM-048, DEC-183 (5)</code></td></tr>
+      <tr><td>—</td><td>No demonstrator-mode difference: real data only, never sample values.</td><td><code>FR-AQ-021, FR-ADM-039</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first, one column at most 1000 px wide; at 360 px the table becomes stacked cards.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

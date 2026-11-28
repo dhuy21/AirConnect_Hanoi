@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Difficulty report follow-up — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Desktop-first: report and school contacts on the left, follow-up log on the right from 768 px. */
+  .s-main { overflow-wrap: anywhere; }
+  .ab { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; border: 1px solid var(--line); background: var(--fill); padding: 8px 10px; font-size: 13px; margin: 8px 0 12px; }
+  .cols { display: grid; gap: 12px; }
+  @container dev (min-width: 768px) { .cols { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .stack > * + * { margin-top: 12px; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; font-size: 13px; margin: 6px 0; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; }
+  .f { display: grid; gap: 6px; font-size: 13px; }
+  .f textarea { display: block; width: 100%; height: 60px; font: inherit; }
+  .opts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .log { list-style: none; padding: 0; margin: 6px 0 0; font-size: 13px; }
+  .log li { border-top: 1px solid var(--soft); padding: 4px 0; }
+  .err { font-weight: 700; }
+  .ovd { font-weight: 700; }
+  .done { border: 2px solid var(--ink); padding: 8px; }
+  .note-q { border-left: 3px solid var(--line); background: var(--fill); padding: 4px 8px; margin: 4px 0; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Difficulty report follow-up</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="op" data-shell="staff">Operator</option>
+        <option value="opown" data-shell="staff">Operator who represents this school</option>
+        <option value="mod" data-shell="staff">Moderator</option>
+        <option value="ed" data-shell="staff">Editor</option>
+        <option value="adm" data-shell="staff">Administrator</option>
+      </select></label>
+    <label>Assignment
+      <select data-key="asg">
+        <option value="you">Taken by you</option>
+        <option value="un">Unassigned</option>
+        <option value="other">Taken by another operator</option>
+      </select></label>
+    <label>Follow-up
+      <select data-key="st">
+        <option value="open">Open</option>
+        <option value="err">Open, saving without a note (error)</option>
+        <option value="contacted">Contacted</option>
+        <option value="closed">Closed</option>
+        <option value="reopened">Reopened after the group update was resent</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+<form class="scope" onsubmit="return false"><!-- one form per frame keeps radio groups apart -->
+  <!-- No access -->
+  <div class="unavailable" data-when="role:mod role:ed role:adm">
+    <h1>You do not have access to this page</h1>
+    <p>Following up difficulty reports belongs to operators.</p>
+    <p data-when="role:mod">Moderators see a difficulty report with its group update in <a data-to="review-item">Review item</a>.</p>
+    <p data-when="role:adm">Administrators see difficulty reports only as counts, on the <a data-to="analytics">analytics page</a>.</p>
+    <p><a data-to="staff-area">Back to the Staff area</a> <i class="n">9</i></p>
+  </div>
+  <div class="unavailable" data-when="role:opown">
+    <h1>You cannot handle this difficulty report</h1>
+    <p>It comes from the school you represent.</p>
+    <p><a data-to="work-queue">Back to the work queue</a> <i class="n">8</i></p>
+  </div>
+
+  <div data-when="role:op">
+    <p class="small"><a data-to="work-queue">← Operators' work queue</a></p>
+    <h1>Difficulty report <i class="n">1</i></h1>
+    <p><a data-to="school-page">Trường Tiểu học Ví Dụ</a> · group <strong>4. Periodic respiratory check-ups</strong>
+      <span class="label" data-when="mode:on">Live demonstration — Sample</span></p>
+    <p>
+      <span class="status" data-when="st:open st:err st:reopened">● Open</span>
+      <span class="status" data-when="st:contacted">◐ Contacted</span>
+      <span class="status done" data-when="st:closed">■ Closed</span>
+      <span class="small">· arrived 20 Nov 2026, when the submission was sent</span>
+      <span class="ovd small" data-when="st:open st:err st:contacted">· ⚠ Overdue · waiting 8 days</span> <i class="n">2</i></p>
+
+    <div class="ab" data-when="asg:you st:open | asg:you st:err | asg:you st:contacted | asg:you st:reopened"><strong>Taken by you</strong> since 21 Nov 2026 <button class="btn" type="button">Release</button> <button class="btn" type="button">Reassign</button> <i class="n">3</i></div>
+    <div class="ab" data-when="asg:un st:open | asg:un st:err | asg:un st:contacted | asg:un st:reopened"><span>Unassigned. Saving a note takes it for you.</span> <button class="btn" type="button">Take</button> <i class="n">3</i></div>
+    <div class="ab" data-when="asg:other st:open | asg:other st:err | asg:other st:contacted | asg:other st:reopened"><span>Taken by <strong>[Operator name]</strong>. You can act only after it is reassigned.</span> <button class="btn" type="button">Reassign to me</button> <i class="n">3</i></div>
+
+    <p class="note-q" data-when="st:reopened">Reopened on 30 Nov 2026: the representative resent the group update with changes, and the report below was updated. It is a new item in the operators' queue. <i class="n">7</i></p>
+
+    <div class="cols">
+      <div class="stack">
+        <section class="box">
+          <h2>What the school reported <i class="n">4</i></h2>
+          <dl class="kv">
+            <dt>Group update</dt><dd>stated <strong>not yet implemented</strong></dd>
+            <dt>Categories</dt><dd>Finance · Facilities</dd>
+          </dl>
+          <p>[Optional description]</p>
+          <p class="small muted">Never public. Visible to operators, moderators and the school's representative. The review of the group update does not change this report.</p>
+        </section>
+        <section class="box">
+          <h2>Contact the school <i class="n">5</i></h2>
+          <p class="small">Contact happens outside the platform, through the school's public contacts.</p>
+          <dl class="kv">
+            <dt>General email</dt><dd>[school general email]</dd>
+            <dt>Phone</dt><dd>[school phone]</dd>
+          </dl>
+          <p class="small"><a data-to="school-page">School page</a></p>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="box" data-when="st:open st:err st:contacted st:reopened">
+          <h2>Record the follow-up <i class="n">6</i></h2>
+          <div class="f">
+            <fieldset class="opts" style="border:0;padding:0;margin:0"><legend class="small">State</legend>
+              <label data-when="st:open st:err st:reopened"><input type="radio" name="s" checked> Keep open</label>
+              <label data-when="st:open st:err st:reopened"><input type="radio" name="s"> Contacted</label>
+              <label data-when="st:contacted"><input type="radio" name="s"> Keep contacted</label>
+              <label><input type="radio" name="s"> Closed</label></fieldset>
+            <p class="err" data-when="st:err">✕ Write a note: every change is recorded with a dated note.</p>
+            <label>Note (required)<textarea></textarea></label>
+            <div class="act"><button class="btn primary" type="button">Save</button></div>
+          </div>
+        </section>
+
+        <div class="done" data-when="st:closed">
+          <p><strong>■ Closed</strong> on 28 Nov 2026. It has left the queue. <i class="n">7</i></p>
+          <p class="small">It reopens if the representative resends the group update with changes.</p>
+        </div>
+
+        <section class="box">
+          <h2>Follow-up log</h2>
+          <ul class="log">
+            <li data-when="st:reopened">30 Nov 2026 · System · Reopened: group update resent with changes</li>
+            <li data-when="st:closed st:reopened">28 Nov 2026 · [Operator name] · <strong>Closed</strong> · [note]</li>
+            <li data-when="st:contacted st:closed st:reopened">24 Nov 2026 · [Operator name] · <strong>Contacted</strong> · [note]</li>
+            <li data-when="st:open st:err">21 Nov 2026 · [Operator name] · [note]</li>
+            <li class="muted">20 Nov 2026 · Arrived with the submission · <strong>Open</strong></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</form>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Operators follow up a school's difficulty report: open, contacted, closed, with a dated log of notes. The duty belongs to operators only. Demonstrator mode: difficulty reports exist only in a live demonstration session, labelled, and are deleted at its end. <strong>Approved layout (DEC-189):</strong> two columns from 768 px, one column at 360 px (desktop-first).</td><td><code>FR-SUB-021, FR-ADM-011, DEC-135, FR-SUB-034, FR-ADM-036</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>State in text and symbol; it reached operators when the submission was sent, before review; overdue after 7 days waiting.</td><td><code>FR-SUB-022, FR-ADM-007, NFR-042</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Assignment: acting on an unassigned item takes it; an item taken by another operator is acted on only after reassignment.</td><td><code>FR-ADM-003, FR-ADM-051</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Categories (from the managed list), optional description, group and school; never public; it stays with operators whatever the review decides.</td><td><code>FR-SUB-019, FR-SUB-020, FR-SUB-022, FR-ADM-031</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Operators contact the school outside the platform, through its public contacts (general email and phone, when recorded).</td><td><code>FR-SCH-021, FR-SCH-022, DEC-185</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Record <em>contacted</em> with a dated note, close with a note, or close directly from open. <strong>Approved layout (DEC-189):</strong> one form: state choice plus a required note, which also allows a note without a state change; error when the note is missing.</td><td><code>FR-SUB-021, DEC-165</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Closing makes the item leave the queue and is logged. Resending the group update with changes updates the report and reopens a closed one, which creates a new queue item.</td><td><code>FR-ADM-002, FR-ADM-040, FR-SUB-022, DEC-185, DEC-189</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>An operator who represents the school does not handle it. <strong>Wording approved, DEC-189.</strong></td><td><code>FR-ADM-005, NFR-019</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Moderators view difficulty reports with the group update (Review item) but do not record follow-up; administrators see counts only, on the analytics page; editors have no access. <strong>Wording approved, DEC-189.</strong></td><td><code>FR-SUB-020, FR-ADM-044, DEC-139</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

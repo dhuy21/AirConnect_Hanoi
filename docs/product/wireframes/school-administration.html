@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School administration — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl, fieldset.field > legend { display: block; font-weight: 600; margin-bottom: 2px; padding: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  .field input[type=email], .field input[type=text], .field select, .field textarea { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field textarea { min-height: 56px; }
+  .field:has(.err:not([hidden])) :is(input, select, textarea) { border-width: 3px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .err-summary h3 { margin: 0; }
+  .err-summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .confirm { border: 2px dashed var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .refused { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; margin: 3px 0; }
+  .rowc { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .two { display: grid; gap: 0 12px; grid-template-columns: 1fr 1fr; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  ul.tight { margin: 4px 0 8px; padding-left: 18px; }
+
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--soft); }
+  .tbl th { font-size: 12px; color: var(--muted); }
+  @container dev (max-width: 767px) {
+    .tbl thead { display: none; }
+    .tbl tr { display: block; border-top: 1px solid var(--line); padding: 6px 0; }
+    .tbl td { display: block; border: 0; padding: 2px 0; }
+    .tbl td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: 12px; }
+  }
+  .search { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+  .search .field { flex: 1 1 220px; margin: 0; }
+
+  /* Layout: one column on phones; from 768 px the school record on the left,
+     the representative and invitation on the right. */
+  .sa { display: grid; gap: 12px; }
+  .sa-side { display: grid; gap: 12px; align-content: start; }
+  @container dev (min-width: 768px) { .sa { grid-template-columns: 1fr 1fr; align-items: start; } }
+  dl.data { margin: 0; }
+  dl.data dt { font-weight: 600; margin-top: 8px; font-size: 13px; }
+  dl.data dd { margin: 0; }
+  .head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; }
+  .wf-na { border: 2px dashed var(--note); color: var(--note); padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>School administration</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="adminrep" data-shell="staff">Administrator who represents this school</option>
+        <option value="editor" data-shell="staff">Editor</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+      </select></label>
+    <label>Page
+      <select data-key="page">
+        <option value="record">School record</option>
+        <option value="list">School list</option>
+        <option value="add">Add a school</option>
+        <option value="edit">Edit the record</option>
+        <option value="err">Edit — validation errors</option>
+        <option value="deact">Deactivate — confirmation</option>
+        <option value="deacted">Deactivated</option>
+        <option value="react">Reactivated</option>
+      </select></label>
+    <label>Representative and invitation
+      <select data-key="inv">
+        <option value="none">No representative, no invitation</option>
+        <option value="form">Confirmation and invitation form</option>
+        <option value="formerr">Form — errors</option>
+        <option value="limit">Sending refused — daily limit</option>
+        <option value="pending">Invitation pending</option>
+        <option value="resent">Invitation resent</option>
+        <option value="revoke">Revoke — confirmation</option>
+        <option value="revoked">Invitation revoked</option>
+        <option value="expired">Invitation expired</option>
+        <option value="rep">School has a representative</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="unavailable" data-when="role:editor role:moderator role:operator">
+    <h1>You don't have access to this page</h1>
+    <p>Only administrators manage school records and representative invitations. <i class="n">1</i></p>
+    <p><a data-to="staff-area">Back to the Staff area</a></p>
+  </div>
+
+  <div data-when="role:admin role:adminrep">
+    <p class="small"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+
+    <!-- ============ SCHOOL LIST ============ -->
+    <div data-when="page:list">
+      <div class="head">
+        <h1>Schools <i class="n">2</i></h1>
+        <div class="actions"><a class="btn primary" data-to="school-administration">Add a school</a> <a class="btn" data-to="school-import">Import from a spreadsheet</a></div>
+      </div>
+      <form class="search" onsubmit="return false">
+        <label class="field"><span class="lbl">Search by name</span><input type="text"></label>
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <table class="tbl">
+        <thead><tr><th>School</th><th>Level</th><th>Ward / commune</th><th>Record</th><th>Representative</th></tr></thead>
+        <tbody>
+          <tr><td data-l="School"><a data-to="school-administration">Trường THCS Ví Dụ</a></td><td data-l="Level">Lower-secondary</td><td data-l="Ward / commune">Phường Ví Dụ</td><td data-l="Record">✓ Active</td><td data-l="Representative">✓ Has a representative</td></tr>
+          <tr><td data-l="School"><a data-to="school-administration">Trường THPT Ví Dụ</a></td><td data-l="Level">Upper-secondary</td><td data-l="Ward / commune">Phường Ví Dụ</td><td data-l="Record">✓ Active</td><td data-l="Representative">○ Invitation pending</td></tr>
+          <tr><td data-l="School"><a data-to="school-administration">Trường Tiểu học Ví Dụ</a></td><td data-l="Level">Primary</td><td data-l="Ward / commune">Phường Ví Dụ</td><td data-l="Record">✓ Active</td><td data-l="Representative">– None</td></tr>
+          <tr><td data-l="School"><a data-to="school-administration">Trường Tiểu học Mẫu</a></td><td data-l="Level">Primary</td><td data-l="Ward / commune">Xã Mẫu</td><td data-l="Record">⊘ Deactivated</td><td data-l="Representative">– None</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">Sorted A→Z in Vietnamese order.</p>
+    </div>
+
+    <!-- ============ RECORD, EDIT, ADD ============ -->
+    <div data-when="page:record page:add page:edit page:err page:deact page:deacted page:react">
+      <p class="small"><a data-to="school-administration">← Schools</a></p>
+      <h1><span data-when="page:add">Add a school</span><span data-when="page:record page:edit page:err page:deact page:deacted page:react">Trường THPT Ví Dụ</span> <i class="n">3</i></h1>
+      <p class="muted" data-when="page:record page:edit page:err page:deact page:react">
+        ✓ Active · <span data-when="inv:rep | role:adminrep">participating since 05/10/2026</span><span data-when="role:admin inv:none inv:form inv:formerr inv:limit inv:pending inv:resent inv:revoke inv:revoked inv:expired">not participating (no invitation accepted yet)</span> · <a data-to="school-page">Public page</a>
+      </p>
+      <p class="muted" data-when="page:deacted">⊘ Deactivated on 28/11/2026</p>
+      <p data-when="mode:on" class="warn">Demonstrator mode: every school is a real school with public information only. The invitation is hidden: the school-representative role is held only inside a <a data-to="demonstration-session">demonstration session</a>. <i class="n">11</i></p>
+
+      <div class="ok" role="status" data-when="page:react">The school is reactivated: it is back on the map, its representative can use "My school" again and users' links are active again. Its revoked invitation and withdrawn help requests stay as they are. The change is logged. <i class="n">5</i></div>
+      <div class="ok" role="status" data-when="page:deacted">The school is deactivated. The change is logged. <i class="n">5</i></div>
+
+      <div class="sa">
+        <!-- Record -->
+        <div>
+          <section class="box" data-when="page:record page:deact page:deacted page:react">
+            <div class="head"><h2>School record</h2><button class="btn" type="button" data-when="role:admin page:record page:react">Edit</button></div>
+            <p class="small" data-when="role:adminrep"><strong>You represent this school</strong>, so you cannot edit its record directly. Propose the change from <a data-to="school-record-proposal-form">My school</a>; a moderator reviews it. <i class="n">4</i></p>
+            <dl class="data">
+              <dt>Official name</dt><dd>Trường THPT Ví Dụ</dd>
+              <dt>Address</dt><dd>45 Example Street, Phường Ví Dụ, Hà Nội</dd>
+              <dt>Ward / commune</dt><dd>Phường Ví Dụ</dd>
+              <dt>Level · ownership</dt><dd>Upper-secondary (THPT) · Public (công lập)</dd>
+              <dt>Location</dt><dd>21.0[xxx], 105.8[xxx]</dd>
+              <dt>General email · phone</dt><dd>[school general email] · [school phone]</dd>
+              <dt>Official school code (mã trường)</dt><dd>[school code]</dd>
+              <dt>Source</dt><dd>[Public source the record was compiled from]</dd>
+            </dl>
+          </section>
+
+          <form class="box" onsubmit="return false" data-when="page:add page:edit page:err">
+            <h2 data-when="page:add">New school record</h2>
+            <h2 data-when="page:edit page:err">Edit the record</h2>
+            <p class="small muted">Saved directly, without review. Logged.</p>
+            <div class="err-summary" role="alert" data-when="page:err">
+              <h3>There is a problem</h3>
+              <ul><li><a href="#">Enter the official name</a></li><li><a href="#">Enter the source of the record</a></li></ul>
+            </div>
+            <label class="field"><span class="lbl">Official name</span><span class="hint">In its Vietnamese form.</span>
+              <span class="err" data-when="page:err">Enter the official name</span>
+              <input type="text" data-when="page:add page:err"><input type="text" value="Trường THPT Ví Dụ" data-when="page:edit"></label>
+            <label class="field"><span class="lbl">Full address</span>
+              <input type="text" data-when="page:add"><input type="text" value="45 Example Street, Phường Ví Dụ, Hà Nội" data-when="page:edit page:err"></label>
+            <label class="field"><span class="lbl">Ward / commune</span><span class="hint">One of Hanoi's 126 wards and communes.</span>
+              <select><option>Phường Ví Dụ</option><option>Xã Mẫu</option><option>[…]</option></select></label>
+            <fieldset class="field"><legend>Level</legend>
+              <div class="rowc"><label class="choice"><input type="radio" name="l"> Primary (tiểu học)</label><label class="choice"><input type="radio" name="l"> Lower-secondary (THCS)</label><label class="choice"><input type="radio" name="l" data-when="page:add"><input type="radio" name="l2" checked data-when="page:edit page:err"> Upper-secondary (THPT)</label></div></fieldset>
+            <fieldset class="field"><legend>Ownership</legend>
+              <div class="rowc"><label class="choice"><input type="radio" name="o" data-when="page:add"><input type="radio" name="o2" checked data-when="page:edit page:err"> Public (công lập)</label><label class="choice"><input type="radio" name="o"> Private (tư thục)</label><label class="choice"><input type="radio" name="o"> International (quốc tế)</label></div></fieldset>
+            <div class="two">
+              <label class="field"><span class="lbl">Latitude</span><input type="text"></label>
+              <label class="field"><span class="lbl">Longitude</span><input type="text"></label>
+            </div>
+            <label class="field"><span class="lbl">General email (optional)</span><span class="hint">Only if the school publishes it; never a person's address. It never receives notifications.</span><input type="email"></label>
+            <label class="field"><span class="lbl">Phone (optional)</span><span class="hint">Only if the school publishes it; never a person's number.</span><input type="text"></label>
+            <label class="field"><span class="lbl">Official school code (mã trường) (optional)</span><span class="hint">Unique: no two schools can have the same code. Used to find duplicates when importing.</span><input type="text"></label>
+            <label class="field"><span class="lbl">Source</span><span class="hint">The publicly available source of this record.</span>
+              <span class="err" data-when="page:err">Enter the source of the record</span>
+              <input type="text"></label>
+            <div class="actions">
+              <button class="btn primary" type="submit" data-when="page:add">Add the school</button>
+              <button class="btn primary" type="submit" data-when="page:edit page:err">Save</button>
+              <button class="btn" type="button">Cancel</button>
+            </div>
+          </form>
+
+          <!-- Deactivate / reactivate -->
+          <section class="box" data-when="page:record page:react" style="margin-top:12px">
+            <h2>Deactivate <i class="n">5</i></h2>
+            <button class="btn" type="button">Deactivate this school…</button>
+          </section>
+          <div class="confirm" data-when="page:deact" style="margin-top:12px">
+            <h2>Deactivate Trường THPT Ví Dụ? <i class="n">5</i></h2>
+            <ul class="tight">
+              <li>it disappears from the map, and its page shows "This content is no longer available";</li>
+              <li>its submissions are kept;</li>
+              <li>its representative keeps the role but cannot use "My school";</li>
+              <li>its pending invitation is revoked and its pending help requests are withdrawn;</li>
+              <li>users' links to it become inactive.</li>
+            </ul>
+            <p class="small">You can reactivate it later.</p>
+            <div class="actions"><button class="btn primary" type="button">Deactivate</button> <button class="btn" type="button">Cancel</button></div>
+          </div>
+          <section class="box" data-when="page:deacted" style="margin-top:12px">
+            <h2>Reactivate <i class="n">5</i></h2>
+            <p class="small">Reactivation restores the representative's access and users' links.</p>
+            <button class="btn primary" type="button">Reactivate this school</button>
+          </section>
+        </div>
+
+        <!-- ============ REPRESENTATIVE AND INVITATION ============ -->
+        <div class="sa-side" data-when="page:record page:edit page:err page:deact page:react page:deacted">
+          <section class="box">
+            <h2>Representative <i class="n">6</i></h2>
+            <div data-when="role:admin inv:rep page:record page:edit page:err page:deact page:react | role:admin page:deacted inv:rep">
+              <p><strong>Hoa</strong> · hoa.le@example.com<br><span class="small">Since 05/10/2026, through an accepted invitation</span></p>
+              <p class="small">To change the representative, first remove the role in <a data-to="account-administration">Account administration</a>, then invite the new person.</p>
+            </div>
+            <div data-when="role:adminrep">
+              <p><strong>You</strong> · quan.pham@example.com<br><span class="small">Since 05/10/2026</span></p>
+            </div>
+            <p data-when="role:admin inv:none inv:form inv:formerr inv:limit inv:pending inv:resent inv:revoke inv:revoked inv:expired">– None</p>
+            <p class="small" data-when="page:deacted inv:rep | page:deacted role:adminrep">The school is deactivated: the representative keeps the role but cannot use "My school" until it is reactivated.</p>
+          </section>
+
+          <!-- Deactivated school: no invitation -->
+          <section class="box" data-when="role:admin mode:off page:deacted inv:none inv:form inv:formerr inv:limit inv:pending inv:resent inv:revoke inv:revoked inv:expired">
+            <h2>Invitation <i class="n">7</i></h2>
+            <p data-when="inv:pending inv:resent inv:revoke inv:revoked"><span class="status none">⊘ Revoked</span> <span class="small">28/11/2026 · the school was deactivated</span></p>
+            <p class="small">Reactivate the school to invite a representative.</p>
+          </section>
+
+          <section class="box" data-when="role:admin mode:off page:record page:edit page:err page:deact page:react">
+            <h2>Invitation <i class="n">7</i></h2>
+
+            <!-- Has a representative -->
+            <p class="small" data-when="inv:rep">No invitation can be sent while the school has a representative.</p>
+
+            <!-- None / revoked / expired -->
+            <div data-when="inv:none">
+              <p class="muted">No pending invitation.</p>
+              <button class="btn primary" type="button">Invite a representative…</button>
+            </div>
+            <div data-when="inv:revoked">
+              <p><span class="status none">⊘ Revoked</span> <span class="small">by an administrator on 25/11/2026 · was sent to an.vu@example.com</span></p>
+              <button class="btn primary" type="button">Invite a representative…</button>
+              <p class="small muted">A new invitation needs a new confirmation of the person in charge.</p>
+            </div>
+            <div data-when="inv:expired">
+              <p><span class="status none">⌛ Expired</span> <span class="small">on 18/11/2026 · was sent to an.vu@example.com</span></p>
+              <p class="small">An expired invitation cannot be resent. Send a new invitation, with a new confirmation of the person in charge.</p>
+              <button class="btn primary" type="button">Invite a representative…</button>
+            </div>
+
+            <!-- Pending / resent / revoke -->
+            <div data-when="inv:pending inv:resent inv:revoke">
+              <div class="ok" role="status" data-when="inv:resent">A new link was sent to an.vu@example.com. The previous link no longer works. The invitation now expires on 12/12/2026. <i class="n">9</i></div>
+              <p><span class="status">○ Pending</span></p>
+              <dl class="data">
+                <dt>Invited address</dt><dd>an.vu@example.com</dd>
+                <dt>Sent</dt><dd><span data-when="inv:pending inv:revoke">20/11/2026 · link valid until 04/12/2026</span><span data-when="inv:resent">28/11/2026 (resent) · link valid until 12/12/2026</span></dd>
+                <dt>Person in charge confirmed by</dt><dd>Phone call to the school's public number · 19/11/2026</dd>
+                <dt>Note</dt><dd>[Optional note]</dd>
+              </dl>
+              <div class="actions" style="margin-top:8px" data-when="inv:pending inv:resent">
+                <button class="btn" type="button">Resend</button>
+                <button class="btn" type="button">Revoke…</button>
+              </div>
+              <div class="confirm" data-when="inv:revoke" style="margin-top:8px">
+                <p><strong>Revoke this invitation?</strong> Its link stops working. Inviting again will need a new confirmation of the person in charge.</p>
+                <div class="actions"><button class="btn primary" type="button">Revoke</button> <button class="btn" type="button">Cancel</button></div>
+              </div>
+            </div>
+
+            <!-- Confirmation + invitation form -->
+            <form onsubmit="return false" data-when="inv:form inv:formerr inv:limit">
+              <div class="refused" role="alert" data-when="inv:limit"><strong>Not sent.</strong> You have sent 20 invitations today, the daily limit. Try again tomorrow. <i class="n">10</i></div>
+              <div class="err-summary" role="alert" data-when="inv:formerr">
+                <h3>There is a problem</h3>
+                <ul>
+                  <li><a href="#">Add a note: it is required when the method is "Other"</a></li>
+                  <li><a href="#">Enter the email address of the person to invite</a></li>
+                </ul>
+              </div>
+              <p class="small">First confirm, outside the platform, that the person is the school's person in charge. <i class="n">8</i></p>
+              <fieldset class="field">
+                <legend>How did you confirm it?</legend>
+                <label class="choice"><input type="radio" name="m" data-when="inv:formerr"><input type="radio" name="m2" checked data-when="inv:form inv:limit"> Phone call to the school's public number</label>
+                <label class="choice"><input type="radio" name="m"> Email from the school's general address or official domain</label>
+                <label class="choice"><input type="radio" name="m"> Official letter or letter from the head of school</label>
+                <label class="choice"><input type="radio" name="m"> Meeting in person</label>
+                <label class="choice"><input type="radio" name="m" data-when="inv:form inv:limit"><input type="radio" name="m3" checked data-when="inv:formerr"> Other</label>
+              </fieldset>
+              <label class="field"><span class="lbl">Date of the confirmation</span><input type="text" value="19/11/2026"></label>
+              <label class="field"><span class="lbl">Note</span><span class="hint">Optional, except for "Other".</span>
+                <span class="err" data-when="inv:formerr">Add a note: it is required when the method is "Other"</span>
+                <textarea></textarea></label>
+              <label class="field"><span class="lbl">Email address of the person to invite</span><span class="hint">The invitation link works once and lasts 14 days. Only this address can accept it.</span>
+                <span class="err" data-when="inv:formerr">Enter the email address of the person to invite</span>
+                <input type="email" data-when="inv:formerr"><input type="email" value="an.vu@example.com" data-when="inv:form inv:limit"></label>
+              <div class="actions"><button class="btn primary" type="submit">Send the invitation</button> <button class="btn" type="button">Cancel</button></div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Administrators only: school records, representatives and invitations. Other staff roles have no access.</td><td><code>FR-SCH-011, FR-ADM-024, DEC-135, NFR-019</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Entry to the screen: the schools with level, ward / commune, record state and representative state (text and symbol), A→Z in Vietnamese order; "Import from a spreadsheet" leads to School import. <strong>Approved layout (DEC-189):</strong> this list with a name search, since the flows name no other way to open a school.</td><td><code>FR-ADM-024, FR-ADM-027, NFR-042, NFR-048</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Add or edit a single school directly, without review: official name (Vietnamese form), address, ward / commune (126, fixed), level, ownership type, location, optional general email and phone (the school's own, only if published, never notified), the optional official school code (unique when present, used to match duplicates on import), and the source note. Every change is logged.</td><td><code>FR-SCH-001 to FR-SCH-006, FR-SCH-014, FR-SCH-022, FR-SCH-027, FR-NOTIF-044, FR-ADM-027, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>An administrator who represents the school cannot edit its record directly; the change goes through a proposal reviewed by a moderator.</td><td><code>FR-ADM-052, FR-SCH-013, DEC-138</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Deactivate (with its effects stated) or reactivate. Deactivation removes the school from the map, keeps its submissions, keeps the representative's role but blocks "My school", revokes its pending invitation, withdraws its pending help requests and makes users' links inactive; reactivation restores access and links. Logged.</td><td><code>FR-SCH-011, FR-MAP-001, DEC-165, DEC-183 (4), FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>The school's representative (identity visible to administrators only) and since when. A representative is replaced by removing the role (Account administration), then inviting the new person; the school stays participating.</td><td><code>FR-ADM-024, FR-ACC-025, FR-ACC-026, FR-SCH-009, DEC-140</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>The invitation and its state in text and symbol: ○ pending, ⊘ revoked (by an administrator or because the school was deactivated), ⌛ expired; there is no declined state. At most one pending invitation per school; no invitation while the school has a representative.</td><td><code>FR-ADM-024, FR-ADM-025, FR-SCH-011, DEC-165, NFR-042</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Before inviting, the administrator records how they confirmed the person in charge: one method from the merged list, the date, and a note required only for "Other"; each new invitation needs a new confirmation. Then the email address; the invitation email is always sent, its link lasts 14 days and works once. Logged.</td><td><code>FR-ACC-021, FR-ACC-024, FR-ADM-026, FR-NOTIF-011, NFR-020, DEC-179, DEC-181, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Resend keeps the same invitation and its confirmation: a new link is sent, the previous one stops working, and the 14 days start again. Revoke stops the link. An expired invitation is never resent; a new one needs a new confirmation.</td><td><code>FR-ADM-025, NFR-020, DEC-184</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Refusals: 20 invitations per day per administrator; a school with a representative or a pending invitation offers no "Invite" action, and the server refuses it. <strong>Approved layout (DEC-189):</strong> the refusal wording.</td><td><code>NFR-021, FR-ADM-025</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>Demonstrator mode: real schools of the selected wards with public information only; the school-representative role is held only inside a demonstration session, so the invitation section is hidden.</td><td><code>FR-SCH-023, FR-ADM-028, FR-ADM-035, DEC-115, DEC-189</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first; the record on the left, representative and invitation on the right from 768 px; one column at 360 px and the list as stacked cards, usable but not optimised. Confirmations open in place.</td><td><code>NFR-043, DEC-187</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

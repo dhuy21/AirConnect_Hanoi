@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status page — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Staff screen, desktop-first: three status blocks side by side from 768 px, failed emails below. */
+  .crumb { font-size: 12px; margin: 0 0 8px; }
+  .st { display: grid; gap: 12px; margin-top: 12px; }
+  @container dev (min-width: 768px) {
+    .st { grid-template-columns: repeat(3, 1fr); align-items: start; }
+    .wide { grid-column: 1 / -1; }
+  }
+  .state { font-weight: 700; margin: 4px 0; }
+  .bad { border-left: 4px solid var(--ink); padding-left: 8px; }
+  .st ul { margin: 4px 0; padding-left: 18px; font-size: 13px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .tbl thead { display: none; }
+  .tbl tr { display: block; border: 1px solid var(--line); padding: 6px 8px; margin-bottom: 6px; }
+  .tbl td { display: block; padding: 1px 0; overflow-wrap: anywhere; }
+  .tbl td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+  @container dev (min-width: 768px) {
+    .tbl thead { display: table-header-group; }
+    .tbl tr { display: table-row; border: 0; padding: 0; margin: 0; }
+    .tbl th, .tbl td { display: table-cell; border-top: 1px solid var(--soft); padding: 4px 8px; text-align: left; vertical-align: top; }
+    .tbl th { font-size: 12px; color: var(--muted); }
+    .tbl td[data-label]::before { content: none; }
+  }
+  /* Review-only: the failure alert as received outside this page */
+  .alerts { max-width: 1200px; margin: 0 16px 16px; padding: 12px 16px; background: #fff; border: 1px dashed var(--note); }
+  .alerts h2 { font-size: 15px; margin: 4px 0 8px; }
+  .alerts .row { display: flex; flex-wrap: wrap; gap: 16px; }
+  .alerts .card { flex: 1 1 320px; border: 1px solid var(--line); padding: 10px; font-size: 13px; }
+  .alerts .card p { margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Status page</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+      </select></label>
+    <label>Situation
+      <select data-key="sit">
+        <option value="ok">Everything working</option>
+        <option value="feed">Air-quality feed failing for more than 3 hours</option>
+        <option value="check">Hourly alert check failed</option>
+        <option value="mail">Email failures frequent</option>
+        <option value="nomail">No failed email</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Other staff roles: no access -->
+  <div class="unavailable" data-when="role:operator role:moderator role:editor">
+    <h1>This page is not available</h1>
+    <p>It belongs to the administrators' section of the Staff area.</p>
+    <p><a class="btn" data-to="staff-area">Back to the Staff area</a> <i class="n">7</i></p>
+  </div>
+
+  <div data-when="role:admin">
+    <p class="crumb"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+    <h1>Status page <i class="n">1</i></h1>
+    <p class="small muted">Shown at 28 Nov 2026, 21:10 (Hanoi time). Reload the page to update it.</p>
+
+    <div class="st">
+      <!-- Air-quality feed -->
+      <section class="box">
+        <h2>Air-quality feed <i class="n">2</i></h2>
+        <div data-when="sit:ok sit:check sit:mail sit:nomail">
+          <p class="state">✓ Working</p>
+          <p class="small">Last successful fetch: 28 Nov 2026, 21:00</p>
+        </div>
+        <div class="bad" data-when="sit:feed">
+          <p class="state">✗ Failing for more than 3 hours</p>
+          <p class="small">Last successful fetch: 28 Nov 2026, 17:00</p>
+          <p class="small">Administrators have been notified (notification list and email).</p>
+        </div>
+      </section>
+
+      <!-- Stations -->
+      <section class="box">
+        <h2>Stations <i class="n">3</i></h2>
+        <div data-when="sit:ok sit:check sit:mail sit:nomail">
+          <p class="state">✓ 12 reporting</p>
+          <p class="small">◷ 2 older than 2 hours:</p>
+          <ul>
+            <li>[Station name 3] — last value 28 Nov 2026, 15:00</li>
+            <li>[Station name 5] — no recent data</li>
+          </ul>
+        </div>
+        <div class="bad" data-when="sit:feed">
+          <p class="state">◷ 0 reporting</p>
+          <p class="small">All 14 stations are older than 2 hours.</p>
+        </div>
+        <p class="small"><a data-to="monitoring-stations">Monitoring stations</a></p>
+      </section>
+
+      <!-- Hourly alert check -->
+      <section class="box">
+        <h2>Hourly alert check <i class="n">4</i></h2>
+        <div data-when="sit:ok sit:feed sit:mail sit:nomail">
+          <p class="state">✓ Last run succeeded</p>
+          <p class="small">28 Nov 2026, 21:00</p>
+        </div>
+        <div class="bad" data-when="sit:check">
+          <p class="state">✗ Last run failed</p>
+          <p class="small">28 Nov 2026, 21:00 · last success 28 Nov 2026, 19:00</p>
+        </div>
+      </section>
+
+      <!-- Failed emails -->
+      <section class="box wide">
+        <h2>Failed emails <i class="n">5</i></h2>
+        <p class="small muted">Last 30 days · addresses partly masked</p>
+        <p class="bad state" data-when="sit:mail">⚠ Email failures are frequent: 7 failures in the last hour. Administrators have been notified (notification list and email).</p>
+        <p class="small muted">Frequent means 5 failures in one hour, or more than 10 % of emails in 24 hours.</p>
+        <p data-when="sit:nomail">No failed email in the last 30 days.</p>
+        <table class="tbl" data-when="sit:ok sit:feed sit:check sit:mail">
+          <thead><tr><th>When</th><th>To</th><th>Kind</th><th>Event</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr data-when="sit:mail"><td data-label="When">28 Nov 2026, 20:52</td><td data-label="To">t***@e***.com</td><td data-label="Kind">Workflow</td><td data-label="Event">[event type]</td><td data-label="Outcome">✗ Failed</td></tr>
+            <tr data-when="sit:mail"><td data-label="When">28 Nov 2026, 20:47</td><td data-label="To">h***@e***.vn</td><td data-label="Kind">Account and security</td><td data-label="Event">[event type]</td><td data-label="Outcome">✗ Failed</td></tr>
+            <tr data-when="sit:mail"><td data-label="When">28 Nov 2026, 20:40</td><td data-label="To">m***@e***.com</td><td data-label="Kind">Alert</td><td data-label="Event">[event type]</td><td data-label="Outcome">✗ Failed</td></tr>
+            <tr data-when="sit:mail"><td colspan="5" class="small muted">… 4 more in the last hour</td></tr>
+            <tr><td data-label="When">27 Nov 2026, 09:15</td><td data-label="To">n***@e***.com</td><td data-label="Kind">Workflow</td><td data-label="Event">[event type]</td><td data-label="Outcome">⊘ Hard bounce — address blocked</td></tr>
+            <tr><td data-label="When">25 Nov 2026, 18:03</td><td data-label="To">l***@e***.vn</td><td data-label="Kind">Alert</td><td data-label="Event">[event type]</td><td data-label="Outcome">⚑ Spam complaint — address blocked</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Status page for administrators: last successful air-quality fetch; stations reporting and stations older than 2 hours; state of the hourly alert check; failed emails with addresses partly masked. There is no recommendation job to report. Times in Hanoi time. <strong>Approved layout (DEC-189):</strong> the time the page was shown, and no automatic refresh.</td><td><code>FR-ADM-048, DEC-116, DEC-134, NFR-049</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Air-quality feed: time of the last successful fetch (fetched at least hourly). When it has failed for more than 3 hours, administrators are notified in the list and by email (see the box below the frames).</td><td><code>FR-ADM-048, FR-ADM-049, FR-AQ-008</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Stations reporting (latest value within 2 hours) and stations older than 2 hours, named, with a link to the station list. Out-of-date state in text and symbol.</td><td><code>FR-ADM-048, FR-AQ-020, FR-AQ-021, NFR-042</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>State of the hourly alert check: time and outcome of its last run, and the last success when it failed.</td><td><code>FR-ADM-048</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Failed emails: time, partly masked address, email kind, event type, outcome. A hard bounce or spam complaint blocks the address. Email send logs keep masked addresses only and are deleted after 30 days. A masked address does not make a visitor's email visible. When failures are frequent — 5 in one hour or more than 10 % of emails in 24 hours — administrators are notified in the list and by email. The masking pattern is not fixed.</td><td><code>FR-ADM-048, FR-ADM-049, NFR-029, NFR-028, NFR-012, FR-NOTIF-003, DEC-133</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Failure alerts (box below the frames): administrators only, in the notification list and by email, when the feed has failed for more than 3 hours or email failures are frequent. The email names the event and links to the platform, without quoting user text; sent as "AirConnect Hanoi" from the no-reply address; in demonstrator mode it is marked "[Demonstrator]" and goes only to the team's addresses. <strong>Wording approved, DEC-189.</strong></td><td><code>FR-ADM-049, FR-NOTIF-001, FR-NOTIF-002, FR-NOTIF-007, FR-NOTIF-008, FR-NOTIF-046, NFR-031</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Only administrators see the status page and receive the alerts; other staff roles have no access. <strong>Wording approved, DEC-189</strong> for an address opened directly.</td><td><code>FR-ADM-048, FR-ADM-049, DEC-135</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first; feed, stations and alert check side by side from 768 px, failed emails below; on phones one column and the email table becomes stacked cards.</td><td><code>NFR-043</code></td></tr>
+      <tr><td>—</td><td>Backups and uptime are watched in the host's tools, not on this page.</td><td><code>NFR-033, NFR-035, DEC-189 (8)</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="alerts">
+  <h2>Failure alerts — received outside this page <i class="n">6</i></h2>
+  <div class="row">
+    <div class="card">
+      <p class="small muted">Notification list (Personal dashboard)</p>
+      <p>● <u>The air-quality feed has failed for more than 3 hours. Open the status page.</u> · 28 Nov 2026, 20:00</p>
+      <p>● <u>Email failures are frequent. Open the status page.</u> · 28 Nov 2026, 20:52</p>
+    </div>
+    <div class="card">
+      <p class="small muted">Email</p>
+      <p><strong>From:</strong> AirConnect Hanoi &lt;no-reply@[domain]&gt;</p>
+      <p><strong>Subject:</strong> Air-quality feed failing for more than 3 hours</p>
+      <p>The air-quality feed has had no successful fetch since 28 Nov 2026, 17:00. Sign in and open the status page: [link]</p>
+      <p class="small muted">Same pattern for "Email failures are frequent". In demonstrator mode the subject starts with "[Demonstrator]".</p>
+    </div>
+  </div>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Staff screen, desktop-first: figure blocks in two columns from 768 px, one column on phones. */
+  .crumb { font-size: 12px; margin: 0 0 8px; }
+  .head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  .head select, .exp select { font: inherit; padding: 4px; }
+  .an { display: grid; gap: 12px; margin-top: 12px; }
+  @container dev (min-width: 768px) {
+    .an { grid-template-columns: 1fr 1fr; align-items: start; }
+    .wide { grid-column: 1 / -1; }
+  }
+  .fig { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; border-top: 1px solid var(--soft); padding: 5px 0; font-size: 13px; }
+  .fig:first-of-type { border-top: 0; }
+  .fig .k { flex: 1 1 180px; }
+  .fig .v { font-weight: 700; font-size: 16px; }
+  .exp .fld { display: inline-block; margin: 4px 12px 4px 0; font-size: 13px; }
+  .exp ul { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+  .msg { border-left: 4px solid var(--line); padding: 6px 10px; margin: 8px 0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .tbl thead { display: none; }
+  .tbl tr { display: block; border: 1px solid var(--line); padding: 6px 8px; margin-bottom: 6px; }
+  .tbl td { display: block; padding: 1px 0; overflow-wrap: anywhere; }
+  .tbl td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+  @container dev (min-width: 768px) {
+    .tbl thead { display: table-header-group; }
+    .tbl tr { display: table-row; border: 0; padding: 0; margin: 0; }
+    .tbl th, .tbl td { display: table-cell; border-top: 1px solid var(--soft); padding: 4px 6px; text-align: left; vertical-align: top; }
+    .tbl th { font-size: 12px; color: var(--muted); }
+    .tbl td[data-label]::before { content: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Analytics</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+      </select></label>
+    <label>Figures
+      <select data-key="data">
+        <option value="some">Data present</option>
+        <option value="none">No data yet</option>
+      </select></label>
+    <label>CSV export
+      <select data-key="exp">
+        <option value="idle">Not yet exported</option>
+        <option value="done">File generated</option>
+        <option value="bad">Not generated: months in the wrong order</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Moderators and editors: no access -->
+  <div class="unavailable" data-when="role:moderator role:editor">
+    <h1>This page is not available</h1>
+    <p>Analytics are for administrators and operators.</p>
+    <p><a class="btn" data-to="staff-area">Back to the Staff area</a> <i class="n">11</i></p>
+  </div>
+
+  <div data-when="role:admin role:operator">
+    <p class="crumb"><a data-to="staff-area">← Staff area</a> · <span data-when="role:admin">Administrators</span><span data-when="role:operator">Operators</span></p>
+    <div class="head">
+      <h1>Analytics <i class="n">1</i></h1>
+      <label class="small">Month <select><option>November 2026 (so far)</option><option>October 2026</option><option>September 2026</option></select> <i class="n">2</i></label>
+    </div>
+    <p data-when="mode:on"><span class="label">Sample — figures from demonstrator data</span> <i class="n">10</i></p>
+    <p class="small muted">Figures are computed when you open this page; nothing is stored. Schools are never ranked, and article views are not counted.</p>
+
+    <div class="an">
+      <!-- Schools -->
+      <section class="box">
+        <h2>Schools <i class="n">3</i></h2>
+        <div class="fig"><span class="k">Participating schools</span><span class="v" data-when="data:some">12</span><span class="v" data-when="data:none">0</span></div>
+        <div class="fig"><span class="k">With at least one verified group</span><span class="v" data-when="data:some">7 of 12 (58 %)</span><span class="v" data-when="data:none">—</span></div>
+        <div class="fig"><span class="k">With groups 2 (adapted facilities) and 3 (air-quality monitoring) verified</span><span class="v" data-when="data:some">3 of 12 (25 %)</span><span class="v" data-when="data:none">—</span></div>
+        <p class="small muted" data-when="data:none">— No participating school yet.</p>
+        <p class="small muted">From public group statuses, at the end of the month (today for the current month).</p>
+      </section>
+
+      <!-- Reviews and queues -->
+      <section class="box">
+        <h2>Reviews and work queues <i class="n">4</i></h2>
+        <div class="fig"><span class="k">Verified updates in the month</span><span class="v" data-when="data:some">9</span><span class="v" data-when="data:none">0</span></div>
+        <p class="small" style="margin-top:6px"><strong>Pending items per role</strong> (at the end of the month)</p>
+        <div class="fig"><span class="k">Moderators</span><span class="v" data-when="data:some">6</span><span class="v" data-when="data:none">0</span></div>
+        <div class="fig"><span class="k">Editors</span><span class="v" data-when="data:some">1</span><span class="v" data-when="data:none">0</span></div>
+        <div class="fig"><span class="k">Operators</span><span class="v" data-when="data:some">4</span><span class="v" data-when="data:none">0</span></div>
+        <div class="fig"><span class="k">Administrators</span><span class="v" data-when="data:some">2</span><span class="v" data-when="data:none">0</span></div>
+      </section>
+
+      <!-- Feedback reports, handbook, help -->
+      <section class="box">
+        <h2>Feedback reports and handbook <i class="n">5</i></h2>
+        <div class="fig"><span class="k">Reports handled (closed) in the month</span><span class="v" data-when="data:some">14</span><span class="v" data-when="data:none">0</span></div>
+        <div class="fig"><span class="k">Time to first reply (median, from publication)</span><span class="v" data-when="data:some">3 days</span><span class="v" data-when="data:none">—</span></div>
+        <div class="fig"><span class="k">Articles published in the month</span><span class="v" data-when="data:some">3</span><span class="v" data-when="data:none">0</span></div>
+      </section>
+
+      <section class="box">
+        <h2>Help between schools <i class="n">6</i></h2>
+        <div class="fig"><span class="k">Help requests sent in the month</span><span class="v" data-when="data:some">5</span><span class="v" data-when="data:none">0</span></div>
+        <div class="fig"><span class="k">Accepted (connections made)</span><span class="v" data-when="data:some">3</span><span class="v" data-when="data:none">0</span></div>
+        <p class="small muted">Counts only.</p>
+      </section>
+
+      <!-- Difficulty reports -->
+      <section class="box wide">
+        <h2>Difficulty reports in the month, by category and solution group <i class="n">7</i></h2>
+        <p class="small muted">Counts only, never by school. A report can name several categories.</p>
+        <table class="tbl" data-when="data:some">
+          <thead><tr><th>Solution group</th><th>Staffing</th><th>Information</th><th>Time</th><th>Facilities</th><th>Permits</th><th>Finance</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Group"><strong>1. Pollution-level response scenario</strong></td><td data-label="Staffing">1</td><td data-label="Information">2</td><td data-label="Time">0</td><td data-label="Facilities">0</td><td data-label="Permits">0</td><td data-label="Finance">0</td></tr>
+            <tr><td data-label="Group"><strong>2. Adapted facilities</strong></td><td data-label="Staffing">0</td><td data-label="Information">0</td><td data-label="Time">1</td><td data-label="Facilities">3</td><td data-label="Permits">1</td><td data-label="Finance">4</td></tr>
+            <tr><td data-label="Group"><strong>3. Air-quality monitoring</strong></td><td data-label="Staffing">0</td><td data-label="Information">1</td><td data-label="Time">0</td><td data-label="Facilities">1</td><td data-label="Permits">0</td><td data-label="Finance">2</td></tr>
+            <tr><td colspan="7" class="small muted">… groups 4 to 6</td></tr>
+          </tbody>
+        </table>
+        <p class="muted" data-when="data:none">No difficulty report in this month.</p>
+      </section>
+
+      <!-- Air quality -->
+      <section class="box wide">
+        <h2>7-day average AQI per station <i class="n">8</i></h2>
+        <p class="small muted">7 days to [28 Nov 2026] · each source and index shown separately, never combined</p>
+        <table class="tbl" data-when="data:some">
+          <thead><tr><th>Station</th><th>Type</th><th>7-day average</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Station">[Station name 1]</td><td data-label="Type">Reference station</td><td data-label="7-day average"><strong>148</strong> US AQI — AQICN</td></tr>
+            <tr><td data-label="Station">[Station name 2]</td><td data-label="Type">Sensor</td><td data-label="7-day average"><strong>131</strong> US AQI — AQICN</td></tr>
+            <tr><td data-label="Station">[Station name 5]</td><td data-label="Type">Sensor</td><td data-label="7-day average">No recent data</td></tr>
+          </tbody>
+        </table>
+        <p class="muted" data-when="data:none">No recent data.</p>
+        <p class="small muted">Air quality: World Air Quality Index project (aqicn.org) and [originating agency].</p>
+      </section>
+
+      <!-- CSV export: administrators only -->
+      <section class="box wide exp" data-when="role:admin">
+        <h2>Export for partners (CSV) <i class="n">9</i></h2>
+        <span class="fld">From <select><option>September 2026</option></select></span>
+        <span class="fld" data-when="exp:idle exp:done">To <select><option>November 2026</option></select></span>
+        <span class="fld" data-when="exp:bad">To <select><option>August 2026</option></select></span>
+        <button class="btn primary" type="button">Export CSV</button>
+        <p class="warn" data-when="exp:bad" role="alert">⚠ The end month must be the same as or after the start month. Nothing was exported.</p>
+        <p class="msg" data-when="exp:done" role="status">✓ analytics_[2026-09_2026-11].csv was generated and downloaded. The export is recorded in the audit log.</p>
+        <ul>
+          <li>Figures by month and by ward / commune.</li>
+          <li>Any cell counting fewer than 5 items is suppressed.</li>
+          <li>Difficulty reports appear only as counts by category and solution group, never by school.</li>
+          <li>No contact detail is exported.</li>
+          <li>No air-quality figures: they are added only if WAQI allows it.</li>
+          <li>The file is generated now and not kept on the platform.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Analytics page for administrators and operators, with the figures of FR-ADM-044, computed on display and not stored. It never ranks schools, never counts article views and tracks no user behaviour; no figure is shown per school.</td><td><code>FR-ADM-044, NFR-060, FR-ADM-045, DEC-104, DEC-148</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Figures are shown by month: counts of events (updates, reports, articles, help requests, difficulty reports) are for the month; snapshot figures (schools, shares, pending items) are taken at the end of the month, or today for the current month. <strong>Approved layout (DEC-189):</strong> one month at a time, chosen in a list, the current month marked "so far".</td><td><code>DEC-185 (4), DEC-189 (8)</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Participating schools; share with at least one verified group; share with groups 2 and 3 verified, from public statuses, not the internal school situation. "—" when there is no participating school.</td><td><code>FR-ADM-044, FR-SCH-009, FR-SUB-012</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Verified updates per month; pending items per role at the end of the month (counts only, not per person).</td><td><code>FR-ADM-044, FR-ADM-002, DEC-189 (8)</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Reports handled = reports closed in the month. Time to first reply = the median number of days from publication to the first reply (first private reply, first public progress summary or status change, whichever comes first). Articles published in the month.</td><td><code>FR-ADM-044, FR-FBK-023, DEC-189 (8)</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Help requests, acceptances and connections, as counts only; a connection is an accepted request, so the two are one figure; nobody but the two representatives sees the exchanged emails.</td><td><code>FR-ADM-044, FR-HELP-016, DEC-142, DEC-189 (8)</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Difficulty reports by difficulty category and solution group, counts only, never by school: administrators see no difficulty report itself. On phones each group is a card.</td><td><code>FR-ADM-044, FR-SUB-019, FR-SUB-020, DEC-167</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>7-day average AQI per station, with source and index; values from different sources are never combined; attribution shown. Built on the hourly history kept for staff and analytics.</td><td><code>FR-ADM-044, FR-AQ-005, FR-AQ-003, FR-AQ-006, FR-AQ-022</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Administrators only: CSV export of the figures by month and by ward / commune; cells counting fewer than 5 suppressed; difficulty reports only by category and group; no contact detail; no air-quality figures until WAQI answers; generated on demand, not stored, cells protected against formula injection; each export logged. Operators see the page without this block. <strong>Approved layout (DEC-189):</strong> a range of months, the "From / To" lists, and the error when the end month is before the start month (<strong>wording approved, DEC-189</strong>). The file name is not fixed.</td><td><code>FR-ADM-046, NFR-024, NFR-053, DEC-105, DEC-129, DEC-148, FR-FBK-029, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Demonstrator mode: the figures are labelled "Sample".</td><td><code>FR-ADM-044</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>Moderators and editors have no access to analytics. <strong>Wording approved, DEC-189</strong> for an address opened directly.</td><td><code>DEC-148, FR-ADM-001, DEC-135</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first, figure blocks in two columns from 768 px, one column on phones.</td><td><code>NFR-043</code></td></tr>
+      <tr><td>—</td><td><em>Later:</em> workload per role and schools without a verified update for 6 months (Could); the demonstrator label in CSV exports (Should).</td><td><code>FR-ADM-047, NFR-058</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

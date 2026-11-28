@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guidance texts — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl { display: block; font-weight: 600; margin-bottom: 2px; }
+  .field input[type=text], .field textarea { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field textarea { min-height: 120px; }
+  .field:has(.err:not([hidden])) textarea { border-width: 3px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .refs { list-style: none; margin: 0 0 6px; padding: 0; }
+  .refs li { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .refs input { flex: 1; min-width: 0; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); }
+
+  /* Tabs for the three kinds of text. */
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--ink); margin: 8px 0 12px; }
+  .tabs a { padding: 6px 10px; border: 1px solid var(--line); border-bottom: 0; text-decoration: none; font-size: 13px; }
+  .tabs a[aria-current="page"] { font-weight: 700; border-color: var(--ink); border-width: 2px 2px 0; }
+
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--soft); }
+  .tbl th { font-size: 12px; color: var(--muted); }
+  @container dev (max-width: 767px) {
+    .tbl thead { display: none; }
+    .tbl tr { display: block; border-top: 1px solid var(--line); padding: 6px 0; }
+    .tbl td { display: block; border: 0; padding: 2px 0; }
+    .tbl td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: 12px; }
+  }
+  .ed { display: grid; gap: 12px; }
+  .ed-side { display: grid; gap: 12px; align-content: start; }
+  @container dev (min-width: 768px) { .ed { grid-template-columns: 2fr 1fr; align-items: start; } }
+  .key { font-family: ui-monospace, monospace; font-size: 12px; border: 1px solid var(--line); padding: 0 4px; background: var(--fill); }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Guidance texts</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="editor" data-shell="staff">Editor</option>
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+      </select></label>
+    <label>Kind
+      <select data-key="kind">
+        <option value="scen">General response scenarios</option>
+        <option value="rec">Daily-recommendation texts</option>
+        <option value="adv">Health advice per VN_AQI level</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="list">List</option>
+        <option value="edit">Editing one text</option>
+        <option value="err">Editing — text missing</option>
+        <option value="saved">Saved</option>
+        <option value="versions">Versions of one text</option>
+      </select></label>
+    <label>Label of the text
+      <select data-key="label">
+        <option value="draft">Draft — not yet reviewed by experts</option>
+        <option value="reviewed">Expert-reviewed</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="unavailable" data-when="role:moderator role:operator role:admin">
+    <h1>You don't have access to this page</h1>
+    <p>Guidance texts are edited by editors. <i class="n">1</i></p>
+    <p data-when="role:admin">To read their versions and record an expert review, use <a data-to="expert-review">Expert review</a>.</p>
+    <p><a data-to="staff-area">Back to the Staff area</a></p>
+  </div>
+
+  <div data-when="role:editor">
+    <p class="small"><a data-to="staff-area">← Staff area</a> · Editors</p>
+    <h1>Guidance texts <i class="n">1</i></h1>
+    <p class="small muted">Texts shown with air-quality information on the home, school pages and dashboards.</p>
+
+    <nav class="tabs" aria-label="Kind of text">
+      <a href="#" data-when="kind:scen" aria-current="page">Response scenarios</a><a href="#" data-when="kind:rec kind:adv">Response scenarios</a>
+      <a href="#" data-when="kind:rec" aria-current="page">Daily recommendations</a><a href="#" data-when="kind:scen kind:adv">Daily recommendations</a>
+      <a href="#" data-when="kind:adv" aria-current="page">Health advice</a><a href="#" data-when="kind:scen kind:rec">Health advice</a>
+    </nav>
+
+    <!-- ============ LISTS ============ -->
+    <div data-when="st:list">
+      <div data-when="kind:scen">
+        <p class="small">One general response scenario per pollution level, written from CV 5095/SGDĐT and the Ministry of Health advice. A US AQI value uses the scenario of the level in the same position, with a note. <i class="n">2</i></p>
+        <table class="tbl">
+          <thead><tr><th>Level</th><th>Text</th><th>Label</th><th>Last saved</th><th></th></tr></thead>
+          <tbody>
+            <tr><td data-l="Level">1 · Good</td><td data-l="Text">[Scenario text, first words…]</td><td data-l="Label">Draft — not yet reviewed</td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="Level">2 · Moderate</td><td data-l="Text">[Scenario text, first words…]</td><td data-l="Label">Draft — not yet reviewed</td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="Level">3 · Poor</td><td data-l="Text">[Scenario text, first words…]</td><td data-l="Label">Draft — not yet reviewed</td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="Level">4 · Bad</td><td data-l="Text">[Scenario text, first words…]</td><td data-l="Label"><span data-when="label:draft">Draft — not yet reviewed</span><span data-when="label:reviewed">Reviewed by [Expert name]</span></td><td data-l="Last saved">20/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="Level">5 · Very bad</td><td data-l="Text">[Scenario text, first words…]</td><td data-l="Label">Draft — not yet reviewed</td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="Level">6 · Hazardous</td><td data-l="Text">[Scenario text, first words…]</td><td data-l="Label">Draft — not yet reviewed</td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div data-when="kind:rec">
+        <p class="small">The rules that choose today's recommendation, and the keys below, are fixed in the software. You change only the wording of each text; texts cannot be added or removed. <i class="n">3</i></p>
+        <table class="tbl">
+          <thead><tr><th>Key</th><th>When it is shown (fixed)</th><th>Text</th><th>Label</th><th>Last saved</th><th></th></tr></thead>
+          <tbody>
+            <tr><td data-l="Key"><span class="key">[key 1]</span></td><td data-l="When it is shown (fixed)">[condition: level, linked school situation]</td><td data-l="Text">[Recommendation text]</td><td data-l="Label">Draft — not yet reviewed<span data-when="mode:on"> · <span class="label">Sample</span></span></td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="Key"><span class="key">[key 2]</span></td><td data-l="When it is shown (fixed)">[condition: level, linked school situation]</td><td data-l="Text">[Recommendation text]</td><td data-l="Label"><span data-when="label:draft">Draft — not yet reviewed</span><span data-when="label:reviewed">Reviewed by [Expert name]</span><span data-when="mode:on"> · <span class="label">Sample</span></span></td><td data-l="Last saved">20/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="Key"><span class="key">[key n]</span></td><td data-l="When it is shown (fixed)">[condition]</td><td data-l="Text">[Recommendation text]</td><td data-l="Label">Draft — not yet reviewed<span data-when="mode:on"> · <span class="label">Sample</span></span></td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div data-when="kind:adv">
+        <p class="small">Short child-focused advice for each VN_AQI level, based on the Ministry of Health advice (December 2025) and CV 5095/SGDĐT, citing them. US AQI values show the US EPA health description instead, which is not edited here. <i class="n">4</i></p>
+        <table class="tbl">
+          <thead><tr><th>VN_AQI level</th><th>Text</th><th>Label</th><th>Last saved</th><th></th></tr></thead>
+          <tbody>
+            <tr><td data-l="VN_AQI level">1 · Good</td><td data-l="Text">[Advice text]</td><td data-l="Label">Draft — not yet reviewed</td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="VN_AQI level">2 · Moderate</td><td data-l="Text">[Advice text]</td><td data-l="Label">Draft — not yet reviewed</td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="VN_AQI level">3 · Poor</td><td data-l="Text">[Advice text]</td><td data-l="Label">Draft — not yet reviewed</td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="VN_AQI level">4 · Bad</td><td data-l="Text">[Advice text]</td><td data-l="Label"><span data-when="label:draft">Draft — not yet reviewed</span><span data-when="label:reviewed">Reviewed by [Expert name]</span></td><td data-l="Last saved">20/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="VN_AQI level">5 · Very bad</td><td data-l="Text">[Advice text]</td><td data-l="Label">Draft — not yet reviewed</td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+            <tr><td data-l="VN_AQI level">6 · Hazardous</td><td data-l="Text">[Advice text]</td><td data-l="Label">Draft — not yet reviewed</td><td data-l="Last saved">14/11/2026</td><td><a href="#">Edit</a> · <a href="#">Versions</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Labels read "Draft — not yet reviewed by experts" in full on the public pages. <i class="n">5</i></p>
+    </div>
+
+    <!-- ============ EDIT ONE TEXT ============ -->
+    <div data-when="st:edit st:err st:saved">
+      <h2>
+        <span data-when="kind:scen">Response scenario — level 4 · Bad</span>
+        <span data-when="kind:rec">Daily recommendation — <span class="key">[key 2]</span></span>
+        <span data-when="kind:adv">Health advice — VN_AQI level 4 · Bad</span>
+        <i class="n">6</i>
+      </h2>
+      <div class="ok" role="status" data-when="st:saved">
+        <p><strong>Saved.</strong> The new text is shown at once; the previous text is kept as a version.</p>
+        <p>It is labelled "Draft — not yet reviewed by experts" until an administrator records an expert review. <i class="n">5</i></p>
+      </div>
+      <div class="warn" data-when="st:edit label:reviewed | st:err label:reviewed">Saving changes brings back the label "Draft — not yet reviewed by experts" and clears the recorded expert review. <i class="n">5</i></div>
+
+      <div class="ed">
+        <form onsubmit="return false">
+          <label class="field">
+            <span class="lbl">Text</span>
+            <span class="hint" data-when="kind:scen kind:adv">Child-focused. Consistent with the Hanoi directives: from VN_AQI 151, limit outdoor activities; from 301, suspend or adjust teaching.</span>
+            <span class="hint" data-when="kind:rec">Wording only. Shown when (fixed, read-only): [condition: level, linked school situation]. It never mentions a school's situation.</span>
+            <span class="err" data-when="st:err">Enter the text</span>
+            <textarea data-when="st:edit st:saved">[Current text]</textarea>
+            <textarea data-when="st:err"></textarea>
+          </label>
+          <div class="field">
+            <span class="lbl">Sources cited</span>
+            <ul class="refs">
+              <li><input type="text" aria-label="Source 1" value="Ministry of Health advice on air pollution (December 2025)"><button class="btn" type="button">Remove</button></li>
+              <li><input type="text" aria-label="Source 2" value="CV 5095/SGDĐT"><button class="btn" type="button">Remove</button></li>
+            </ul>
+            <button class="btn" type="button">Add a source</button>
+            <span class="hint">Material from the research team is credited here when you enter it.</span>
+          </div>
+        </form>
+        <aside class="ed-side">
+          <section class="box">
+            <h3>Label</h3>
+            <p data-when="label:draft | st:saved"><span class="label">Draft — not yet reviewed by experts</span></p>
+            <p class="small" data-when="label:reviewed st:edit st:err">Reviewed by [Expert name], [qualification], on 25/11/2026.</p>
+            <p data-when="kind:rec mode:on"><span class="label">Sample</span> <i class="n">7</i></p>
+            <p class="small muted"><a href="#">Versions (3)</a></p>
+          </section>
+          <div class="actions">
+            <button class="btn primary" type="button" data-when="st:edit st:err">Save</button>
+            <button class="btn" type="button" data-when="st:edit st:err">Cancel</button>
+            <a class="btn" href="#" data-when="st:saved">Back to the list</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ============ VERSIONS ============ -->
+    <div data-when="st:versions">
+      <h2>
+        <span data-when="kind:scen">Response scenario — level 4 · Bad</span>
+        <span data-when="kind:rec">Daily recommendation — <span class="key">[key 2]</span></span>
+        <span data-when="kind:adv">Health advice — VN_AQI level 4 · Bad</span>
+        — versions <i class="n">6</i>
+      </h2>
+      <p class="small muted">Previous versions are read-only.</p>
+      <table class="tbl">
+        <thead><tr><th>Saved</th><th>By</th><th>Label at the time</th><th></th></tr></thead>
+        <tbody>
+          <tr><td data-l="Saved">20/11/2026 11:20 · current</td><td data-l="By">[Editor display name]</td><td data-l="Label at the time"><span data-when="label:draft">Draft — not yet reviewed by experts</span><span data-when="label:reviewed">Reviewed by [Expert name], 25/11/2026</span></td><td><a href="#">View</a></td></tr>
+          <tr><td data-l="Saved">14/11/2026 08:45</td><td data-l="By">[Editor display name]</td><td data-l="Label at the time">Draft — not yet reviewed by experts</td><td><a href="#">View</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Editors edit the guidance texts: general response scenarios, daily-recommendation texts and health advice per VN_AQI level. Other staff roles have no access; administrators read the versions and record expert reviews on the Expert review screen. <strong>Approved layout (DEC-189):</strong> one page with a tab per kind.</td><td><code>FR-ADM-016, FR-DASH-014, DEC-113, DEC-135, DEC-136, NFR-019</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>One general response scenario per pollution level (six positions), written by editors from CV 5095/SGDĐT and the Ministry of Health advice; a US AQI value uses the text of the same position, with the note "Based on the US AQI level; Hanoi's thresholds apply to VN_AQI". Level names follow the glossary.</td><td><code>FR-DASH-008, FR-DASH-010, FR-DASH-014</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Daily-recommendation texts: each has a fixed key set by the rule table in the software, in every mode; editors change only the wording, and nobody edits the rules in the platform. Editors see each key and the condition under which its text is shown, read-only (values in brackets). A recommendation never reveals a school-situation item.</td><td><code>FR-ADM-019, FR-DASH-011, FR-DASH-012, DEC-167, DEC-176, DEC-189</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Health advice per VN_AQI level: short, child-focused, based on the Ministry of Health advice (December 2025) and CV 5095/SGDĐT, citing them. The US EPA descriptions shown with US AQI values are official texts that editors do not edit.</td><td><code>FR-AQ-025, FR-AQ-026, FR-AQ-027</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Every guidance text is labelled "Draft — not yet reviewed by experts" until an administrator records the expert review; any later edit brings the label back and clears the expert details; the editor is warned before saving.</td><td><code>FR-ADM-017, FR-AQ-025, FR-DASH-008, DEC-162, DEC-168</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Editing one text: the text and its cited sources; it must stay consistent with the Hanoi directives (VN_AQI 151 and 301). Each save keeps the previous text as a read-only version with date, editor and label. Research-team material is entered by an editor and credited. <strong>Approved layout (DEC-189):</strong> validation wording.</td><td><code>FR-ADM-016, FR-AQ-027, FR-DASH-014, DEC-162</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Demonstrator mode: daily-recommendation texts are labelled "Sample".</td><td><code>FR-DASH-011, FR-ADM-038</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first; the text on the left and its label, versions and actions on the right from 768 px; at 360 px one column and the lists as stacked cards, usable but not optimised.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

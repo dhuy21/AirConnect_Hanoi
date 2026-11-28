@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.1 | Product owner | 2026-11-28 |
+| Approved | 2.2 | Product owner | 2026-11-28 |
+
+**Changes in 2.2** (`DEC-189`): school location optional; audit actions completed; an escalated help request can be withdrawn (§4.19, §4.20).
 
 **Changes in 2.1** (`DEC-185`): work-queue item type *abuse case*, routed to administrators (§4.20).
 
@@ -381,7 +383,7 @@ hour per address, with a neutral answer (NFR-021).
 | Ward / commune | ref → Ward / commune | Req | No district recorded. | FR-SCH-001, FR-SCH-004 |
 | School level | enum{primary (tiểu học), lower-secondary (THCS), upper-secondary (THPT)} | Req | Preschools, universities and vocational schools cannot be recorded; a multi-level school is one record per level. | FR-SCH-002, FR-SCH-008 |
 | Ownership type | enum{public (công lập), private (tư thục), international (quốc tế)} | Req | Separate from level; "dân lập" is recorded as private. | FR-SCH-003, FR-SCH-007 |
-| Location | geo point | Req | From official data or the representative's pin, through an approved proposal; no Google Geocoding. | FR-SCH-001, FR-SCH-015 |
+| Location | geo point | Opt | From official data or the representative's pin, through an approved proposal; no Google Geocoding. Without it, the school is listed but not on the map and has no nearest station (`DEC-183`, `DEC-189`). | FR-SCH-001, FR-SCH-015 |
 | General email | email address | Opt | The school's own address, never a named person's; only if the school publishes it; never receives notifications. | FR-SCH-001, FR-SCH-022, FR-SCH-027, FR-NOTIF-044 |
 | Phone number | text | Opt | Same rules as the general email. | FR-SCH-001, FR-SCH-022, FR-SCH-027 |
 | Official school code (mã trường) | text | Opt | Unique when present. | FR-SCH-006, `DEC-158` |
@@ -1638,7 +1640,7 @@ changes data or records a decision (FR-ADM-040).
 |---|---|---|---|---|
 | Actor | account internal identifier | Req | Pseudonymous; no name or email, also after the account's deletion. | FR-ADM-040, FR-ADM-042, `DEC-159` |
 | Actor role | enum{editor, moderator, operator, administrator} | Req | The role the action was taken in. | FR-ADM-042 |
-| Action | enum{role grant, role removal, invitation, suspension, reinstatement, account deletion, school-record change, solution-group change, review decision, report moderation, label change, featuring, status change, connection, demonstration session, export, access to a feedback submitter} | Req | | FR-ADM-040, FR-FBK-033, FR-ACC-033 |
+| Action | enum{role grant, role removal, invitation, suspension, reinstatement, account deletion, school-record change, solution-group change, review decision, report moderation, label change, featuring, status change, connection, demonstration session, export, access to a feedback submitter, reference-list change, station hidden or shown, home content change, abuse-case outcome, sample removal} | Req | | FR-ADM-040, FR-FBK-033, FR-ACC-033 |
 | Item | item type + identifier | Req | A connection is logged as operator + report + connection identifier. | FR-ADM-040, `DEC-142` |
 | Deletion reason category | enum{at the person's request, breach of the platform's rules, under 16, other} | Cond | Action = account deletion by an administrator; replaces the free-text reason. | FR-ADM-023, `DEC-159` |
 | Demonstration session | ref → Demonstration session | Opt | Set for actions inside a session; the entry is kept by "End and delete". | `DEC-133` |
@@ -2570,6 +2572,7 @@ stateDiagram-v2
   Escalated --> Accepted : Receiving representative accepts, the operator then records outcome answered (FR-HELP-011, DEC-164)
   Escalated --> Refused : Receiving representative refuses, the operator then records outcome answered (FR-HELP-011, DEC-164)
   Escalated --> Closed : Operator records outcome no response (FR-HELP-011, DEC-164)
+  Escalated --> Withdrawn : Requesting representative withdraws, the escalation closes (DEC-188, DEC-189)
 ```
 
 ### 4.20 Work-queue item
@@ -2599,7 +2602,7 @@ stateDiagram-v2
 | Report to follow up | the report is closed (resolved, cannot be resolved now, unpublished); reopening creates a new item |
 | Flagged report | the moderator decides on its open flags |
 | Difficulty report | it is closed |
-| Escalated help request | the operator records the escalation outcome |
+| Escalated help request | the operator records the escalation outcome, or the request is withdrawn (`DEC-189`) |
 | Abuse case | the administrator records the outcome (`DEC-185`) |
 | Contact message | it is closed |
 

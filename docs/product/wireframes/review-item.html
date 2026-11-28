@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review item — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Desktop-first: item on the left, school's verified status and history on the right from 768 px. */
+  .s-main { overflow-wrap: anywhere; }
+  .ab { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; border: 1px solid var(--line); background: var(--fill); padding: 8px 10px; font-size: 13px; margin: 8px 0 12px; }
+  .cols { display: grid; gap: 12px; }
+  @container dev (min-width: 768px) { .cols { grid-template-columns: 2fr 1fr; align-items: start; } }
+  .stack > * + * { margin-top: 12px; }
+  .gu { border: 1px solid var(--line); padding: 10px; }
+  .gu > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
+  .pair { display: grid; gap: 8px; margin: 8px 0; font-size: 13px; }
+  @container dev (min-width: 768px) { .pair { grid-template-columns: 1fr 1fr; } }
+  .pair > div { border: 1px dashed var(--line); padding: 6px 8px; }
+  .pair h4 { margin: 0 0 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .files { list-style: none; padding: 0; margin: 4px 0; }
+  .files li::before { content: "▭ "; }
+  .dec { border-top: 1px solid var(--soft); padding-top: 8px; margin-top: 8px; font-size: 13px; }
+  .dec .opts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .dec textarea { display: block; width: 100%; height: 56px; font: inherit; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .err { font-weight: 700; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cmp th, .cmp td { border-top: 1px solid var(--soft); padding: 4px 6px; text-align: left; vertical-align: top; }
+  .chg { font-weight: 700; }
+  .hist { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+  .hist li { border-top: 1px solid var(--soft); padding: 4px 0; }
+  .grp { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+  .grp li { border-top: 1px solid var(--soft); padding: 4px 0; }
+  .note-q { border-left: 3px solid var(--line); background: var(--fill); padding: 4px 8px; margin: 4px 0; font-size: 13px; }
+  .done { border: 2px solid var(--ink); padding: 8px; }
+  .imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+  .imgs .img { height: 60px; }
+  .pins { display: grid; gap: 6px; grid-template-columns: 1fr 1fr; }
+  .pins .img { height: 70px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Review item</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="mod" data-shell="staff">Moderator</option>
+        <option value="modown" data-shell="staff">Moderator who represents this school</option>
+        <option value="op" data-shell="staff">Operator</option>
+        <option value="ed" data-shell="staff">Editor</option>
+        <option value="adm" data-shell="staff">Administrator</option>
+      </select></label>
+    <label>Item
+      <select data-key="it">
+        <option value="sub">Submission (group updates)</option>
+        <option value="sit">School-situation change</option>
+        <option value="rec">School-record proposal</option>
+        <option value="story">Success story</option>
+        <option value="offer">Help offer</option>
+      </select></label>
+    <label>Sending
+      <select data-key="hist">
+        <option value="first">First sending</option>
+        <option value="resent">Resent after changes requested</option>
+        <option value="edited">Edited by the school while pending</option>
+        <option value="reedit">Help offer: edit of an approved offer</option>
+      </select></label>
+    <label>Assignment
+      <select data-key="asg">
+        <option value="you">Taken by you</option>
+        <option value="un">Unassigned</option>
+        <option value="other">Taken by another moderator</option>
+      </select></label>
+    <label>Decision
+      <select data-key="dec">
+        <option value="open">Deciding</option>
+        <option value="err">Reason missing (error)</option>
+        <option value="decided">All decided</option>
+        <option value="withdrawn">Withdrawn while pending</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+<form class="scope" onsubmit="return false"><!-- one form per frame keeps radio groups apart -->
+  <!-- No access -->
+  <div class="unavailable" data-when="role:op role:ed role:adm">
+    <h1>You do not have access to this page</h1>
+    <p>Reviewing school items belongs to moderators.</p>
+    <p data-when="role:adm">Administrators have no moderator powers. To act as a moderator, grant yourself the role in <a data-to="account-administration">Account administration</a>; the change is logged.</p>
+    <p><a data-to="staff-area">Back to the Staff area</a> <i class="n">15</i></p>
+  </div>
+  <div class="unavailable" data-when="role:modown">
+    <h1>You cannot review this item</h1>
+    <p>It comes from the school you represent.</p>
+    <p><a data-to="work-queue">Back to the work queue</a> <i class="n">14</i></p>
+  </div>
+
+  <div data-when="role:mod">
+    <p class="small"><a data-to="work-queue">← Moderators' work queue</a></p>
+    <h1>
+      <span data-when="it:sub">Review a submission</span>
+      <span data-when="it:sit">Review a school-situation change</span>
+      <span data-when="it:rec">Review a school-record proposal</span>
+      <span data-when="it:story">Review a success story</span>
+      <span data-when="it:offer">Review a help offer</span>
+      <i class="n">1</i></h1>
+    <p><a data-to="school-page">Trường Tiểu học Ví Dụ</a> · Phường Ví Dụ · sent by the school's representative
+      <span data-when="hist:first hist:edited hist:reedit">· 18 Nov 2026</span>
+      <span data-when="hist:resent">· resent 26 Nov 2026 after changes requested</span>
+      <span class="label" data-when="mode:on">Live demonstration — Sample</span></p>
+    <p class="note-q" data-when="hist:edited">Edited by the school on 28 Nov 2026 while pending; it kept its place in the queue. You see the latest version. <i class="n">2</i></p>
+    <p class="warn" data-when="mode:on">Live demonstration: an approval shows the verified status only to this session's test accounts and staff; everything is deleted when the session ends. <i class="n">16</i></p>
+
+    <div class="ab" data-when="asg:you"><strong>Taken by you</strong> since 27 Nov 2026 <button class="btn" type="button">Release</button> <button class="btn" type="button">Reassign</button> <i class="n">3</i></div>
+    <div class="ab" data-when="asg:un"><span>Unassigned. Recording a decision takes it for you.</span> <button class="btn" type="button">Take</button> <i class="n">3</i></div>
+    <div class="ab" data-when="asg:other"><span>Taken by <strong>[Moderator name]</strong> since 26 Nov 2026. You can decide only after it is reassigned.</span> <button class="btn" type="button">Reassign to me</button> <i class="n">3</i></div>
+
+    <!-- Withdrawn -->
+    <div class="done" data-when="dec:withdrawn it:sub it:rec it:story it:offer">
+      <p data-when="it:sub"><strong>⊘ Withdrawn by the system</strong> — the solution group "4. Periodic respiratory check-ups" was retired while this update was pending. Nothing to decide on it.</p>
+      <p data-when="it:rec"><strong>⊘ Withdrawn by the representative</strong> on 28 Nov 2026. Nothing to decide.</p>
+      <p data-when="it:story"><strong>⊘ Withdrawn by the system</strong> — the group is no longer implemented (verified) at this school. Nothing to decide.</p>
+      <p data-when="it:offer"><strong>⊘ Withdrawn by the representative</strong> on 28 Nov 2026. Nothing to decide.</p>
+      <p class="small">The item has left the queue. <a data-to="work-queue">Back to the queue</a> <i class="n">13</i></p>
+    </div>
+
+    <p class="small muted" style="margin-top:8px">Check that the item is plausible, has no serious error or abuse, and that notes and attachments contain no personal data. "Verified" means approved in this review, never certification by an authority. <i class="n">4</i></p>
+
+    <div class="cols">
+      <div class="stack">
+        <!-- ===================== Submission ===================== -->
+        <div data-when="it:sub" class="stack">
+          <p class="small"><strong>3 group updates</strong> · decide each one separately · <span data-when="dec:open dec:err dec:withdrawn">1 of 3 decided</span><span data-when="dec:decided">3 of 3 decided</span> <i class="n">5</i></p>
+
+          <!-- Group update A -->
+          <article class="gu">
+            <header><strong>2. Adapted facilities</strong><span>stated: <strong>implemented</strong></span></header>
+            <div class="pair">
+              <div><h4>This update</h4>
+                <p>[Note: advice, lessons learned]</p>
+                <ul class="files"><li>[plan-lop-hoc.pdf]</li><li>[photo-phong-hoc.jpg]</li></ul></div>
+              <div><h4>Current verified state <i class="n">6</i></h4>
+                <p><span class="status">○ Not yet implemented (verified)</span></p>
+                <p class="small">approved 3 Sep 2026 · stays public until this update is approved</p></div>
+            </div>
+            <ul class="hist" data-when="hist:resent"><li>22 Nov 2026 · <span class="status">✎ Changes requested</span> · [Moderator name] · Reason: [reason]</li></ul>
+            <div class="dec" data-when="dec:open dec:err">
+              <div class="opts"><label><input type="radio" name="a"> Approve</label><label><input type="radio" name="a"> Request changes</label><label><input type="radio" name="a"> Reject</label></div>
+              <label>Reason (required to request changes or reject)<textarea></textarea></label>
+              <div class="act"><button class="btn primary" type="button">Record decision</button></div>
+              <p class="small muted">Approving sets the public status, its date and the completion score; for <em>implemented</em>, the note and attachments become public. <i class="n">7</i></p>
+            </div>
+            <p data-when="dec:decided"><span class="status done">✓ Approved</span> <span class="small">by you, 28 Nov 2026</span></p>
+          </article>
+
+          <!-- Group update B -->
+          <article class="gu">
+            <header><strong>4. Periodic respiratory check-ups</strong><span>stated: <strong>not yet implemented</strong></span></header>
+            <div class="pair">
+              <div><h4>This update</h4>
+                <p>[Note, visible only to moderators and the school's representative]</p>
+                <p class="small"><strong>Difficulty report:</strong> Finance · Facilities<br>[optional description]</p>
+                <p class="small muted">Already with the operators, whatever this review decides. <i class="n">8</i></p></div>
+              <div><h4>Current verified state</h4>
+                <p><span class="status none">– Not reported</span></p></div>
+            </div>
+            <div class="dec" data-when="dec:open">
+              <div class="opts"><label><input type="radio" name="b"> Approve</label><label><input type="radio" name="b"> Request changes</label><label><input type="radio" name="b"> Reject</label></div>
+              <label>Reason (required to request changes or reject)<textarea></textarea></label>
+              <div class="act"><button class="btn primary" type="button">Record decision</button></div>
+            </div>
+            <div class="dec" data-when="dec:err">
+              <div class="opts"><label><input type="radio" name="b2"> Approve</label><label><input type="radio" name="b2" checked> Request changes</label><label><input type="radio" name="b2"> Reject</label></div>
+              <p class="err">✕ Write a reason: the school sees it with the decision.</p>
+              <label>Reason (required to request changes or reject)<textarea></textarea></label>
+              <div class="act"><button class="btn primary" type="button">Record decision</button></div>
+            </div>
+            <div data-when="dec:decided"><p><span class="status">✎ Changes requested</span> <span class="small">by you, 28 Nov 2026</span></p><p class="note-q">Reason: [reason]</p></div>
+          </article>
+
+          <!-- Group update C, decided earlier -->
+          <article class="gu">
+            <header><strong>5. Mask-use guidance</strong><span>stated: <strong>implemented</strong></span></header>
+            <p><span class="status done">✓ Approved</span> <span class="small">by you, 27 Nov 2026</span></p>
+          </article>
+
+          <div class="done" data-when="dec:decided">
+            <p><strong>All 3 group updates are decided.</strong> The submission has left the queue; the representative is notified of each outcome, shown as made by "Moderator". <i class="n">9</i></p>
+            <p><a data-to="work-queue">Back to the queue</a></p>
+          </div>
+        </div>
+
+        <!-- ===================== School-situation change ===================== -->
+        <section class="box" data-when="it:sit">
+          <h2>School situation <i class="n">10</i></h2>
+          <p class="small muted">Never public; used for daily recommendations once approved. Visible to moderators, operators and the school's representative.</p>
+          <table class="cmp">
+            <thead><tr><th>Item</th><th>In use (approved 12 Oct 2026)</th><th>This change</th></tr></thead>
+            <tbody>
+              <tr><td>Classrooms with an air purifier</td><td>4</td><td class="chg">● 6</td></tr>
+              <tr><td>Air-quality monitoring method</td><td>On-site</td><td class="chg">● On-site and online</td></tr>
+              <tr><td>Indoor exercise facilities</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td>Written air-quality policy</td><td>No</td><td class="chg">● Yes</td></tr>
+              <tr><td>Pupils sensitive to air pollution (aggregate)</td><td>12</td><td>12</td></tr>
+              <tr><td>Difficulties and support needs</td><td>[text]</td><td class="chg">● [text]</td></tr>
+            </tbody>
+          </table>
+          <p class="small muted">● marks a changed value.</p>
+        </section>
+
+        <!-- ===================== School-record proposal ===================== -->
+        <section class="box" data-when="it:rec">
+          <h2>School record <i class="n">11</i></h2>
+          <p class="small muted">Reviewed as a whole. Once approved, the proposed values become the public record.</p>
+          <table class="cmp">
+            <thead><tr><th>Field</th><th>Current public record</th><th>Proposed</th></tr></thead>
+            <tbody>
+              <tr><td>Name</td><td>Trường Tiểu học Ví Dụ</td><td class="muted">unchanged</td></tr>
+              <tr><td>Address</td><td>12 Example Street</td><td class="chg">● 14 Example Street</td></tr>
+              <tr><td>Ward / commune</td><td>Phường Ví Dụ</td><td class="muted">unchanged</td></tr>
+              <tr><td>School level · ownership</td><td>Primary · Public</td><td class="muted">unchanged</td></tr>
+              <tr><td>General email · phone</td><td>[school email] · [school phone]</td><td class="chg">● [new school phone]</td></tr>
+              <tr><td>Location</td><td colspan="2"><div class="pins"><div class="img">Current pin</div><div class="img">● Proposed pin</div></div></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ===================== Success story ===================== -->
+        <section class="box" data-when="it:story">
+          <h2>[Success story title] <span class="small muted">(up to 120 characters)</span> <i class="n">12</i></h2>
+          <p class="small">On group <strong>1. Pollution-level response scenario</strong></p>
+          <p>[Text, up to 5,000 characters]</p>
+          <h3>Images (3 of up to 5)</h3>
+          <div class="imgs"><div class="img">Image 1</div><div class="img">Image 2</div><div class="img">Image 3</div></div>
+          <p class="small">Video links: [video link 1]</p>
+          <p class="small muted">Once approved, shown on the school page and in the handbook while the group stays current and implemented (verified).</p>
+        </section>
+
+        <!-- ===================== Help offer ===================== -->
+        <section class="box" data-when="it:offer">
+          <h2>Help offer <i class="n">12</i></h2>
+          <p class="small">On group <strong>3. Air-quality monitoring</strong></p>
+          <p class="note-q">[Offer text, up to 500 characters]</p>
+          <p class="small muted">Check for advertising and personal data. Once approved, shown on the school page next to its group.</p>
+          <div data-when="hist:reedit">
+            <h3>Previously approved text</h3>
+            <p class="note-q">[approved offer text]</p>
+            <p class="small">The approved offer is hidden from the school page until this edit is approved.</p>
+          </div>
+        </section>
+
+        <!-- One decision for the whole item (not a submission) -->
+        <section class="box" data-when="it:sit dec:open dec:err | it:rec dec:open dec:err | it:story dec:open dec:err | it:offer dec:open dec:err">
+          <h2>Decision</h2>
+          <div class="dec" style="border:0;margin:0;padding:0">
+            <div class="opts"><label><input type="radio" name="w"> Approve</label><label><input type="radio" name="w"> Request changes</label><label><input type="radio" name="w"> Reject</label></div>
+            <p class="err" data-when="dec:err">✕ Write a reason: the school sees it with the decision.</p>
+            <label>Reason (required to request changes or reject)<textarea></textarea></label>
+            <div class="act"><button class="btn primary" type="button">Record decision</button></div>
+            <p class="small muted">A rejected item can be resent by the school within 30 days.</p>
+          </div>
+        </section>
+        <div class="done" data-when="it:sit dec:decided | it:rec dec:decided | it:story dec:decided | it:offer dec:decided">
+          <p><span class="status done">✓ Approved</span> by you, 28 Nov 2026. The item has left the queue; the representative is notified, shown as made by "Moderator". <i class="n">9</i></p>
+          <p><a data-to="work-queue">Back to the queue</a></p>
+        </div>
+      </div>
+
+      <!-- ===================== Side: verified status and history ===================== -->
+      <aside class="stack">
+        <section class="box" data-when="it:sub it:story it:offer">
+          <h3>School's current verified status <i class="n">6</i></h3>
+          <p class="small">Completion score: <strong>50 %</strong> (3 of 6 groups)</p>
+          <ul class="grp">
+            <li>1. Pollution-level response scenario — ✓ implemented (verified), 12 Oct 2026</li>
+            <li>2. Adapted facilities — ○ not yet implemented (verified), 3 Sep 2026</li>
+            <li>3. Air-quality monitoring — ✓ implemented (verified), 3 Sep 2026</li>
+            <li>4. Periodic respiratory check-ups — – not reported</li>
+            <li>5. Mask-use guidance — ✓ implemented (verified), 27 Nov 2026</li>
+            <li>6. [Group 6 name] — – not reported</li>
+          </ul>
+        </section>
+        <section class="box">
+          <h3>Review history <i class="n">6</i></h3>
+          <ul class="hist" data-when="hist:first hist:edited">
+            <li class="muted">No earlier review of this item.</li>
+          </ul>
+          <ul class="hist" data-when="hist:resent">
+            <li>22 Nov 2026 · <span class="status">✎ Changes requested</span> · [Moderator name]<br>Reason: [reason]</li>
+          </ul>
+          <ul class="hist" data-when="hist:reedit">
+            <li>3 Oct 2026 · <span class="status done">✓ Approved</span> · [Moderator name]</li>
+          </ul>
+          <p class="small muted">Earlier reviews are kept; a resent item gets a new review.</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+</form>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>One generic review screen for every item moderators review: the group updates of a submission, a school-situation change, a school-record proposal, a success story, a help offer. Reviewing is a moderator duty only. The account that sent it is not shown (staff see "the school's representative"). <strong>Approved layout (DEC-189):</strong> item on the left, verified status and history on the right from 768 px; one column at 360 px (desktop-first).</td><td><code>FR-SUB-028, FR-HBK-016, FR-HELP-002, FR-ADM-008, DEC-157, DEC-135</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>An item edited by the school while pending keeps its place in the queue; the moderator sees the latest version.</td><td><code>DEC-188, DEC-157</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Assignment: recording a decision on an unassigned item takes it; an item taken by another moderator can be decided only after it is reassigned.</td><td><code>FR-ADM-003, FR-ADM-051, DEC-152</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>What the moderator checks; "verified" never means certification by an authority. <strong>Approved layout (DEC-189):</strong> a one-line reminder, not a stored checklist.</td><td><code>FR-SUB-030, FR-SUB-033</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>A submission (and each resubmission) is one item; each group update is decided separately, with its note, attachments and any difficulty report; the submission leaves the queue when every group update is decided. <strong>Approved layout (DEC-189):</strong> one "Record decision" per group update, so a submission can be decided over several visits.</td><td><code>FR-SUB-024, FR-ADM-002, FR-ADM-006, DEC-185</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>The item is shown next to the school's current verified status (each group's status and date, completion score) and its review history (decision, reason, date, reviewer — staff see the reviewer's name). The last verified status stays public until a newer update is approved.</td><td><code>FR-ADM-006, FR-SUB-018, FR-SUB-014, FR-SUB-016, FR-SUB-017, FR-SUB-029</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Approve, request changes or reject; a reason is required for <em>changes requested</em> and <em>rejected</em> (error state when missing). Approval sets the public group status, its date and the score; an approved <em>implemented</em> update makes its note and attachments public; a <em>not yet implemented</em> note stays with moderators and the school.</td><td><code>FR-SUB-024, FR-SUB-025, FR-SUB-012, FR-SUB-015, FR-SUB-027</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>A difficulty report is shown with its group update; it already reached the operators when the submission was sent and stays with them whatever the decision.</td><td><code>FR-SUB-020, FR-SUB-022</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Each decision records the moderator and date, is logged, and is notified to the representative (approved in the list; changes requested and rejected in the list and by email), shown as made by "Moderator". The item then leaves the queue. A rejected item can be resent within 30 days; a resent item returns as a new review, earlier reviews kept.</td><td><code>FR-SUB-029, FR-ADM-040, FR-NOTIF-016, FR-ADM-043, FR-SUB-026, DEC-160, DEC-168</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>School-situation change: all six items, the version in use next to this change; one decision; once approved it becomes the school's situation, never public. <strong>Approved layout (DEC-189):</strong> "●" marks a changed value (text mark, not colour).</td><td><code>FR-SCH-016, FR-SCH-018, FR-SCH-019, NFR-042</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>School-record proposal, map pin included: current public record next to the proposed values; reviewed as a whole; the values become the public record on approval.</td><td><code>FR-SCH-013, FR-SCH-015, FR-SCH-021</code></td></tr>
+      <tr><td><i class="n">12</i></td><td>Success story (title up to 120 characters, text up to 5,000, up to 5 images, up to 2 video links) on a verified group; help offer (up to 500 characters) checked for advertising and personal data. An approved offer that is edited is hidden until approved again.</td><td><code>FR-HBK-016, FR-HBK-017, FR-HBK-018, FR-HELP-001, FR-HELP-002, FR-HELP-003, DEC-164, DEC-168</code></td></tr>
+      <tr><td><i class="n">13</i></td><td>Withdrawn while pending: by the representative (record proposal, help offer) or by the system (group retired; success story or offer on a group no longer verified); nothing to decide and the item leaves the queue.</td><td><code>FR-SCH-013, FR-HELP-003, FR-SUB-002, DEC-165, DEC-157</code></td></tr>
+      <tr><td><i class="n">14</i></td><td>A moderator who represents the school does not review its items (not in the queue, not notified; refused if opened by address). <strong>Wording approved, DEC-189.</strong></td><td><code>FR-ACC-019, FR-ADM-004, FR-NOTIF-036, NFR-019</code></td></tr>
+      <tr><td><i class="n">15</i></td><td>Operators, editors and administrators cannot review; administrators grant themselves the moderator role (logged). Administrators may read review histories, but the MVP has no dedicated screen for it. <strong>Wording approved, DEC-189.</strong></td><td><code>DEC-135, DEC-136, FR-ACC-033, DEC-189</code></td></tr>
+      <tr><td><i class="n">16</i></td><td>Demonstrator mode: school items exist only in a live demonstration session; a test moderator approves them so the map shows the verified status to the session's accounts; labelled "Live demonstration — Sample" and deleted at the end.</td><td><code>FR-SUB-034, FR-ADM-036, FR-SCH-026</code></td></tr>
+      <tr><td>—</td><td>Later: the internal group-1 note on the Hanoi directives (FR-SUB-031, Should) and the note of a check done outside the platform (FR-SUB-032, Could).</td><td><code>—</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

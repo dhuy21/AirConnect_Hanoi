@@ -45,6 +45,7 @@
       <select data-key="role">
         <option value="general" data-shell="user">General user</option>
         <option value="rep" data-shell="rep">School representative</option>
+        <option value="staff" data-shell="staff">Staff member (editor)</option>
         <option value="lastadmin" data-shell="staff">The last administrator</option>
       </select></label>
     <label>State
@@ -56,6 +57,8 @@
         <option value="pending">Email: neutral answer after a change request</option>
         <option value="delconfirm">Delete: confirmation step</option>
         <option value="delerr">Delete: wrong password</option>
+        <option value="giveup">Give up a staff role: confirmation</option>
+        <option value="gaveup">Staff role given up</option>
         <option value="deleted" data-shell="visitor">Account deleted</option>
       </select></label>
   </div>
@@ -64,7 +67,7 @@
 <div class="wf-frames"></div>
 
 <template id="screen">
-  <div data-when="st:view st:named st:pwerr st:pwdone st:pending st:delconfirm st:delerr">
+  <div data-when="st:view st:named st:pwerr st:pwdone st:pending st:delconfirm st:delerr st:giveup st:gaveup">
     <h1>My account <i class="n">1</i></h1>
     <p data-when="mode:on"><span class="label">Test account</span> <i class="n">9</i></p>
 
@@ -81,10 +84,12 @@
           <dd>You confirmed that you are 16 or older on 02/09/2026.</dd>
           <dt>Linked school</dt>
           <dd data-when="role:general"><a data-to="school-page">Trường Tiểu học Ví Dụ</a></dd>
-          <dd data-when="role:rep role:lastadmin">None</dd>
+          <dd data-when="role:rep role:staff role:lastadmin">None</dd>
           <dt>Roles</dt>
           <dd data-when="role:general">General user</dd>
           <dd data-when="role:rep">General user · School representative of Trường THCS Ví Dụ</dd>
+          <dd data-when="role:staff st:view st:named st:pwerr st:pwdone st:pending st:delconfirm st:delerr st:giveup">General user · Editor</dd>
+          <dd data-when="role:staff st:gaveup">General user</dd>
           <dd data-when="role:lastadmin">General user · Administrator</dd>
         </dl>
         <h3 style="margin-top:12px">Your consents <i class="n">11</i></h3>
@@ -167,7 +172,7 @@
             <p>If <strong>lan.new@example.com</strong> can be used, we've sent a confirmation link to it. Open it within 48 hours.</p>
             <p>Until then, your email address stays lan.nguyen@example.com. If the link is not opened in time, nothing changes.</p>
           </div>
-          <form onsubmit="return false" data-when="st:view st:named st:pwerr st:pwdone st:delconfirm st:delerr">
+          <form onsubmit="return false" data-when="st:view st:named st:pwerr st:pwdone st:delconfirm st:delerr st:giveup st:gaveup">
             <label class="field">
               <span class="lbl">New email address</span>
               <span class="hint">We will send a link to the new address. Your address changes only when you open it.</span>
@@ -177,10 +182,29 @@
           </form>
         </section>
 
+        <!-- Give up a staff role -->
+        <section class="box" data-when="role:staff role:lastadmin">
+          <h2>Your staff role <i class="n">13</i></h2>
+          <div data-when="role:staff">
+            <div class="ok" role="status" data-when="st:gaveup">You have given up the editor role. Your Staff area section has closed, and items you had taken are back in the editors' queue. We have sent you an email about it.</div>
+            <p data-when="st:view st:named st:pwerr st:pwdone st:pending st:delconfirm st:delerr">You hold the editor role.</p>
+            <p data-when="st:view st:named st:pwerr st:pwdone st:pending st:delconfirm st:delerr"><button class="btn" type="button">Give up my staff role…</button></p>
+            <div class="confirm" data-when="st:giveup">
+              <h3>Give up the editor role?</h3>
+              <p>You lose access to the editors' section of the Staff area at once. Items you have taken go back to the editors' queue. Only an administrator can give you the role again.</p>
+              <p><button class="btn primary" type="button">Yes, give up the role</button> <button class="btn" type="button">Cancel</button></p>
+            </div>
+          </div>
+          <div data-when="role:lastadmin">
+            <p>You hold the administrator role.</p>
+            <p class="warn">You are the last administrator, so you cannot give up the administrator role.</p>
+          </div>
+        </section>
+
         <!-- Delete the account -->
         <section class="box danger">
           <h2>Delete your account <i class="n">8</i></h2>
-          <div data-when="role:general role:rep">
+          <div data-when="role:general role:rep role:staff">
             <p>If you delete your account:</p>
             <ul class="tight">
               <li>your profile is erased;</li>
@@ -191,7 +215,7 @@
               <li data-when="role:rep">your school's submissions and other school content stay with the school;</li>
               <li>we send you one last email, then nothing more.</li>
             </ul>
-            <p data-when="st:view st:named st:pwerr st:pwdone st:pending"><button class="btn" type="button">Delete my account…</button></p>
+            <p data-when="st:view st:named st:pwerr st:pwdone st:pending st:giveup st:gaveup"><button class="btn" type="button">Delete my account…</button></p>
 
             <div class="confirm" data-when="st:delconfirm st:delerr">
               <h3>Delete your account for good?</h3>
@@ -242,6 +266,7 @@
       <tr><td><i class="n">10</i></td><td>After deletion an "account deleted" email is sent, then nothing more. <strong>Approved layout (DEC-187):</strong> a confirmation page, signed out.</td><td><code>FR-NOTIF-011, FR-NOTIF-015, NFR-059</code></td></tr>
       <tr><td><i class="n">11</i></td><td>The consents recorded for the account, each with its type, date and notice or wording version: privacy notice at registration, alert-email opt-in and withdrawal, help-request acceptance, Need / Support agreement.</td><td><code>NFR-006, FR-NOTIF-006, DEC-187</code></td></tr>
       <tr><td><i class="n">12</i></td><td>The person's own opinions on feedback reports and article ratings, each linking to its page.</td><td><code>FR-FBK-015, FR-HBK-020, DEC-187</code></td></tr>
+      <tr><td><i class="n">13</i></td><td>A staff member gives up their own staff role here, with a confirmation; access to the role's section ends at once, their taken queue items return to the queue, the person is notified (list and email) and the change is logged. The last administrator cannot give up the administrator role and sees the refusal. <strong>Approved layout (DEC-189):</strong> the section, its confirmation in place, and the viewer option "Staff member (editor)".</td><td><code>FR-ACC-033, FR-ACC-020, FR-ADM-003, FR-NOTIF-012, NFR-019, FR-ADM-040, DEC-137, DEC-189</code></td></tr>
       <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> one column on phones (data first, then the forms); from 768 px, data on the left and the forms on the right.</td><td><code>NFR-043</code></td></tr>
     </tbody>
   </table>

@@ -2,23 +2,23 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.2 | Product owner | 2026-11-28 |
+| Approved | 1.3 | Product owner | 2026-11-28 |
 
 This document describes, step by step, how people use AirConnect Hanoi to
 reach their goals: 33 flows covering every MVP user story of the PRD. It turns the user stories of the [PRD](prd.md) (v1.1) into
 flows that design and development can follow. Sources: the PRD, the
-[requirements register](requirements-register.md) (v2.7), the
+[requirements register](requirements-register.md) (v2.8), the
 [roles and permissions](roles-and-permissions.md) matrix (v2.0) and the
-[domain model](domain-model.md) (v2.1). The register is the source of truth:
+[domain model](domain-model.md) (v2.2). The register is the source of truth:
 every step cites the rows it follows, and a flow never adds behaviour that the
 register does not state, except behaviour fixed by the product owner in the
-[decision log](decision-log.md) (v2.7), cited as `DEC-nnn`. Where a flow needs
+[decision log](decision-log.md) (v2.8), cited as `DEC-nnn`. Where a flow needs
 something the documents leave open, it is listed under "Points to confirm".
 
 **Conventions**
 
 - Flows are numbered UF-01 to UF-33. They were written in four batches and
-  approved with `DEC-183` to `DEC-186` (amended by `DEC-187` and `DEC-188`); UF-32 and UF-33 exist only in
+  approved with `DEC-183` to `DEC-186` (amended by `DEC-187` to `DEC-189`); UF-32 and UF-33 exist only in
   demonstrator mode.
 - The main path describes the real product, with demonstrator mode off
   (SC-6, FR-ACC-038). Steps that differ in demonstrator mode are listed
@@ -1745,6 +1745,8 @@ flowchart TD
   DEC-185 (4)). Ends.
 - **A2** (step 5) When the school answers, the operator is told in the list
   and records *answered* (DEC-185 (4)).
+- **A3** (any step) The requesting representative withdraws the request: the
+  escalation closes and the item leaves the operators' queue (DEC-188, DEC-189 (2)). Ends.
 - **E1** (step 3) The operator represents one of the two schools: the item is
   not theirs to handle (FR-ADM-005).
 
@@ -1868,7 +1870,7 @@ stay with administrators):
 |---|---|---|---|---|
 | 6 | **Contact message** | Opens the request; enters it first as a contact message if it came by email to the team's contact address. | Keeps the sender's address hidden; the answer is due within 15 days. | NFR-010, FR-ADM-015 |
 | 7 | *Email* | Confirms the request through the account's own email address before acting. | — | DEC-184 |
-| 8 | **Account administration** | Acts on it: shows the data held, including age-confirmation and consent records; corrects data; removes the representative role of a person stepping down (UF-20); or deletes a suspended account on request (step 5). | Removing the representative role ends access to "My school" at once and keeps the ended assignment; logs the action. | FR-ADM-022, FR-ACC-026, FR-ACC-037, FR-ACC-035, FR-ADM-040 |
+| 8 | **Account administration** | Acts on it: shows the data held, including age-confirmation and consent records, without correcting it (DEC-156, DEC-189 (7)); removes the representative role of a person stepping down (UF-20); or deletes a suspended account on request (step 5). | Removing the representative role ends access to "My school" at once and keeps the ended assignment; logs the action. | FR-ADM-022, FR-ACC-026, FR-ACC-037, FR-ACC-035, FR-ADM-040 |
 | 9 | **Contact message** | Replies and closes the message. | Emails the reply from the no-reply address. | FR-ADM-015 |
 
 *Abuse cases* raised by moderators (UF-21):
@@ -2041,7 +2043,7 @@ flowchart TD
 |---|---|---|---|---|
 | 1 | *Email* and **Personal dashboard** | Receives a staff notification. | Notifies every holder of the role of a new item (list and email); once the item is assigned, only the assignee. | FR-NOTIF-034 |
 | 2 | **Staff area** | Opens the Staff area from the dashboard. | Shows one section per staff role held; no separate staff sign-in. | FR-ADM-001 |
-| 3 | **Work queue** | Opens the queue of a role. | Lists the items routed to it, oldest first, with pending counts and filters by item type, school, overdue and "mine"; marks overdue items (7-day first-reply target, 14 days before a help escalation, otherwise 7 days waiting); a person with several roles sees each item once. | FR-ADM-002, FR-ADM-004, FR-ADM-007, FR-FBK-022, FR-NOTIF-035 |
+| 3 | **Work queue** | Opens the queue of a role. | Lists the items routed to it, oldest first, with pending counts and filters by item type, school, overdue and "mine"; marks overdue items (7-day first-reply target, for a report only while its first reply is missing; otherwise 7 days waiting); the 14-day help escalation is a reminder, not a queue mark (DEC-189 (7), (8)); a person with several roles sees each item once. | FR-ADM-002, FR-ADM-004, FR-ADM-007, FR-FBK-022, FR-NOTIF-035 |
 | 4 | **Work queue** | Takes an item, or acts on an unassigned one. | Shows who handles it. | FR-ADM-003, FR-ADM-051 |
 | 5 | The item's screen | Handles it in the role's flow: UF-21 or UF-22 (moderators), UF-23, UF-25 or UF-26 (operators), UF-27 (editors), UF-28 or contact messages (administrators), including abuse cases. | — | FR-ADM-008, FR-ADM-011, FR-ADM-016 |
 | 6 | **Work queue** | Records the decision or follow-up. | The item leaves the queue: review or moderation decision, report closed, difficulty report closed, escalation outcome, contact message closed, abuse-case outcome; a submission leaves when every group update is decided. | FR-ADM-002, DEC-185 |

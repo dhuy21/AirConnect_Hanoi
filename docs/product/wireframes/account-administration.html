@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account administration — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl, fieldset.field > legend { display: block; font-weight: 600; margin-bottom: 2px; padding: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  .field input[type=email], .field input[type=text], .field textarea { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field textarea { min-height: 64px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .confirm { border: 2px dashed var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .refused { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; margin: 3px 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  ul.tight { margin: 4px 0 8px; padding-left: 18px; }
+
+  .search { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+  .search .field { flex: 1 1 240px; margin: 0; }
+
+  /* Layout: one column on phones; from 768 px the account data on the left
+     and its roles and actions on the right. */
+  .acc { display: grid; gap: 12px; }
+  .acc-side { display: grid; gap: 12px; align-content: start; }
+  @container dev (min-width: 768px) { .acc { grid-template-columns: 1fr 1fr; align-items: start; } }
+  dl.data { margin: 0; }
+  dl.data dt { font-weight: 600; margin-top: 8px; font-size: 13px; }
+  dl.data dd { margin: 0; }
+  .role-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; justify-content: space-between; border-top: 1px solid var(--soft); padding: 6px 0; }
+  .role-row .btn { font-size: 12px; padding: 3px 8px; }
+  .ctx { border: 2px solid var(--ink); background: var(--fill); padding: 8px 12px; margin: 0 0 12px; }
+  .wf-na { border: 2px dashed var(--note); color: var(--note); padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Account administration</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+      </select></label>
+    <label>Account shown
+      <select data-key="acct">
+        <option value="general">General user</option>
+        <option value="staff">Staff member (editor, moderator)</option>
+        <option value="rep">School representative</option>
+        <option value="self">Your own account (the last administrator)</option>
+      </select></label>
+    <label>Task
+      <select data-key="st">
+        <option value="search">Search</option>
+        <option value="noresult">Search — no account found</option>
+        <option value="view">Account found</option>
+        <option value="granted">Role granted</option>
+        <option value="remove">Remove a staff role — confirmation or refusal</option>
+        <option value="suspend">Suspend — reason</option>
+        <option value="suspended">Suspended</option>
+        <option value="reinstated">Reinstated</option>
+        <option value="delete">Delete — reason category and confirmation</option>
+        <option value="deleted">Deleted</option>
+        <option value="reprm">Remove the representative role — confirmation</option>
+        <option value="reprmdone">Representative role removed</option>
+        <option value="request">Answering a request about the person's data</option>
+        <option value="abuse">Abuse case — submitter not shown</option>
+        <option value="abuseshown">Abuse case — submitter shown</option>
+        <option value="abusedone">Abuse case — outcome recorded</option>
+        <option value="abusenoacct">Abuse case — report sent without an account</option>
+        <option value="testnew">Create a test account (demonstrator mode)</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="unavailable" data-when="role:editor role:moderator role:operator">
+    <h1>You don't have access to this page</h1>
+    <p>Only administrators manage accounts and see account data. <i class="n">1</i></p>
+    <p><a data-to="staff-area">Back to the Staff area</a></p>
+  </div>
+
+  <div data-when="role:admin">
+    <p class="small"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+    <h1>Account administration <i class="n">1</i></h1>
+
+    <!-- Review notes for impossible combinations -->
+    <div class="wf-na" data-when="acct:self st:suspend | acct:self st:suspended | acct:self st:reinstated | acct:self st:delete | acct:self st:deleted">Review note: an administrator suspends or deletes other accounts here; their own account is deleted from "My account" (and the last administrator cannot delete it). Choose another account.</div>
+    <div class="wf-na" data-when="acct:general st:reprm | acct:general st:reprmdone | acct:staff st:reprm | acct:staff st:reprmdone | acct:self st:reprm | acct:self st:reprmdone">Review note: choose "School representative" as the account shown.</div>
+    <div class="wf-na" data-when="st:remove acct:general | st:remove acct:rep">Review note: this account holds no staff role to remove; choose "Staff member" or "Your own account".</div>
+    <div class="wf-na" data-when="st:testnew mode:off">Review note: test accounts exist only in demonstrator mode; switch it on.</div>
+
+    <!-- ============ SEARCH ============ -->
+    <form class="search" onsubmit="return false" data-when="st:search st:noresult st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:deleted st:reprm st:reprmdone">
+      <label class="field">
+        <span class="lbl">Search an account by email address <i class="n">2</i></span>
+        <input type="email" data-when="st:search">
+        <input type="email" value="nobody@example.com" data-when="st:noresult">
+        <input type="email" value="lan.nguyen@example.com" data-when="acct:general st:view | acct:general st:granted | acct:general st:remove | acct:general st:suspend | acct:general st:suspended | acct:general st:reinstated | acct:general st:delete | acct:general st:deleted | acct:general st:reprm | acct:general st:reprmdone">
+        <input type="email" value="minh.tran@example.com" data-when="acct:staff st:view | acct:staff st:granted | acct:staff st:remove | acct:staff st:suspend | acct:staff st:suspended | acct:staff st:reinstated | acct:staff st:delete | acct:staff st:deleted | acct:staff st:reprm | acct:staff st:reprmdone">
+        <input type="email" value="hoa.le@example.com" data-when="acct:rep st:view | acct:rep st:granted | acct:rep st:remove | acct:rep st:suspend | acct:rep st:suspended | acct:rep st:reinstated | acct:rep st:delete | acct:rep st:deleted | acct:rep st:reprm | acct:rep st:reprmdone">
+        <input type="email" value="quan.pham@example.com" data-when="acct:self st:view | acct:self st:granted | acct:self st:remove | acct:self st:suspend | acct:self st:suspended | acct:self st:reinstated | acct:self st:delete | acct:self st:deleted | acct:self st:reprm | acct:self st:reprmdone">
+      </label>
+      <button class="btn primary" type="submit">Search</button>
+      <button class="btn" type="button" data-when="mode:on">Create a test account</button>
+    </form>
+    <p class="muted" data-when="st:search">Enter the full email address of an account.</p>
+    <p data-when="st:noresult"><strong>No account uses this address.</strong></p>
+
+    <!-- ============ CONTEXT: data request ============ -->
+    <div class="ctx" data-when="st:request">
+      <p><strong>Request about the person's account or data</strong> · contact message received 20/11/2026 · answer due by 05/12/2026 · <a data-to="contact-message">Back to the message</a> <i class="n">9</i></p>
+      <p class="small">Act only once the request is confirmed by email to the account's own address, outside the platform. You can view the person's data here but not correct it; the person changes it in "My account".</p>
+    </div>
+
+    <!-- ============ CONTEXT: abuse case ============ -->
+    <div data-when="st:abuse st:abuseshown st:abusedone st:abusenoacct">
+      <div class="ctx">
+        <p><strong>Abuse case</strong> raised by a moderator · <a data-to="feedback-report-page">[Feedback report title]</a> · 26/11/2026 <i class="n">10</i></p>
+        <p class="small muted">Moderator's reason</p>
+        <p>[Reason written by the moderator]</p>
+        <p class="small">Queue item: taken by you · <a href="#">Release</a></p>
+      </div>
+      <div data-when="st:abuse">
+        <p>The account that submitted this report is hidden from staff. You may see it only to handle this case.</p>
+        <p><button class="btn primary" type="button">Show the account that submitted the report</button></p>
+        <p class="small muted">Each viewing is recorded in the audit log.</p>
+      </div>
+      <form class="box" onsubmit="return false" data-when="st:abusenoacct" style="max-width:640px">
+        <p>This report was sent without an account: there is no account to show, suspend or delete.</p>
+        <fieldset class="field">
+          <legend>Outcome <i class="n">10</i></legend>
+          <label class="choice"><input type="radio" name="o0" checked> No action</label>
+        </fieldset>
+        <button class="btn primary" type="submit">Record the outcome</button>
+      </form>
+    </div>
+
+    <!-- ============ CONFIRMATIONS AND RESULTS ============ -->
+    <div class="ok" role="status" data-when="st:granted acct:general">Operator role granted to lan.nguyen@example.com. They are told in the notification list and by email. The change is logged. <i class="n">4</i></div>
+    <div class="ok" role="status" data-when="st:granted acct:rep">Operator role granted to hoa.le@example.com. They are told in the notification list and by email. The change is logged. <i class="n">4</i></div>
+    <div class="ok" role="status" data-when="st:granted acct:staff">Operator role granted to minh.tran@example.com. They are told in the notification list and by email. The change is logged. <i class="n">4</i></div>
+    <div class="ok" role="status" data-when="st:granted acct:self">You granted yourself the moderator role. The change is logged in the audit log. You now have a moderators' section in the Staff area. <i class="n">5</i></div>
+
+    <div class="confirm" data-when="st:remove acct:staff">
+      <h2>Remove the moderator role from minh.tran@example.com? <i class="n">4</i></h2>
+      <ul class="tight">
+        <li>they are signed out of the role at once: existing sessions are refused;</li>
+        <li>queue items they had taken return to the moderators' queue;</li>
+        <li>they are told in the notification list and by email;</li>
+        <li>the change is logged.</li>
+      </ul>
+      <div class="actions"><button class="btn primary" type="button">Remove the role</button> <button class="btn" type="button">Cancel</button></div>
+    </div>
+    <div class="refused" role="alert" data-when="st:remove acct:self">
+      <h2>You can't give up the administrator role <i class="n">5</i></h2>
+      <p>You are the last administrator. Another person must hold the administrator role first.</p>
+    </div>
+
+    <div class="ok" role="status" data-when="st:suspended acct:general | st:suspended acct:staff | st:suspended acct:rep">The account is suspended. The person is told; sign-in is refused with your reason. The change is logged. <i class="n">6</i></div>
+    <div class="ok" role="status" data-when="st:reinstated acct:general | st:reinstated acct:staff | st:reinstated acct:rep">The account is reinstated: sign-in, roles and emails are restored. The person is told. The change is logged. <i class="n">6</i></div>
+    <div class="ok" role="status" data-when="st:deleted acct:general | st:deleted acct:staff | st:deleted acct:rep">
+      <p><strong>The account has been deleted.</strong> An "account deleted" email was sent, then nothing more. The reason category is recorded in the audit log. <i class="n">7</i></p>
+    </div>
+    <div class="ok" role="status" data-when="st:reprmdone acct:rep">
+      <p><strong>The representative role has been removed.</strong> Access to "My school" ended at once; the person is told in the notification list and by email. Trường THCS Ví Dụ stays participating and keeps its content. The change is logged. <i class="n">8</i></p>
+    </div>
+
+    <!-- ============ ACCOUNT CARD ============ -->
+    <div class="acc" data-when="st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request st:abuseshown st:abusedone">
+      <section class="box">
+        <h2>Account <i class="n">3</i></h2>
+        <p data-when="mode:on acct:general acct:staff acct:rep | mode:on st:abuseshown st:abusedone"><span class="label">Test account</span> <i class="n">11</i></p>
+        <dl class="data">
+          <dt>Email address</dt>
+          <dd data-when="acct:general | st:abuseshown | st:abusedone">lan.nguyen@example.com</dd>
+          <dd data-when="acct:staff st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">minh.tran@example.com</dd>
+          <dd data-when="acct:rep st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">hoa.le@example.com</dd>
+          <dd data-when="acct:self st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">quan.pham@example.com (you)</dd>
+          <dt>Display name</dt>
+          <dd data-when="acct:general | st:abuseshown | st:abusedone">Lan</dd>
+          <dd data-when="acct:staff st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">Minh</dd>
+          <dd data-when="acct:rep st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">Hoa</dd>
+          <dd data-when="acct:self st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">Quân</dd>
+          <dt>State</dt>
+          <dd data-when="st:view st:granted st:remove st:suspend st:reinstated st:delete st:reprm st:reprmdone st:request st:abuseshown st:abusedone">✓ Active</dd>
+          <dd data-when="st:suspended">⊘ Suspended since 28/11/2026<br><span class="small">Reason: [Reason written by the administrator]</span></dd>
+          <dt>Linked school</dt>
+          <dd data-when="acct:general | st:abuseshown | st:abusedone"><a data-to="school-page">Trường Tiểu học Ví Dụ</a></dd>
+          <dd data-when="acct:staff acct:rep acct:self st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">None</dd>
+          <dt>Created</dt>
+          <dd>02/09/2026</dd>
+          <dt>Last sign-in</dt>
+          <dd>27/11/2026 21:14</dd>
+        </dl>
+
+        <!-- Records shown only for a data request -->
+        <div data-when="st:request" style="margin-top:12px; border-top:1px solid var(--line); padding-top:8px">
+          <h3>Shown for this request only <i class="n">9</i></h3>
+          <dl class="data">
+            <dt>Age</dt><dd>Confirmed 16 or older on 02/09/2026.</dd>
+            <dt>Consents</dt>
+            <dd>Privacy notice accepted · 02/09/2026 · [notice version n] · registration</dd>
+            <dd>Air-quality alert emails: opted in · 14/10/2026 · [wording version n] · email settings</dd>
+          </dl>
+        </div>
+      </section>
+
+      <div class="acc-side">
+        <!-- Roles -->
+        <section class="box" data-when="st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">
+          <h2>Roles <i class="n">4</i></h2>
+          <p class="small muted">Every account is a general user. Staff roles add to it.</p>
+          <!-- general user -->
+          <div data-when="acct:general">
+            <div class="role-row"><span>Editor: – not held</span><button class="btn" type="button">Grant</button></div>
+            <div class="role-row"><span>Moderator: – not held</span><button class="btn" type="button">Grant</button></div>
+            <div class="role-row"><span>Operator: <span data-when="st:granted">✓ granted 28/11/2026</span><span data-when="st:view st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">– not held</span></span><button class="btn" type="button" data-when="st:granted">Remove</button><button class="btn" type="button" data-when="st:view st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">Grant</button></div>
+            <div class="role-row"><span>Administrator: – not held</span><button class="btn" type="button">Grant</button></div>
+          </div>
+          <!-- staff member -->
+          <div data-when="acct:staff">
+            <div class="role-row"><span>Editor: ✓ granted 12/10/2026</span><button class="btn" type="button">Remove</button></div>
+            <div class="role-row"><span>Moderator: ✓ granted 12/10/2026</span><button class="btn" type="button">Remove</button></div>
+            <div class="role-row"><span>Operator: <span data-when="st:granted">✓ granted 28/11/2026</span><span data-when="st:view st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">– not held</span></span><button class="btn" type="button">Grant</button></div>
+            <div class="role-row"><span>Administrator: – not held</span><button class="btn" type="button">Grant</button></div>
+          </div>
+          <!-- school representative -->
+          <div data-when="acct:rep">
+            <div class="role-row"><span>Editor: – not held</span><button class="btn" type="button">Grant</button></div>
+            <div class="role-row"><span>Moderator: – not held</span><button class="btn" type="button">Grant</button></div>
+            <div class="role-row"><span>Operator: <span data-when="st:granted">✓ granted 28/11/2026</span><span data-when="st:view st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">– not held</span></span><button class="btn" type="button">Grant</button></div>
+            <div class="role-row"><span>Administrator: – not held</span><button class="btn" type="button">Grant</button></div>
+            <div class="role-row" data-when="st:view st:granted st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:request">
+              <span>School representative of <a data-to="school-administration">Trường THCS Ví Dụ</a> · ✓ since 05/10/2026<span data-when="mode:on"> · within the demonstration session</span></span>
+              <button class="btn" type="button">Remove…</button>
+            </div>
+            <div class="role-row" data-when="st:reprmdone"><span>School representative · – ended 28/11/2026 (Trường THCS Ví Dụ, 05/10/2026 – 28/11/2026)</span></div>
+            <p class="small muted">The representative role is given only by an accepted invitation. <i class="n">8</i></p>
+          </div>
+          <!-- own account -->
+          <div data-when="acct:self">
+            <div class="role-row"><span>Editor: – not held</span><button class="btn" type="button">Grant</button></div>
+            <div class="role-row"><span>Moderator: <span data-when="st:granted">✓ granted 28/11/2026</span><span data-when="st:view st:remove st:suspend st:suspended st:reinstated st:delete st:reprm st:reprmdone st:request">– not held</span></span><button class="btn" type="button">Grant</button></div>
+            <div class="role-row"><span>Operator: – not held</span><button class="btn" type="button">Grant</button></div>
+            <div class="role-row"><span>Administrator: ✓ granted 01/09/2026 · the only administrator</span><button class="btn" type="button">Give up</button></div>
+            <p class="small muted">Changes to your own roles are logged. <i class="n">5</i></p>
+          </div>
+        </section>
+
+        <!-- Account actions -->
+        <section class="box" data-when="acct:general st:view | acct:general st:granted | acct:general st:request | acct:staff st:view | acct:staff st:granted | acct:staff st:request | acct:rep st:view | acct:rep st:granted | acct:rep st:request | acct:rep st:reprmdone | st:reinstated acct:general | st:reinstated acct:staff | st:reinstated acct:rep">
+          <h2>Account</h2>
+          <div class="actions"><button class="btn" type="button">Suspend…</button> <button class="btn" type="button">Delete…</button></div>
+        </section>
+        <section class="box" data-when="st:suspended acct:general | st:suspended acct:staff | st:suspended acct:rep">
+          <h2>Account</h2>
+          <div class="actions"><button class="btn primary" type="button">Reinstate</button> <button class="btn" type="button">Delete…</button></div>
+        </section>
+        <p class="small muted" data-when="acct:self st:view | acct:self st:granted | acct:self st:remove">You delete your own account from "My account"; as the last administrator, you can't. <i class="n">5</i></p>
+
+        <!-- Suspend form -->
+        <form class="confirm" onsubmit="return false" data-when="st:suspend acct:general | st:suspend acct:staff | st:suspend acct:rep">
+          <h2>Suspend this account <i class="n">6</i></h2>
+          <label class="field">
+            <span class="lbl">Reason</span>
+            <span class="hint">Required. Kept on the account and shown to the person when they try to sign in.</span>
+            <textarea></textarea>
+          </label>
+          <ul class="tight small">
+            <li>sign-in is refused and existing sessions end at once;</li>
+            <li>roles and published content are kept;</li>
+            <li>only account and security emails are sent from now on;</li>
+            <li>the person is told; the change is logged.</li>
+          </ul>
+          <div class="actions"><button class="btn primary" type="submit">Suspend</button> <button class="btn" type="button">Cancel</button></div>
+        </form>
+
+        <!-- Delete form -->
+        <form class="confirm" onsubmit="return false" data-when="st:delete acct:general | st:delete acct:staff | st:delete acct:rep">
+          <h2>Delete this account for good? <i class="n">7</i></h2>
+          <fieldset class="field">
+            <legend>Reason</legend>
+            <label class="choice"><input type="radio" name="rc"> At the person's request</label>
+            <label class="choice"><input type="radio" name="rc"> Breach of the platform's rules</label>
+            <label class="choice"><input type="radio" name="rc"> Under 16</label>
+            <label class="choice"><input type="radio" name="rc"> Other</label>
+            <span class="hint">Recorded as a category in the audit log, without free text.</span>
+          </fieldset>
+          <p class="small">The profile is erased. Published feedback reports and opinions stay, shown as "Former user"; ratings, flags, reviews and other contributions stay without any link to the person<span data-when="acct:rep">; the school's submissions and content stay with the school and the representative assignment ends</span>. Pending connection requests, contact messages and alert records are deleted. One last email is sent. This cannot be undone.</p>
+          <div class="actions"><button class="btn primary" type="submit">Delete the account</button> <button class="btn" type="button">Cancel</button></div>
+        </form>
+
+        <!-- Remove representative role -->
+        <div class="confirm" data-when="st:reprm acct:rep">
+          <h2>Remove the representative role of Trường THCS Ví Dụ? <i class="n">8</i></h2>
+          <ul class="tight small">
+            <li>access to "My school" ends at once;</li>
+            <li>the assignment is kept with its dates (05/10/2026 – today);</li>
+            <li>the school stays participating and keeps its content; pending help requests and offers pass to the next representative;</li>
+            <li>the person is told in the notification list and by email; the change is logged.</li>
+          </ul>
+          <p class="small">To give the school a new representative, invite the person from <a data-to="school-administration">School administration</a>.</p>
+          <div class="actions"><button class="btn primary" type="button">Remove the role</button> <button class="btn" type="button">Cancel</button></div>
+        </div>
+
+        <!-- Abuse case outcome -->
+        <form class="box" onsubmit="return false" data-when="st:abuseshown">
+          <h2>Outcome of the case <i class="n">10</i></h2>
+          <p class="small">Suspend or delete the account first if the case calls for it, then record the outcome.</p>
+          <div class="actions" style="margin-bottom:10px"><button class="btn" type="button">Suspend…</button> <button class="btn" type="button">Delete…</button></div>
+          <fieldset class="field">
+            <legend>Outcome</legend>
+            <label class="choice"><input type="radio" name="o"> No action</label>
+            <label class="choice"><input type="radio" name="o"> Account suspended</label>
+            <label class="choice"><input type="radio" name="o"> Account deleted</label>
+          </fieldset>
+          <button class="btn primary" type="submit">Record the outcome</button>
+        </form>
+        <div class="ok" role="status" data-when="st:abusedone">Outcome recorded: <strong>No action</strong>. The case has left the administrators' queue. <a data-to="work-queue">Back to the work queue</a></div>
+        <p class="small muted" data-when="st:abuseshown st:abusedone">This viewing was recorded in the audit log.</p>
+      </div>
+    </div>
+
+    <!-- ============ CREATE A TEST ACCOUNT (demonstrator mode) ============ -->
+    <form class="box" onsubmit="return false" data-when="st:testnew mode:on" style="max-width:640px">
+      <h2>Create a test account <i class="n">11</i></h2>
+      <label class="field">
+        <span class="lbl">Email address</span>
+        <span class="hint">One address per test account, on the team's list.</span>
+        <input type="email">
+      </label>
+      <label class="field">
+        <span class="lbl">Display name</span>
+        <input type="text">
+      </label>
+      <fieldset class="field">
+        <legend>Staff roles to grant (none for a general user or a partner reviewer)</legend>
+        <label class="choice"><input type="checkbox"> Editor</label>
+        <label class="choice"><input type="checkbox"> Moderator</label>
+        <label class="choice"><input type="checkbox"> Operator</label>
+        <label class="choice"><input type="checkbox"> Administrator</label>
+      </fieldset>
+      <p class="small muted">The account is labelled "Test account" and must verify its address before use. The school-representative role is given only inside a demonstration session.</p>
+      <button class="btn primary" type="submit">Create the test account</button>
+    </form>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Reached from the administrators' section of the Staff area, from a request about one's account or data, or from an abuse case in the administrators' queue. Only administrators see account data; other staff roles have no access.</td><td><code>FR-ADM-021, FR-ADM-022, DEC-135, DEC-140, NFR-019</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Search an account by email address. <strong>Approved layout (DEC-189):</strong> the full address is entered and one account is shown; "No account uses this address" otherwise.</td><td><code>FR-ADM-022</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>The account: email, display name, state (text and symbol), linked school, roles, creation date and last sign-in. Never the age-confirmation and consent records, except for a data request (see 10). All data is fictional.</td><td><code>FR-ADM-022, FR-ACC-009, DEC-140, DEC-166, NFR-042, NFR-049</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Grant or remove the staff roles editor, moderator, operator and administrator; a person may hold several. The person is notified (list and email, cannot be switched off). A removal refuses existing sessions at once and returns the person's taken queue items to the queue. Every change is logged. <strong>Approved layout (DEC-189):</strong> one row per role with its button; a removal asks for confirmation.</td><td><code>FR-ACC-017, FR-ACC-018, FR-ADM-021, FR-NOTIF-012, NFR-019, FR-ADM-003, FR-ADM-040, DEC-168</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>An administrator may grant themselves a staff role (for example to act as moderator), logged; administrators have no implicit powers of other roles. The last administrator cannot give up the administrator role or delete their own account; the refusal says so. Suspending and deleting apply to other accounts; one's own account is deleted from "My account".</td><td><code>FR-ACC-020, FR-ACC-033, DEC-136, DEC-137, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Suspend with a required reason, kept on the account and shown in the sign-in refusal (not in the email). The account keeps its roles and content and receives only account and security emails; existing sessions end. Reinstating restores everything. The person is notified; both are logged.</td><td><code>FR-ADM-023, FR-ACC-035, FR-NOTIF-012, FR-NOTIF-014, NFR-019, FR-ADM-040, DEC-185</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Delete with a reason category — at the person's request, breach of the platform's rules, under 16, other — recorded in the audit entry without free text. The effects of deletion are stated; "account deleted" is sent, then nothing more.</td><td><code>FR-ADM-023, FR-ACC-030, FR-ACC-031, FR-NOTIF-011, FR-NOTIF-015, NFR-059, DEC-159, DEC-168, DEC-185</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Remove the school-representative role (for example after a step-down request): access to "My school" ends at once, the ended assignment is kept with its dates, the school stays participating and keeps its content, pending requests and offers pass to the next representative; the person is notified; logged. The role itself is given only by invitation (School administration).</td><td><code>FR-ACC-026, FR-ACC-037, FR-ACC-023, FR-SCH-009, FR-HELP-013, FR-NOTIF-012, NFR-019, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Answering a request about the person's account or data: the request's due date (15 days) is shown, and the age-confirmation and consent records appear only in this context. The administrator acts only once the request is confirmed by email to the account's own address, outside the platform (not recorded). Administrators view another person's data but do not correct it. <strong>Approved layout (DEC-189):</strong> this context is opened from the contact message.</td><td><code>FR-ADM-022, NFR-010, NFR-006, DEC-140, DEC-144, DEC-156, DEC-184, DEC-189</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Abuse case from the administrators' queue: the report and the moderator's reason; the submitting account is hidden until the administrator asks to see it, and each viewing is logged. The administrator suspends or deletes the account if needed, then records the outcome from the fixed list — no action, account suspended, account deleted — and the item leaves the queue. A case on a report sent without an account can only end with "No action".</td><td><code>FR-FBK-033, FR-NOTIF-035, FR-ADM-002, FR-ADM-003, FR-ADM-040, DEC-143, DEC-185, DEC-186, DEC-189</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>Demonstrator mode: test accounts carry the label "Test account". An administrator creates them — one email address each, on the team's list — and grants staff roles; partner reviewers get a non-staff account. Each verifies its address before use. The representative role is given only inside a demonstration session.</td><td><code>FR-ACC-032, FR-ACC-036, FR-ADM-037, FR-ADM-035, FR-ACC-006, NFR-031, DEC-153, DEC-166</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first; account data on the left, roles and actions on the right from 768 px; at 360 px one column, usable but not optimised. Confirmations open in place, as on "My account".</td><td><code>NFR-043, DEC-187</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

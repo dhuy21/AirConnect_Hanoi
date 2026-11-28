@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work queue — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Desktop-first: a table-like grid from 768 px; stacked cards below. */
+  .s-main { overflow-wrap: anywhere; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+  .tabs a { border: 1px solid var(--line); padding: 4px 10px; text-decoration: none; font-size: 13px; }
+  .tabs a[aria-current] { font-weight: 700; border-bottom: 3px solid var(--ink); }
+  .counts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin: 6px 0; }
+  .filters { display: grid; gap: 8px; border: 1px solid var(--line); background: var(--fill); padding: 8px; font-size: 13px; margin: 8px 0; }
+  .filters select, .filters input[type=text] { font: inherit; width: 100%; max-width: 100%; }
+  @container dev (min-width: 768px) { .filters { grid-template-columns: 1fr 1fr auto auto; align-items: end; } }
+  .q-head { display: none; font-size: 12px; color: var(--muted); padding: 4px 0; }
+  .q-row { display: grid; gap: 4px; border-top: 1px solid var(--line); padding: 8px 0; font-size: 13px; }
+  @container dev (min-width: 768px) {
+    .q-head, .q-row { display: grid; grid-template-columns: 170px 1fr 150px 170px 200px; gap: 10px; align-items: start; }
+  }
+  .ovd { font-weight: 700; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; }
+  .act .btn { font-size: 12px; padding: 3px 8px; }
+  .panel { grid-column: 1 / -1; border: 1px solid var(--ink); padding: 8px; background: var(--fill); }
+  .panel select, .panel textarea { font: inherit; width: 100%; max-width: 100%; }
+  .note-q { border-left: 3px solid var(--line); background: var(--paper); padding: 4px 8px; margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Work queue</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="mod" data-shell="staff">Moderator</option>
+        <option value="modown" data-shell="staff">Moderator who represents Trường Tiểu học Ví Dụ</option>
+        <option value="op" data-shell="staff">Operator</option>
+        <option value="ed" data-shell="staff">Editor</option>
+        <option value="adm" data-shell="staff">Administrator</option>
+        <option value="multi" data-shell="staff">Moderator and operator (two roles)</option>
+      </select></label>
+    <label>Queue
+      <select data-key="q">
+        <option value="items">Items waiting</option>
+        <option value="nomatch">Filters match nothing</option>
+        <option value="empty">Empty queue</option>
+      </select></label>
+    <label>Assignment
+      <select data-key="asg">
+        <option value="list">List</option>
+        <option value="reassign">Reassigning an item taken by someone else</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <p class="small"><a data-to="staff-area">← Staff area</a></p>
+
+  <!-- Queue title per role -->
+  <h1 data-when="role:mod role:modown role:multi">Moderators' work queue <i class="n">1</i></h1>
+  <h1 data-when="role:op">Operators' work queue <i class="n">1</i></h1>
+  <h1 data-when="role:ed">Editors' work queue <i class="n">1</i></h1>
+  <h1 data-when="role:adm">Administrators' work queue <i class="n">1</i></h1>
+
+  <nav class="tabs" aria-label="Your queues" data-when="role:multi">
+    <a href="#" aria-current="page">Moderators (9)</a><a href="#">Operators (5)</a> <i class="n">2</i>
+  </nav>
+
+  <!-- Counts -->
+  <div class="counts" data-when="q:items q:nomatch">
+    <strong data-when="role:mod role:multi">9 pending</strong>
+    <strong data-when="role:modown">6 pending</strong>
+    <strong data-when="role:op">5 pending</strong>
+    <strong data-when="role:ed">2 pending</strong>
+    <strong data-when="role:adm">3 pending</strong>
+    <span data-when="role:mod role:modown role:multi role:op">⚠ 2 overdue</span>
+    <span data-when="role:ed">0 overdue</span>
+    <span data-when="role:adm">⚠ 1 overdue</span>
+    <span data-when="role:mod role:modown role:multi role:op role:adm">1 taken by you</span>
+    <span data-when="role:ed">0 taken by you</span>
+    <span class="muted">Oldest first</span> <i class="n">3</i>
+  </div>
+  <p class="small muted" data-when="role:modown">Items of Trường Tiểu học Ví Dụ, the school you represent, are not in your queue. <i class="n">4</i></p>
+  <p class="warn" data-when="mode:on">Items from the live demonstration session are labelled <span class="label">Live demonstration — Sample</span>. <i class="n">11</i></p>
+
+  <!-- Filters -->
+  <div class="filters" data-when="q:items q:nomatch">
+    <label>Item type
+      <select data-when="role:mod role:modown role:multi">
+        <option>All types (9)</option><option>Submission (2)</option><option>School-situation change (1)</option><option>School-record proposal (1)</option><option>Success story (1)</option><option>Help offer (1)</option><option>Report to moderate (1)</option><option>Flagged report (1)</option><option>Contact message (1)</option>
+      </select>
+      <select data-when="role:op">
+        <option>All types (5)</option><option>Report to follow up (2)</option><option>Difficulty report (1)</option><option>Escalated help request (1)</option><option>Contact message (1)</option>
+      </select>
+      <select data-when="role:ed">
+        <option>All types (2)</option><option>Representative's article (1)</option><option>Contact message (1)</option>
+      </select>
+      <select data-when="role:adm">
+        <option>All types (3)</option><option>Contact message (2)</option><option>Abuse case (1)</option>
+      </select>
+    </label>
+    <label>School<input type="text" placeholder="Type a school name" data-when="q:items"><input type="text" value="Trường Tiểu học Ví Dụ 2" data-when="q:nomatch"></label>
+    <label><input type="checkbox"> Overdue only</label>
+    <label><input type="checkbox"> Mine only</label>
+  </div>
+  <p data-when="q:nomatch" class="box">No item matches these filters. <button class="btn" type="button">Clear filters</button></p>
+
+  <!-- Empty queue -->
+  <div class="box" data-when="q:empty">
+    <p><span class="status none">– Nothing waiting</span></p>
+    <p class="small muted">New items appear here and are notified to you (list and email). <i class="n">5</i></p>
+  </div>
+
+  <!-- ===== List ===== -->
+  <div data-when="q:items">
+    <div class="q-head"><span>Item type</span><span>Item</span><span>Waiting since</span><span>Handled by</span><span>Actions</span></div>
+
+    <!-- Moderators -->
+    <div class="q-row" data-when="role:mod role:modown role:multi">
+      <div><span class="label">Flagged report</span></div>
+      <div><a data-to="report-moderation">[Report title]</a><br><span class="small muted">3 open flags · related school: Trường THCS Ví Dụ</span></div>
+      <div>15 Nov 2026<br><span class="ovd">⚠ Overdue · 13 days</span></div>
+      <div>Taken by [Moderator name]</div>
+      <div class="act"><a class="btn" data-to="report-moderation">Open</a> <button class="btn" type="button">Reassign</button></div>
+      <div class="panel" data-when="asg:reassign">
+        <p><strong>Reassign this item</strong> <i class="n">7</i></p>
+        <label>To a holder of the moderator role
+          <select><option>Me</option><option>[Moderator name]</option><option>[Moderator name 2]</option></select></label>
+        <div class="act" style="margin-top:6px"><button class="btn primary" type="button">Reassign</button> <button class="btn" type="button">Cancel</button></div>
+      </div>
+    </div>
+    <div class="q-row" data-when="role:mod role:multi">
+      <div><span class="label">Submission</span><br><span class="small">resubmission</span></div>
+      <div><a data-to="review-item">Trường Tiểu học Ví Dụ</a><br><span class="small muted">3 group updates · 1 of 3 decided</span></div>
+      <div>18 Nov 2026<br><span class="ovd">⚠ Overdue · 10 days</span></div>
+      <div><strong>Taken by you</strong></div>
+      <div class="act"><a class="btn primary" data-to="review-item">Open</a> <button class="btn" type="button">Release</button> <button class="btn" type="button">Reassign</button></div>
+    </div>
+    <div class="q-row" data-when="role:mod role:modown role:multi">
+      <div><span class="label">School-situation change</span></div>
+      <div><a data-to="review-item">Trường Mầm non Ví Dụ</a><br><span class="small muted">first completion</span></div>
+      <div>22 Nov 2026<br><span class="small muted">6 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="review-item">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+    <div class="q-row" data-when="role:mod role:modown role:multi">
+      <div><span class="label">Report to moderate</span></div>
+      <div><a data-to="report-moderation">[Report title]</a><br><span class="small muted">no related school · 2 photos</span></div>
+      <div>24 Nov 2026<br><span class="small muted">4 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="report-moderation">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+    <div class="q-row" data-when="role:mod role:multi">
+      <div><span class="label">School-record proposal</span></div>
+      <div><a data-to="review-item">Trường Tiểu học Ví Dụ</a><br><span class="small muted">address and map pin</span></div>
+      <div>25 Nov 2026<br><span class="small muted">3 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="review-item">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+    <div class="q-row" data-when="role:mod role:modown role:multi">
+      <div><span class="label">Success story</span></div>
+      <div><a data-to="review-item">Trường THCS Ví Dụ</a><br><span class="small muted">group 1 · [Success story title]</span></div>
+      <div>26 Nov 2026<br><span class="small muted">2 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="review-item">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+    <div class="q-row" data-when="role:mod role:modown role:multi">
+      <div><span class="label">Help offer</span></div>
+      <div><a data-to="review-item">Trường THPT Ví Dụ</a><br><span class="small muted">group 3 · edited by the school on 28 Nov 2026, keeps its place <i class="n">6</i></span></div>
+      <div>26 Nov 2026<br><span class="small muted">2 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="review-item">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+    <div class="q-row" data-when="role:mod role:modown role:multi">
+      <div><span class="label">Contact message</span></div>
+      <div><a data-to="contact-message">General question</a><br><span class="small muted">passed by an administrator</span></div>
+      <div>27 Nov 2026<br><span class="small muted">1 day</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="contact-message">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+    <div class="q-row" data-when="role:mod role:multi mode:on">
+      <div><span class="label">Submission</span><br><span class="label">Live demonstration — Sample</span></div>
+      <div><a data-to="review-item">Trường Tiểu học Ví Dụ</a><br><span class="small muted">2 group updates</span></div>
+      <div>28 Nov 2026<br><span class="small muted">today</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="review-item">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+
+    <!-- Operators -->
+    <div class="q-row" data-when="role:op">
+      <div><span class="label">Report to follow up</span></div>
+      <div><a data-to="report-follow-up">[Report title]</a><br><span class="small muted">published 18 Nov 2026 · Received · related school: Trường THCS Ví Dụ</span></div>
+      <div>18 Nov 2026<br><span class="ovd">⚠ First reply overdue · target was 25 Nov 2026</span> <i class="n">8</i></div>
+      <div><strong>Taken by you</strong></div>
+      <div class="act"><a class="btn primary" data-to="report-follow-up">Open</a> <button class="btn" type="button">Release</button> <button class="btn" type="button">Reassign</button></div>
+    </div>
+    <div class="q-row" data-when="role:op">
+      <div><span class="label">Difficulty report</span></div>
+      <div><a data-to="difficulty-report-follow-up">Trường Tiểu học Ví Dụ</a><br><span class="small muted">group 4 · Open</span></div>
+      <div>20 Nov 2026<br><span class="ovd">⚠ Overdue · 8 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="difficulty-report-follow-up">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+    <div class="q-row" data-when="role:op">
+      <div><span class="label">Escalated help request</span></div>
+      <div><a data-to="help-escalation">Trường THCS Ví Dụ → Trường Mầm non Ví Dụ</a><br><span class="small muted">group 2 · escalated 25 Nov 2026</span></div>
+      <div>25 Nov 2026<br><span class="small muted">3 days</span></div>
+      <div>Taken by [Operator name]</div>
+      <div class="act"><a class="btn" data-to="help-escalation">Open</a> <button class="btn" type="button">Reassign</button></div>
+      <div class="panel" data-when="asg:reassign">
+        <p><strong>Reassign this item</strong> <i class="n">7</i></p>
+        <label>To a holder of the operator role
+          <select><option>Me</option><option>[Operator name]</option></select></label>
+        <div class="act" style="margin-top:6px"><button class="btn primary" type="button">Reassign</button> <button class="btn" type="button">Cancel</button></div>
+      </div>
+    </div>
+    <div class="q-row" data-when="role:op">
+      <div><span class="label">Report to follow up</span><br><span class="small">reopened</span></div>
+      <div><a data-to="report-follow-up">[Report title]</a><br><span class="small muted">In progress · first reply 3 Oct 2026</span></div>
+      <div>26 Nov 2026<br><span class="small muted">2 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="report-follow-up">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+    <div class="q-row" data-when="role:op">
+      <div><span class="label">Contact message</span></div>
+      <div><a data-to="contact-message">Website problem</a><br><span class="small muted">passed by an administrator</span></div>
+      <div>27 Nov 2026<br><span class="small muted">1 day</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="contact-message">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+
+    <!-- Editors -->
+    <div class="q-row" data-when="role:ed">
+      <div><span class="label">Representative's article</span></div>
+      <div><a data-to="article-editor">[Article title]</a><br><span class="small muted">Trường Tiểu học Ví Dụ</span></div>
+      <div>24 Nov 2026<br><span class="small muted">4 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="article-editor">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+    <div class="q-row" data-when="role:ed">
+      <div><span class="label">Contact message</span></div>
+      <div><a data-to="contact-message">Other</a><br><span class="small muted">passed by an administrator</span></div>
+      <div>26 Nov 2026<br><span class="small muted">2 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="contact-message">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+
+    <!-- Administrators -->
+    <div class="q-row" data-when="role:adm">
+      <div><span class="label">Contact message</span></div>
+      <div><a data-to="contact-message">Request about my data</a><br><span class="small muted">New</span></div>
+      <div>19 Nov 2026<br><span class="ovd">⚠ Overdue · 9 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><a class="btn" data-to="contact-message">Open</a> <button class="btn" type="button">Take</button></div>
+    </div>
+    <div class="q-row" data-when="role:adm">
+      <div><span class="label">Abuse case</span></div>
+      <div><strong>On report [Report title]</strong><br><span class="small muted">raised by a moderator on 26 Nov 2026</span></div>
+      <div>26 Nov 2026<br><span class="small muted">2 days</span></div>
+      <div class="muted">Unassigned</div>
+      <div class="act"><button class="btn" type="button">Take</button></div>
+      <div class="panel">
+        <p><strong>Abuse case</strong> <i class="n">10</i></p>
+        <p class="small">Report: <strong>[Report title]</strong> · Pollution cause around a school · Phường Ví Dụ · Pending moderation</p>
+        <p class="note-q">Moderator's reason: [reason written by the moderator]</p>
+        <p class="small">The account that submitted this report is shown only to handle this case, and each viewing is logged in the audit log.</p>
+        <div class="act"><a class="btn primary" data-to="account-administration">View the submitting account</a></div>
+        <p class="small muted" style="margin-top:6px">Record the outcome in Account administration: no action, account suspended or account deleted. The case then leaves the queue.</p>
+      </div>
+    </div>
+    <div class="q-row" data-when="role:adm">
+      <div><span class="label">Contact message</span></div>
+      <div><a data-to="contact-message">School wishing to take part</a><br><span class="small muted">Answered</span></div>
+      <div>27 Nov 2026<br><span class="small muted">1 day</span></div>
+      <div><strong>Taken by you</strong></div>
+      <div class="act"><a class="btn primary" data-to="contact-message">Open</a> <button class="btn" type="button">Release</button> <button class="btn" type="button">Reassign</button></div>
+    </div>
+
+    <p class="small muted" style="margin-top:10px">Acting on an unassigned item takes it for you. An item taken by someone else can be acted on only after it is reassigned. <i class="n">9</i></p>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>One queue per staff role, holding the items routed to it: <em>moderators</em> — submissions and resubmissions, school-situation changes, school-record proposals, success stories, help offers, new and flagged reports; <em>operators</em> — published reports to follow up, difficulty reports, escalated help requests; <em>editors</em> — representatives' articles; <em>administrators</em> — contact messages and abuse cases. Contact messages passed by an administrator join the moderators', operators' or editors' queue. A submission and each resubmission is one item. <strong>Approved layout (DEC-189):</strong> desktop-first table; at 360 px each row becomes a stacked card.</td><td><code>FR-ADM-002, FR-NOTIF-035, FR-ADM-015, DEC-157, DEC-185</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>A person with several roles has one queue per role and sees each item once. <strong>Approved layout (DEC-189):</strong> one tab per queue, with its count.</td><td><code>FR-ADM-001, FR-ADM-004</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Oldest first, with pending counts and filters by item type, school, overdue and "mine". Item types are text labels, overdue marks carry "⚠" and text, never colour alone. <strong>Approved layout (DEC-189):</strong> the count per item type inside the type filter, and the "No item matches these filters" state.</td><td><code>FR-ADM-002, FR-ADM-007, NFR-042</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Items of the school the staff member represents, including feedback reports whose related school it is, are not in the queue and are not notified. <strong>Approved layout (DEC-189):</strong> the one-line explanation, so the count is understood.</td><td><code>FR-ADM-004, FR-ADM-005, FR-ADM-052, FR-NOTIF-036, FR-ACC-019</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Empty queue. Every holder of the role is notified of a new item (list and email); once it is assigned, only the assignee. Switching staff emails off never removes items. <strong>Wording approved, DEC-189.</strong></td><td><code>FR-NOTIF-034, FR-NOTIF-004</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Editing a pending item keeps its place in the queue (it is not a new item).</td><td><code>DEC-188, DEC-157</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Take, release and reassign: any holder of the same role can take an item, release it or reassign it, including one taken by someone else; the queue shows who handles it (staff see the handler's name; schools and submitters only see the role name). No automatic rotation. When the assignee loses the role, is suspended or deleted, the item returns unassigned.</td><td><code>FR-ADM-003, FR-ADM-051, FR-ADM-043, DEC-152</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Overdue marks: a report to follow up is overdue only while its first reply is missing 7 days after publication; every other item is overdue after 7 days waiting. The 14 days before a help escalation is a reminder, not a queue mark. No other target or reminder.</td><td><code>FR-ADM-007, FR-FBK-022, FR-FBK-023, DEC-189</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Acting on an unassigned item takes it; only the assignee acts on a taken item. Each item opens its own screen: Report moderation, Review item, Report follow-up, Difficulty report follow-up, Help escalation, Article editor, Contact message. An item leaves the queue when its decision or follow-up is recorded (a submission when every group update is decided or withdrawn; an escalated help request also when the requester withdraws it; a reopened report or difficulty report comes back as a new item). A notification links to its item here.</td><td><code>FR-ADM-051, FR-ADM-002, FR-ADM-008, FR-ADM-011, FR-ADM-016, DEC-157, DEC-185, DEC-189</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Abuse case (administrators): shows the report and the moderator's reason; the submitting account is opened in Account administration only for this case, each viewing logged; the outcome (no action, account suspended, account deleted) is recorded there and the case leaves the queue. <strong>Approved layout (DEC-189):</strong> the case opens in place in the queue, since UF-28 step 10 shows it there.</td><td><code>FR-FBK-033, FR-NOTIF-035, FR-ADM-040, DEC-185, DEC-186</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>Demonstrator mode: live-demonstration items appear within the role's permissions, labelled "Live demonstration — Sample".</td><td><code>FR-ADM-036, FR-SCH-026</code></td></tr>
+      <tr><td>—</td><td>Later: one notification per item for multi-role holders (FR-NOTIF-037, Could); operators' article drafts in the editors' queue (FR-HBK-012, Could); first-reply reminders (FR-NOTIF-038, Should).</td><td><code>—</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

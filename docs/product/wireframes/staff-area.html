@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff area — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Staff screens are desktop-first; at 360 px the sections stack. */
+  .s-main { overflow-wrap: anywhere; }
+  .sa { display: grid; gap: 12px; }
+  @container dev (min-width: 768px) { .sa { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .sec h2 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+  .counts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin: 6px 0; }
+  .tools { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; }
+  .tools li { border-top: 1px solid var(--soft); padding: 4px 0; }
+  .tools h3 { font-size: 13px; margin: 8px 0 2px; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Staff area</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="mod" data-shell="staff">Moderator</option>
+        <option value="op" data-shell="staff">Operator</option>
+        <option value="ed" data-shell="staff">Editor</option>
+        <option value="adm" data-shell="staff">Administrator</option>
+        <option value="multi" data-shell="staff">Moderator and operator (two roles)</option>
+        <option value="user" data-shell="user">General user (no staff role)</option>
+      </select></label>
+    <label>Queues
+      <select data-key="q">
+        <option value="items">Items waiting</option>
+        <option value="empty">Nothing waiting</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- No staff role -->
+  <div class="unavailable" data-when="role:user">
+    <h1>You do not have access to this page</h1>
+    <p>The Staff area is for accounts with a staff role.</p>
+    <p><a data-to="personal-dashboard">Go to your dashboard</a> <i class="n">10</i></p>
+  </div>
+
+  <div data-when="role:mod role:op role:ed role:adm role:multi">
+    <p class="small"><a data-to="personal-dashboard">← Dashboard</a></p>
+    <h1>Staff area <i class="n">1</i></h1>
+    <p class="muted small">One section for each staff role you hold.</p>
+    <p class="warn" data-when="mode:on">Demonstrator mode: items created in a live demonstration session appear in your queue labelled <span class="label">Live demonstration — Sample</span>, within your role's permissions. <i class="n">9</i></p>
+
+    <div class="sa">
+      <!-- ===== Moderator ===== -->
+      <section class="box sec" data-when="role:mod role:multi">
+        <h2>Moderator <i class="n">2</i></h2>
+        <p class="small muted">Submissions and resubmissions, school-situation changes, school-record proposals, success stories, help offers, new and flagged feedback reports, and contact messages passed to moderators.</p>
+        <div class="counts" data-when="q:items"><strong>9 pending</strong><span>⚠ 2 overdue</span><span>1 taken by you</span></div>
+        <div class="counts" data-when="q:empty"><span class="status none">– Nothing waiting</span></div>
+        <div class="act"><a class="btn primary" data-to="work-queue">Open the moderators' queue</a></div>
+      </section>
+
+      <!-- ===== Operator ===== -->
+      <section class="box sec" data-when="role:op role:multi">
+        <h2>Operator <i class="n">3</i></h2>
+        <p class="small muted">Published feedback reports to follow up, difficulty reports, escalated help requests, and contact messages passed to operators.</p>
+        <div class="counts" data-when="q:items"><strong>5 pending</strong><span>⚠ 2 overdue</span><span>1 taken by you</span></div>
+        <div class="counts" data-when="q:empty"><span class="status none">– Nothing waiting</span></div>
+        <div class="act"><a class="btn primary" data-to="work-queue">Open the operators' queue</a></div>
+        <ul class="tools"><li><a data-to="analytics">Analytics</a> <span class="muted">· figures by month</span></li></ul>
+      </section>
+
+      <!-- ===== Editor ===== -->
+      <section class="box sec" data-when="role:ed">
+        <h2>Editor <i class="n">4</i></h2>
+        <p class="small muted">Representatives' articles to review and contact messages passed to editors.</p>
+        <div class="counts" data-when="q:items"><strong>2 pending</strong><span>0 overdue</span><span>0 taken by you</span></div>
+        <div class="counts" data-when="q:empty"><span class="status none">– Nothing waiting</span></div>
+        <div class="act"><a class="btn primary" data-to="work-queue">Open the editors' queue</a></div>
+        <ul class="tools">
+          <li><a data-to="article-editor">Articles</a> <span class="muted">· write, publish, unpublish</span></li>
+          <li><a data-to="home-content-editor">Home infographic</a></li>
+          <li><a data-to="guidance-texts">Guidance texts</a> <span class="muted">· response scenarios, daily recommendations, health advice</span></li>
+        </ul>
+      </section>
+
+      <!-- ===== Administrator ===== -->
+      <section class="box sec" data-when="role:adm">
+        <h2>Administrator <i class="n">5</i></h2>
+        <p class="small muted">Contact messages and abuse cases raised by moderators.</p>
+        <div class="counts" data-when="q:items"><strong>3 pending</strong><span>⚠ 1 overdue</span><span>0 taken by you</span></div>
+        <div class="counts" data-when="q:empty"><span class="status none">– Nothing waiting</span></div>
+        <div class="act"><a class="btn primary" data-to="work-queue">Open the administrators' queue</a></div>
+      </section>
+
+      <section class="box sec" data-when="role:adm">
+        <h2>Administration tools <i class="n">6</i></h2>
+        <h3>Accounts</h3>
+        <ul class="tools"><li><a data-to="account-administration">Account administration</a> <span class="muted">· search, roles, suspend, reinstate, delete</span></li></ul>
+        <h3>Schools</h3>
+        <ul class="tools">
+          <li><a data-to="school-administration">School administration</a> <span class="muted">· records, representatives, invitations</span></li>
+          <li><a data-to="school-import">School import</a></li>
+          <li><a data-to="solution-groups">Solution groups</a></li>
+          <li><a data-to="reference-lists">Reference lists</a> <span class="muted">· difficulty categories, pollution-cause types, forwarded-to units</span></li>
+          <li><a data-to="monitoring-stations">Monitoring stations</a></li>
+        </ul>
+        <h3>Content</h3>
+        <ul class="tools">
+          <li><a data-to="home-content-editor">Home about block</a></li>
+          <li><a data-to="expert-review">Expert review</a></li>
+        </ul>
+        <h3>Monitoring</h3>
+        <ul class="tools">
+          <li><a data-to="analytics">Analytics and CSV export</a></li>
+          <li><a data-to="status-page">Status page</a></li>
+          <li><a data-to="audit-log">Audit log</a></li>
+        </ul>
+        <div data-when="mode:on">
+          <h3>Demonstrator</h3>
+          <ul class="tools">
+            <li><a data-to="demonstration-session">Demonstration session</a> <span class="muted">· no session open</span></li>
+            <li><a data-to="sample-items">Sample items</a></li>
+          </ul>
+        </div>
+        <p class="small muted" style="margin-top:8px">You have no moderator, operator or editor section. To act in one of those roles, grant it to yourself in Account administration; the change is logged. <i class="n">7</i></p>
+      </section>
+    </div>
+    <p class="small muted" data-when="role:multi" style="margin-top:12px">Each item appears once, in the queue of the role that handles it. <i class="n">8</i></p>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Entry to staff work, reached from the dashboard and the "Staff area" link in the header; same sign-in as everyone; one section per staff role held. <strong>Approved layout (DEC-189):</strong> staff screens are desktop-first; at 360 px they stay usable in one column without horizontal scrolling, not optimised.</td><td><code>FR-ADM-001, FR-HOME-002, FR-DASH-002, NFR-043</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Moderator section: what is routed to moderators, and the link to their queue. <strong>Approved layout (DEC-189):</strong> the queue's pending, overdue and "taken by you" counts repeated on the section.</td><td><code>FR-NOTIF-035, FR-ADM-002, FR-ADM-007, FR-ADM-015</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Operator section: their queue and the analytics page (operators see the figures, without export).</td><td><code>FR-NOTIF-035, FR-ADM-044</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Editor section: their queue (representatives' articles; contact messages passed to them), articles, the home infographic and guidance texts. Operators' article drafts (FR-HBK-012) join this queue only when that Could row is built.</td><td><code>FR-NOTIF-035, FR-ADM-016, FR-HBK-006, FR-HBK-007, FR-HOME-023</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Administrator queue: contact messages and abuse cases raised by moderators.</td><td><code>FR-NOTIF-035, FR-ADM-015, FR-FBK-033, DEC-185</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Administration tools, grouped. In demonstrator mode only: demonstration session and sample items. <strong>Approved layout (DEC-189):</strong> the four groups (Accounts, Schools, Content, Monitoring).</td><td><code>FR-ADM-021, FR-ADM-022, FR-ADM-024, FR-ADM-027, FR-SUB-001, FR-ADM-031, FR-ADM-032, FR-ADM-018, FR-ADM-017, FR-ADM-044, FR-ADM-046, FR-ADM-048, FR-ADM-041, FR-ADM-033, FR-ADM-038</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Administrators have no implicit powers of the other staff roles; they grant themselves the role, which is logged.</td><td><code>FR-ACC-033, FR-ADM-040, DEC-135, DEC-136</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>A person with several roles sees one section per role; each item appears once. <strong>Approved layout (DEC-189):</strong> the sentence and the section order (moderator, operator, editor, administrator).</td><td><code>FR-ADM-001, FR-ADM-004</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Demonstrator mode: staff see live-demonstration data within their role's permissions, labelled "Live demonstration — Sample".</td><td><code>FR-ADM-036, DEC-146</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>An account without a staff role has no "Staff area" link; the address alone gives no access (permissions checked on the server). <strong>Wording approved, DEC-189.</strong></td><td><code>FR-ADM-001, NFR-019</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.7 | Product owner | 2026-11-28 |
+| Approved | 2.8 | Product owner | 2026-11-28 |
+
+**Changes in 2.8** (`DEC-189`, wireframes batch 3): FR-SCH-006 and NFR-029 raised to Must; FR-SUB-001 (group 1 cannot be retired; a reinstated group shows its last approved statuses); FR-ADM-032 (a hidden station can be shown again).
 
 **Changes in 2.7** (`DEC-188`, wireframes batch 2): FR-DASH-003 new block order; FR-SCH-016 monitoring method allows several choices.
 
@@ -204,7 +206,7 @@ product owner on 2026-11-24** (FR-SCH-012 is agreed but `Deferred`).
 | FR-SCH-003 | The ownership type shall be one of public (công lập), private (tư thục) or international (quốc tế), recorded separately from the school level. | Must | Agreed | BR-002 | `D3:L0034`; `DEC-005` | — |
 | FR-SCH-004 | The ward/commune shall be one of Hanoi's 126 units in force since 2025-07-01; no district is recorded. | Must | Agreed | — | `CON-003` | Replaces "Quận/huyện" (`D3:L0033`). |
 | FR-SCH-005 | School names and ward/commune names shall keep their Vietnamese form. | Must | Agreed | — | `DEC-012` | — |
-| FR-SCH-006 | A school record may hold the official school code (mã trường), unique when present, used to match records when the official list is imported. | Should | Agreed | — | New — proposed by Claude; `A6` Item 6 | *Amended by `DEC-158`.* |
+| FR-SCH-006 | A school record may hold the official school code (mã trường), unique when present, used to match records when the official list is imported. | Must | Agreed | — | New — proposed by Claude; `A6` Item 6 | *Amended by `DEC-158`.* *Raised to Must by `DEC-189` (used by FR-ADM-027).* |
 | FR-SCH-007 | Schools of the "dân lập" type shall be recorded with the ownership type *private*. | Should | Agreed | — | New — proposed by Claude; `D1:L0012`, `A6` Item 6 | — |
 | FR-SCH-008 | A school teaching several levels (trường liên cấp) shall be recorded as one school record per level. | Should | Agreed | — | New — proposed by Claude, following `DEC-017` (one representative per school) | — |
 
@@ -295,7 +297,7 @@ product owner on 2026-11-24** (FR-SUB-003 is agreed but `Deferred`).
 
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
-| FR-SUB-001 | The system shall hold the list of solution groups, initially the six groups of `DEC-007`, each with a name, a description and a display order, group 1 keeping a fixed marker as the response-scenario group; an administrator shall be able to add, rename, edit, retire and reinstate groups. | Must | Agreed | BR-002, BR-003 | `D1:L0068–L0074`; `DEC-007` | *Amended by `DEC-157`, `DEC-165`.* |
+| FR-SUB-001 | The system shall hold the list of solution groups, initially the six groups of `DEC-007`, each with a name, a description and a display order, group 1 keeping a fixed marker as the response-scenario group; an administrator shall be able to add, rename, edit, retire and reinstate groups, except that group 1 cannot be retired; a reinstated group shows each school's last approved status again. | Must | Agreed | BR-002, BR-003 | `D1:L0068–L0074`; `DEC-007` | *Amended by `DEC-157`, `DEC-165`.* *Group 1 and reinstatement amended by `DEC-189`.* |
 | FR-SUB-002 | A retired solution group shall no longer appear in submissions, on the map or in the completion score; its past submissions and history are kept; pending group updates on it are closed as *withdrawn by the system*, its help offers and success stories are hidden, and open help requests on it stay open. | Must | Agreed | — | New — proposed by Claude | *Amended by `DEC-165`.* *Raised to Must by `DEC-172` (needed by Must rows).* |
 | FR-SUB-003 | The detailed per-group questionnaires of the earliest draft (including the group 1 scenario template and questions for groups 5 and 6) are postponed until experts complete them. | Won't | Deferred | BR-003 | `D2:L0027–L0061`; `DEC-027`; `CON-007` | Inventory kept in the candidates file. |
 
@@ -1219,7 +1221,7 @@ rows of this area were agreed by the product owner on 2026-11-26.**
 | FR-ADM-029 | When an administrator edits a record directly while a representative's proposal is pending, the proposal shall be closed as outdated and the representative told in the list; they propose again if needed. | Could | Agreed | — | New — proposed by Claude; FR-SCH-013, FR-SCH-014 | *Amended by `DEC-165`.* |
 | FR-ADM-030 | Before adding a solution group, the administrator shall be warned that it lowers every school's completion score until schools report on it. | Could | Agreed | BR-003 | New — proposed by Claude; `DEC-033`; FR-SUB-001 | — |
 | FR-ADM-031 | Administrators shall be able to add, rename and retire (never delete) difficulty categories, pollution-cause types and the units used in "forwarded to". Handbook article types and the 126 wards / communes are fixed; there are no tags. | Must | Agreed | — | `DEC-112`; `DEC-063`; `CON-003` | *Raised to Must by `DEC-179` (staff tools of Must modules).* |
-| FR-ADM-032 | Monitoring stations shall come from the data source; administrators can only hide a faulty station, after which nearest stations are recomputed (FR-AQ-016). | Must | Agreed | BR-001 | `DEC-112`, `DEC-048` | *Raised to Must by `DEC-179` (staff tools of Must modules).* |
+| FR-ADM-032 | Monitoring stations shall come from the data source; administrators can only hide a faulty station and show it again; a hidden station leaves the public lists and cannot be the headline station, and nearest stations are recomputed (FR-AQ-016). | Must | Agreed | BR-001 | `DEC-112`, `DEC-048` | *Raised to Must by `DEC-179` (staff tools of Must modules).* *Showing again added by `DEC-189`.* |
 
 ### 12.5 Demonstrator and sample data
 
@@ -1355,7 +1357,7 @@ agreed by the product owner on 2026-11-26.**
 |---|---|---|---|---|---|---|
 | NFR-027 | Emails shall be sent by a transactional email service (Singapore or EU region if offered, free tier) from the team's domain with SPF, DKIM and DMARC. | Must | Agreed | — | `DEC-130`, `DEC-120` | Provider recorded in an ADR. |
 | NFR-028 | A hard bounce or spam complaint shall put the address — of an account, a visitor or a contact-form sender — on the blocked-address list, stored as a one-way hash, and stop sending to it. | Must | Agreed | — | `DEC-130` | *Amended by `DEC-160`, `DEC-166`.* *Raised to Must by `DEC-180`.* |
-| NFR-029 | Email failures shall count as "frequent" (FR-ADM-049) at 5 failures in one hour or more than 10 % of emails in 24 hours. | Should | Agreed | — | `DEC-130` | — |
+| NFR-029 | Email failures shall count as "frequent" (FR-ADM-049) at 5 failures in one hour or more than 10 % of emails in 24 hours. | Must | Agreed | — | `DEC-130` | — *Raised to Must by `DEC-189` (used by FR-ADM-049).* |
 | NFR-030 | Every email footer shall read "AirConnect Hanoi — independent student project" and link to the contact form. | Should | Agreed | — | `DEC-130`, `DEC-100` | — |
 | NFR-031 | In the demonstrator, a technical allow-list, kept by the team as configuration outside the interface, shall make it impossible to send email to any address outside the team's list. | Must | Agreed | BR-008 | `DEC-130`; FR-NOTIF-046 | *Amended by `DEC-166`.* *Applies when demonstrator mode is on (FR-ACC-038).* |
 

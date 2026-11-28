@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home content editor — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl, fieldset.field > legend { display: block; font-weight: 600; margin-bottom: 2px; padding: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  .field input[type=text], .field textarea { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field textarea { min-height: 64px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .editor { border: 1px solid var(--ink); }
+  .editor .tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-bottom: 1px solid var(--line); background: var(--fill); }
+  .editor .area { min-height: 70px; padding: 8px; }
+  .refs { list-style: none; margin: 0 0 6px; padding: 0; }
+  .refs li { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .refs input { flex: 1; min-width: 0; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); }
+  .point { border: 1px solid var(--line); padding: 10px; margin-bottom: 10px; }
+  .point .img { height: 56px; margin-top: 6px; }
+
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--soft); }
+  .tbl th { font-size: 12px; color: var(--muted); }
+  @container dev (max-width: 767px) {
+    .tbl thead { display: none; }
+    .tbl tr { display: block; border-top: 1px solid var(--line); padding: 6px 0; }
+    .tbl td { display: block; border: 0; padding: 2px 0; }
+    .tbl td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: 12px; }
+  }
+
+  /* Layout: one column on phones; from 768 px the block on the left and its
+     status panel on the right. */
+  .ed { display: grid; gap: 12px; }
+  .ed-side { display: grid; gap: 12px; align-content: start; }
+  @container dev (min-width: 768px) { .ed { grid-template-columns: 2fr 1fr; align-items: start; } }
+  .blocks > section + section { margin-top: 24px; padding-top: 16px; border-top: 2px solid var(--line); }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Home content editor</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="editor" data-shell="staff">Editor</option>
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="both" data-shell="staff">Editor and administrator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="view">Viewing</option>
+        <option value="edit">Editing</option>
+        <option value="saved">Saved</option>
+        <option value="versions">Infographic versions</option>
+      </select></label>
+    <label>Infographic label
+      <select data-key="label">
+        <option value="draft">Draft — not yet reviewed by experts</option>
+        <option value="reviewed">Expert-reviewed</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="unavailable" data-when="role:moderator role:operator">
+    <h1>You don't have access to this page</h1>
+    <p>The home's text blocks are edited by editors (infographic) and administrators (about block). <i class="n">1</i></p>
+    <p><a data-to="staff-area">Back to the Staff area</a></p>
+  </div>
+
+  <div data-when="role:editor role:admin role:both">
+    <p class="small"><a data-to="staff-area">← Staff area</a></p>
+    <h1>Home content <i class="n">1</i></h1>
+    <p class="small muted">The home's text blocks. <a data-to="home">View the home</a></p>
+
+    <div class="blocks">
+      <!-- ============ INFOGRAPHIC (editors) ============ -->
+      <section data-when="role:editor role:both">
+        <h2>Infographic <i class="n">2</i></h2>
+
+        <div class="ok" role="status" data-when="st:saved">
+          <p><strong>Infographic saved.</strong> The previous text is kept as a version. <i class="n">4</i></p>
+          <p>It is shown with "Draft — not yet reviewed by experts" until an administrator records an expert review. <i class="n">3</i></p>
+        </div>
+        <div class="warn" data-when="st:edit label:reviewed">Saving changes brings back the label "Draft — not yet reviewed by experts" and clears the recorded expert review. <i class="n">3</i></div>
+
+        <!-- Versions -->
+        <div data-when="st:versions">
+          <p class="small muted">Previous versions are read-only. <i class="n">4</i></p>
+          <table class="tbl">
+            <thead><tr><th>Saved</th><th>By</th><th>Label at the time</th><th></th></tr></thead>
+            <tbody>
+              <tr><td data-l="Saved">21/11/2026 14:10 · current</td><td data-l="By">[Editor display name]</td><td data-l="Label at the time"><span data-when="label:draft">Draft — not yet reviewed by experts</span><span data-when="label:reviewed">Reviewed by [Expert name], 25/11/2026</span></td><td><a href="#">View</a></td></tr>
+              <tr><td data-l="Saved">02/11/2026 09:05</td><td data-l="By">[Editor display name]</td><td data-l="Label at the time">Draft — not yet reviewed by experts</td><td><a href="#">View</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ed" data-when="st:view st:edit st:saved">
+          <form onsubmit="return false">
+            <p class="small">Three points, in text with illustrations, each image with a description.</p>
+            <div class="point">
+              <label class="field"><span class="lbl">1. How air pollution affects children's breathing</span>
+                <textarea data-when="st:edit">[Text]</textarea>
+              </label>
+              <p data-when="st:view st:saved">[Text]</p>
+              <div class="img">Illustration — with its description</div>
+              <p data-when="st:edit" style="margin-top:6px"><button class="btn" type="button">Change image</button></p>
+            </div>
+            <div class="point">
+              <label class="field"><span class="lbl">2. Why children are more sensitive than adults</span>
+                <textarea data-when="st:edit">[Text]</textarea>
+              </label>
+              <p data-when="st:view st:saved">[Text]</p>
+              <div class="img">Illustration — with its description</div>
+              <p data-when="st:edit" style="margin-top:6px"><button class="btn" type="button">Change image</button></p>
+            </div>
+            <div class="point">
+              <label class="field"><span class="lbl">3. Groups needing special care (for example asthma, allergic rhinitis)</span>
+                <textarea data-when="st:edit">[Text]</textarea>
+              </label>
+              <p data-when="st:view st:saved">[Text]</p>
+              <div class="img">Illustration — with its description</div>
+              <p data-when="st:edit" style="margin-top:6px"><button class="btn" type="button">Change image</button></p>
+            </div>
+            <div class="field">
+              <span class="lbl">Sources</span>
+              <ul class="refs" data-when="st:edit">
+                <li><input type="text" aria-label="Source 1" value="[Source]"><button class="btn" type="button">Remove</button></li>
+              </ul>
+              <button class="btn" type="button" data-when="st:edit">Add a source</button>
+              <p data-when="st:view st:saved">[Source] · [Source]</p>
+            </div>
+            <p class="small">"Read more" leads to the <a data-to="handbook">Handbook</a>.</p>
+          </form>
+          <aside class="ed-side">
+            <section class="box">
+              <h3>Label</h3>
+              <p data-when="label:draft | st:saved"><span class="label">Draft — not yet reviewed by experts</span></p>
+              <p class="small" data-when="label:reviewed st:view st:edit">Reviewed by [Expert name], [qualification], on 25/11/2026.</p>
+              <p class="small muted">Last saved <span data-when="st:view st:edit">21/11/2026</span><span data-when="st:saved">28/11/2026</span> · <a href="#">Versions (2)</a></p>
+            </section>
+            <section class="box">
+              <p class="small">Statements must be consistent with the Hanoi directives' thresholds. <i class="n">2</i></p>
+              <div class="actions">
+                <button class="btn primary" type="button" data-when="st:view st:saved">Edit the infographic</button>
+                <button class="btn primary" type="button" data-when="st:edit">Save</button>
+                <button class="btn" type="button" data-when="st:edit">Cancel</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ ABOUT BLOCK (administrators) ============ -->
+      <section data-when="role:admin role:both">
+        <h2>About block <i class="n">5</i></h2>
+        <div class="ok" role="status" data-when="st:saved">About block saved. The change is recorded in the audit log.</div>
+        <div class="ed" data-when="st:view st:edit st:saved">
+          <form onsubmit="return false">
+            <div class="field" data-when="st:edit">
+              <span class="lbl">Text</span>
+              <div class="editor">
+                <div class="tools"><button class="btn" type="button">Heading</button><button class="btn" type="button">List</button><button class="btn" type="button">Link</button></div>
+                <div class="area" role="textbox" aria-multiline="true" tabindex="0"><p>AirConnect Hanoi is an independent platform developed by a student team. It grew out of research on air pollution in Hanoi carried out in 2025. [Text]</p></div>
+              </div>
+            </div>
+            <div class="box" data-when="st:view st:saved">
+              <p>AirConnect Hanoi is an independent platform developed by a student team. It grew out of research on air pollution in Hanoi carried out in 2025. [Text]</p>
+            </div>
+            <p data-when="mode:on" style="margin-top:8px"><span class="label">Demonstrator — some content is sample or draft</span> <span class="small muted">shown in demonstrator mode</span> <i class="n">6</i></p>
+          </form>
+          <aside class="ed-side">
+            <section class="box">
+              <p class="small">The about block names no partner organisation and does not imply one.</p>
+              <div class="actions">
+                <button class="btn primary" type="button" data-when="st:view st:saved st:versions">Edit the about block</button>
+                <button class="btn primary" type="button" data-when="st:edit">Save</button>
+                <button class="btn" type="button" data-when="st:edit">Cancel</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+        <p class="small muted" data-when="st:versions role:admin">The about block has no versions.</p>
+        <p class="small" data-when="role:admin"><a data-to="expert-review">Record the infographic's expert review</a> <i class="n">3</i></p>
+      </section>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>The home's text blocks are edited with the platform's own tools, no external CMS. Each role sees only its own block: editors the infographic, administrators the about block; a person holding both roles sees both. Moderators and operators have no access. Administrators have no editor powers.</td><td><code>FR-HOME-023, FR-ADM-018, FR-ADM-016, DEC-185, DEC-135, DEC-136, NFR-019</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>One infographic block on three points — how air pollution affects children's breathing, why children are more sensitive, groups needing special care — in text with illustrations (each with a description), citing its sources, with a "read more" link to the handbook. Its statements are consistent with the Hanoi directives' thresholds.</td><td><code>FR-HOME-016, FR-HOME-017, NFR-042, NFR-023</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>The infographic carries "Draft — not yet reviewed by experts" until an administrator records the expert review on the Expert review screen; then the expert's name, qualification and date are shown. Any later edit brings the label back and clears the expert details; the editor is warned before saving.</td><td><code>FR-HOME-017, FR-ADM-017, DEC-162, DEC-168</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Each save keeps the previous infographic as a read-only version with date, editor and label state; editors see the versions, administrators read them (on Expert review). The about block has no versions.</td><td><code>FR-ADM-016, DEC-162</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>The about block, edited by administrators only: an independent platform developed by a student team, which grew out of research on air pollution in Hanoi carried out in 2025, naming no partner organisation. The change is logged.</td><td><code>FR-ADM-018, FR-HOME-007, DEC-178, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>In demonstrator mode the about block also shows "Demonstrator — some content is sample or draft". <strong>Approved layout (DEC-189):</strong> the sentence is added by the system under the edited text, not typed by the administrator.</td><td><code>FR-HOME-007, DEC-181</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> both blocks on one page, one under the other; the block's content on the left and its label, versions and actions on the right from 768 px; one column at 360 px, usable but not optimised. Saving publishes the block on the home at once (no draft state for home blocks).</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

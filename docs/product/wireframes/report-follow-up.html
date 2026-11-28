@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report follow-up — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Desktop-first: report and internal work on the left, public and submitter actions on the right from 768 px. */
+  .s-main { overflow-wrap: anywhere; }
+  .ab { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; border: 1px solid var(--line); background: var(--fill); padding: 8px 10px; font-size: 13px; margin: 8px 0 12px; }
+  .ab select { font: inherit; max-width: 100%; }
+  .cols { display: grid; gap: 12px; }
+  @container dev (min-width: 768px) { .cols { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .stack > * + * { margin-top: 12px; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; font-size: 13px; margin: 6px 0; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; margin: 6px 0; }
+  .photos .img { height: 70px; }
+  .f { display: grid; gap: 6px; font-size: 13px; }
+  .f select, .f input[type=text], .f textarea { display: block; width: 100%; max-width: 100%; font: inherit; }
+  .f textarea { height: 60px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .log { list-style: none; padding: 0; margin: 6px 0 0; font-size: 13px; }
+  .log li { border-top: 1px solid var(--soft); padding: 4px 0; }
+  .note-q { border-left: 3px solid var(--line); background: var(--fill); padding: 4px 8px; margin: 4px 0; font-size: 13px; }
+  .done { border: 2px solid var(--ink); padding: 8px; }
+  .ovd { font-weight: 700; }
+  .ns { display: grid; gap: 8px; font-size: 13px; }
+  @container dev (min-width: 768px) { .ns { grid-template-columns: 1fr 1fr; } }
+  .ns ul { list-style: none; padding: 0; margin: 0; }
+  .ns li { border-top: 1px solid var(--soft); padding: 3px 0; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Report follow-up</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="op" data-shell="staff">Operator</option>
+        <option value="opown" data-shell="staff">Operator who represents the related school</option>
+        <option value="mod" data-shell="staff">Moderator</option>
+        <option value="ed" data-shell="staff">Editor</option>
+        <option value="adm" data-shell="staff">Administrator</option>
+      </select></label>
+    <label>Assignment
+      <select data-key="asg">
+        <option value="you">Taken by you</option>
+        <option value="un">Unassigned</option>
+        <option value="other">Taken by another operator</option>
+      </select></label>
+    <label>Report
+      <select data-key="st">
+        <option value="received">Published, status received</option>
+        <option value="progress">In progress</option>
+        <option value="closing">Closing (confirmation)</option>
+        <option value="closed">Closed as resolved</option>
+        <option value="reopened">Reopened</option>
+        <option value="unpublished">Unpublished by a moderator</option>
+      </select></label>
+    <label>First reply
+      <select data-key="fr">
+        <option value="due">Not yet, within 7 days</option>
+        <option value="overdue">Not yet, 7-day target missed</option>
+        <option value="done">Done</option>
+      </select></label>
+    <label>Facts
+      <select data-key="fc">
+        <option value="no">Unverified report</option>
+        <option value="yes">Facts checked</option>
+      </select></label>
+    <label>Submitter
+      <select data-key="ct">
+        <option value="visitor">Visitor who left an email</option>
+        <option value="account">Signed-in user</option>
+        <option value="none">Visitor without an email</option>
+      </select></label>
+    <label>Need / Support
+      <select data-key="cx">
+        <option value="choose">Choosing two users</option>
+        <option value="pending">Request pending</option>
+        <option value="connected">Connected</option>
+        <option value="declined">Declined</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="none">No Need or Support opinion</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+<form class="scope" onsubmit="return false"><!-- one form per frame keeps radio groups apart -->
+  <!-- No access -->
+  <div class="unavailable" data-when="role:mod role:ed role:adm">
+    <h1>You do not have access to this page</h1>
+    <p>Following up feedback reports belongs to operators.</p>
+    <p data-when="role:mod">Moderators publish, reject, unpublish and feature reports in <a data-to="report-moderation">Report moderation</a>.</p>
+    <p data-when="role:adm">Administrators have no operator powers. To act as an operator, grant yourself the role in <a data-to="account-administration">Account administration</a>; the change is logged.</p>
+    <p><a data-to="staff-area">Back to the Staff area</a> <i class="n">15</i></p>
+  </div>
+  <div class="unavailable" data-when="role:opown">
+    <h1>You cannot handle this report</h1>
+    <p>Its related school is the school you represent.</p>
+    <p><a data-to="work-queue">Back to the work queue</a> <i class="n">14</i></p>
+  </div>
+
+  <div data-when="role:op">
+    <p class="small"><a data-to="work-queue">← Operators' work queue</a></p>
+    <h1>[Report title] <i class="n">1</i></h1>
+    <p>
+      <span class="label" data-when="mode:on">Sample</span>
+      <span class="status" data-when="fc:no">Unverified report</span>
+      <span class="status done" data-when="fc:yes">✓ Facts checked by the platform team</span>
+      <span class="status" data-when="st:received">● Received</span>
+      <span class="status" data-when="st:progress st:closing st:reopened">◐ In progress</span>
+      <span class="status done" data-when="st:closed">■ Resolved — closed</span>
+      <span class="status" data-when="st:unpublished">⊘ Unpublished — closed</span>
+      <span class="small">· published 18 Nov 2026 · <a data-to="feedback-report-page">public page</a></span>
+    </p>
+    <p class="small" data-when="st:received st:progress st:closing">
+      <span data-when="fr:due">First reply due by 25 Nov 2026 (7 days after publication)</span>
+      <span class="ovd" data-when="fr:overdue">⚠ First reply overdue: the target was 25 Nov 2026</span>
+      <span data-when="fr:done">First reply 20 Nov 2026</span> <i class="n">2</i></p>
+
+    <div class="ab" data-when="asg:you st:received | asg:you st:progress | asg:you st:closing | asg:you st:reopened">
+      <span>Assigned to <strong>you</strong> since 19 Nov 2026.</span>
+      <label>Assign to <select><option>[Operator name]</option><option>[Operator name 2]</option></select></label>
+      <button class="btn" type="button">Assign</button> <button class="btn" type="button">Release</button> <i class="n">3</i></div>
+    <div class="ab" data-when="asg:un st:received | asg:un st:progress | asg:un st:closing | asg:un st:reopened"><span>Unassigned. Acting on this report takes it for you.</span> <button class="btn" type="button">Take</button>
+      <label>or assign to <select><option>[Operator name]</option></select></label> <button class="btn" type="button">Assign</button> <i class="n">3</i></div>
+    <div class="ab" data-when="asg:other st:received | asg:other st:progress | asg:other st:closing | asg:other st:reopened"><span>Assigned to <strong>[Operator name]</strong>. You can act only after it is reassigned.</span> <button class="btn" type="button">Reassign to me</button> <i class="n">3</i></div>
+
+    <!-- Closed states -->
+    <div class="done" data-when="st:closed">
+      <p><strong>■ Closed as resolved</strong> on 28 Nov 2026 by [Operator name]. The visitor's final email was sent and their address deleted. The report left the queue. <i class="n">11</i></p>
+      <div class="act"><button class="btn primary" type="button">Reopen</button></div>
+      <p class="small muted">Reopening returns it to <em>in progress</em>, without the visitor's address, as a new item in the operators' queue.</p>
+    </div>
+    <div class="done" data-when="st:unpublished">
+      <p><strong>⊘ Unpublished by a moderator</strong> on 27 Nov 2026 — closed for good. It cannot be reopened, and its pending connection requests were cancelled. <i class="n">11</i></p>
+    </div>
+    <p class="note-q" data-when="st:reopened">Reopened on 30 Nov 2026 — back to <em>in progress</em>. The visitor's address was deleted at closing, so private replies can no longer reach a visitor. <i class="n">11</i></p>
+
+    <div class="cols" style="margin-top:12px">
+      <!-- ===== Left: report, classification, internal notes ===== -->
+      <div class="stack">
+        <section class="box">
+          <h2>The report <i class="n">4</i></h2>
+          <dl class="kv">
+            <dt>Category</dt><dd>Pollution cause around a school · Waste burning</dd>
+            <dt>Ward / commune</dt><dd>Phường Ví Dụ</dd>
+            <dt>Related school</dt><dd><a data-to="school-page">Trường THCS Ví Dụ</a></dd>
+            <dt>Date observed</dt><dd>15 Nov 2026</dd>
+            <dt>Submitter</dt><dd class="muted">Not shown to staff</dd>
+          </dl>
+          <p>[Description, as written]</p>
+          <div class="photos"><div class="img">Photo 1</div><div class="img">Photo 2</div></div>
+          <p class="small">Opinions: Support 4 · Need 2 · Innovate 1 · I have seen this too 9</p>
+        </section>
+
+        <section class="box" data-when="st:received st:progress st:closing st:reopened">
+          <h2>Classification <i class="n">5</i></h2>
+          <div class="f">
+            <label>Category<select><option>Pollution cause around a school</option><option>Difficulty in implementing a solution</option></select></label>
+            <label>Pollution-cause type<select><option>Waste burning</option><option>Construction site</option><option>Traffic</option><option>Industry</option><option>Other</option></select></label>
+            <div class="act"><button class="btn" type="button">Save classification</button></div>
+          </div>
+        </section>
+
+        <section class="box">
+          <h2>Internal notes <i class="n">6</i></h2>
+          <p class="small muted">Operators only; never public.</p>
+          <div class="f" data-when="st:received st:progress st:closing st:reopened">
+            <label>Add a note<textarea></textarea></label>
+            <div class="act"><button class="btn" type="button">Add note</button></div>
+          </div>
+          <ul class="log">
+            <li>20 Nov 2026 · [Operator name] · [note]</li>
+            <li>19 Nov 2026 · [Operator name] · [note]</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- ===== Right: public follow-up, submitter, close ===== -->
+      <div class="stack" data-when="st:received st:progress st:closing st:reopened">
+        <section class="box">
+          <h2>Public follow-up <i class="n">7</i></h2>
+          <div class="f">
+            <fieldset class="opts" style="border:0;padding:0;margin:0"><legend class="small">Status</legend>
+              <label><input type="radio" name="s"> Received</label><label><input type="radio" name="s"> Forwarded</label><label><input type="radio" name="s" checked> In progress</label></fieldset>
+            <label>Forwarded to<select><option>— None —</option><option>[Forwarded-to unit from the list]</option></select></label>
+            <label>Expected timing<input type="text" value="[free text]"></label>
+            <label>Progress summary (one current text, replaces the previous one)<textarea>[current summary]</textarea></label>
+            <p class="small muted">Do not claim official status. "Forwarded to" does not mean the unit has accepted the report.</p>
+            <div class="act"><button class="btn primary" type="button">Publish the follow-up</button></div>
+          </div>
+        </section>
+
+        <section class="box">
+          <h2>Facts <i class="n">8</i></h2>
+          <div data-when="fc:no">
+            <p class="small">Shown publicly as "Unverified report".</p>
+            <div class="act"><button class="btn" type="button">Mark "Facts checked by the platform team"</button></div>
+            <p class="small muted">The label cannot be removed afterwards.</p>
+          </div>
+          <p data-when="fc:yes"><span class="status done">✓ Facts checked by the platform team</span> <span class="small">since 22 Nov 2026</span></p>
+        </section>
+
+        <section class="box">
+          <h2>Private reply to the submitter <i class="n">9</i></h2>
+          <p class="small" data-when="ct:visitor">Emailed to the address the visitor left: <strong>[visitor email]</strong>. The address is deleted when the report is closed.</p>
+          <p class="small" data-when="ct:account">Sent to the submitter's "My reports", with a notification and an email. Their account is not shown.</p>
+          <div data-when="ct:visitor ct:account st:received | ct:visitor ct:account st:progress | ct:visitor ct:account st:closing | ct:account st:reopened">
+            <div class="f"><label>Reply<textarea></textarea></label>
+              <div class="act"><button class="btn" type="button">Send reply</button></div></div>
+            <p class="small muted">Shown as from "AirConnect Hanoi operators". The submitter cannot answer here; they can use the contact form.</p>
+          </div>
+          <p class="small" data-when="ct:none">The submitter left no email: private replies cannot reach them. They see only the public follow-up.</p>
+          <p class="small" data-when="ct:visitor st:reopened">The visitor's address was deleted at closing: private replies are no longer possible.</p>
+          <ul class="log" data-when="fr:done ct:visitor | fr:done ct:account">
+            <li>20 Nov 2026 · [Operator name] · [reply text]</li>
+          </ul>
+        </section>
+
+        <section class="box">
+          <h2>Home highlights <i class="n">10</i></h2>
+          <p class="small">Not featured · 3 of 3 places used. Featuring this one removes the oldest featured report.</p>
+          <div class="act"><button class="btn" type="button">Feature on the home</button></div>
+        </section>
+
+        <section class="box">
+          <h2>Close the report <i class="n">11</i></h2>
+          <div class="act" data-when="st:received st:progress st:reopened"><button class="btn" type="button">Close as resolved…</button> <button class="btn" type="button">Close as cannot be resolved now…</button></div>
+          <div data-when="st:closing">
+            <p class="warn">Close as <strong>resolved</strong>? The visitor's final email is sent and their address is deleted. The report leaves the queue. You can reopen it later.</p>
+            <div class="act"><button class="btn primary" type="button">Close the report</button> <button class="btn" type="button">Cancel</button></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===== Need / Support connections ===== -->
+    <section class="box" style="margin-top:12px">
+      <h2>Connect a "Need" user with a "Support" user <i class="n">12</i></h2>
+      <p class="small muted">Only operators see who chose Need or Support. Emails are exchanged only when both users agree; you never see them.</p>
+      <p class="small" data-when="cx:none">Nobody has chosen Need and Support on this report.</p>
+      <div data-when="cx:choose cx:pending cx:connected cx:declined cx:cancelled">
+        <div class="ns">
+          <div><h3>Need (2)</h3><ul><li><label><input type="radio" name="nd" checked> [Display name A]</label></li><li><label><input type="radio" name="nd"> [Display name B]</label></li></ul></div>
+          <div><h3>Support (1)</h3><ul><li><label><input type="radio" name="sp" checked> [Display name C]</label></li></ul></div>
+        </div>
+        <div data-when="cx:choose st:received st:progress st:closing st:reopened" style="margin-top:8px">
+          <div class="act"><button class="btn primary" type="button">Send a connection request to both</button></div>
+          <p class="small muted">Each receives a notification and an email, without any contact detail, and answers Agree or Decline.</p>
+        </div>
+        <h3 style="margin-top:10px" data-when="cx:pending cx:connected cx:declined cx:cancelled">Connection requests <i class="n">13</i></h3>
+        <ul class="log">
+          <li data-when="cx:pending">[Display name A] ↔ [Display name C] · sent 27 Nov 2026 · <span class="status">⧗ Waiting for both answers</span></li>
+          <li data-when="cx:connected">[Display name A] ↔ [Display name C] · sent 27 Nov 2026 · <span class="status done">✓ Connected</span> 28 Nov 2026 — both agreed; their emails were sent to each other</li>
+          <li data-when="cx:declined">[Display name A] ↔ [Display name C] · sent 27 Nov 2026 · <span class="status">✕ Declined</span> — final</li>
+          <li data-when="cx:cancelled">[Display name A] ↔ [Display name C] · sent 27 Nov 2026 · <span class="status">⊘ Cancelled</span> — an opinion was changed or removed</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</form>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Operators follow a published report until it is closed. These duties belong to operators only. Labels and statuses use text and symbols, not colour alone. Demonstrator mode: reports are samples labelled "Sample" or live-demonstration data; replies go only to allow-listed addresses. <strong>Approved layout (DEC-189):</strong> two columns from 768 px, one column at 360 px (desktop-first); Need / Support across the full width.</td><td><code>FR-ADM-011, DEC-135, NFR-042, FR-FBK-031, NFR-031</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>First reply: the first private reply or the first change of the progress summary or status, whichever comes first; target 7 days after publication; the report is marked overdue only while its first reply is missing after that date, never once the first reply is recorded.</td><td><code>FR-FBK-022, FR-FBK-023, FR-ADM-007, DEC-189</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Assign the report to an operator (the queue assignment): take, assign, release; an item taken by another operator is acted on only after reassignment.</td><td><code>FR-FBK-019, FR-ADM-003, FR-ADM-051</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>The report as written, with opinion counts; the account that sent it is never shown to staff; nobody edits its text.</td><td><code>FR-FBK-033, FR-FBK-016, FR-ADM-053</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Classify: correct the category and the pollution-cause type (managed list).</td><td><code>FR-FBK-019, FR-FBK-002, FR-ADM-031, DEC-163</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Internal notes, staff only, dated. <strong>Approved layout (DEC-189):</strong> notes as a dated list, newest first.</td><td><code>FR-FBK-019, DEC-141</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Public status (received, forwarded, in progress, in any order) and one current progress summary, with the forwarded-to unit (from the administrators' list) and the expected timing as separate fields; no official claim, "forwarded to" is not the unit's acceptance. Status changes are not emailed to visitors.</td><td><code>FR-FBK-020, FR-FBK-026, FR-ADM-013, FR-FBK-019, FR-NOTIF-025, DEC-163</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>"Facts checked by the platform team" replaces "Unverified report"; it cannot be removed.</td><td><code>FR-FBK-009, DEC-168</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Private reply routed by the system: by email to a visitor who left an address (visible to operators only), or to "My reports" with a list item and an email for a signed-in submitter; shown as from "AirConnect Hanoi operators". A visitor without an email sees only the public follow-up. The submitter answers through the contact form.</td><td><code>FR-FBK-021, FR-FBK-004, FR-NOTIF-025, FR-NOTIF-027, FR-ADM-043, DEC-143, DEC-163, DEC-187</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Feature in the home highlights, or remove; a fourth featured report removes the oldest.</td><td><code>FR-HOME-020, FR-ADM-014</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>Close as <em>resolved</em> or <em>cannot be resolved now</em>: final email to the visitor, address deleted, closing time recorded, item leaves the queue, logged. Reopen only those two (never a rejected or unpublished report): back to <em>in progress</em>, without the visitor's address, as a new queue item. <strong>Approved layout (DEC-189):</strong> a confirmation before closing.</td><td><code>FR-ADM-012, FR-FBK-023, FR-NOTIF-025, FR-ADM-040, DEC-147, DEC-157, DEC-168</code></td></tr>
+      <tr><td><i class="n">12</i></td><td>Who chose Need and who chose Support (operators only); a connection request to one Need user and one Support user, sent in the list and by email without contact details; emails are exchanged only when both agree, recorded as consents. Users are shown by display name only.</td><td><code>DEC-189, FR-FBK-017, FR-FBK-018, FR-NOTIF-029, FR-NOTIF-051, NFR-006, DEC-158</code></td></tr>
+      <tr><td><i class="n">13</i></td><td>Connection states: pending, connected, declined (final, no reminder), cancelled (opinion changed or removed, account deleted, report unpublished); the operator is told in the list when connected, declined or cancelled; operators never see the exchanged emails; logged as operator, report and connection identifier.</td><td><code>FR-NOTIF-051, FR-NOTIF-029, FR-ADM-040, DEC-163, DEC-185, DEC-142</code></td></tr>
+      <tr><td><i class="n">14</i></td><td>An operator who represents the report's related school does not handle it. <strong>Wording approved, DEC-189.</strong></td><td><code>FR-ADM-052, NFR-019</code></td></tr>
+      <tr><td><i class="n">15</i></td><td>Moderators, editors and administrators have no access; administrators grant themselves the operator role (logged). Administrators may read report notes, but the MVP has no dedicated screen for it. <strong>Wording approved, DEC-189.</strong></td><td><code>DEC-135, DEC-136, FR-ACC-033, DEC-189</code></td></tr>
+      <tr><td>—</td><td>Later: recording unresolved parts for research (FR-FBK-025, Could); day-5 and missed-target reminders (FR-NOTIF-038, Should).</td><td><code>—</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

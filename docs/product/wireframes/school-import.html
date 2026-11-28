@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School import — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Staff screen, desktop-first; one column at 360 px, tables become stacked cards. */
+  .crumb { font-size: 12px; margin: 0 0 8px; }
+  .narrow { max-width: 960px; }
+  .step { border: 1px solid var(--line); padding: 12px; margin-top: 12px; }
+  .step h2 { display: flex; gap: 8px; align-items: baseline; }
+  .cols { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+  .cols li { margin: 2px 0; }
+  .file { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .file .name { border: 1px dashed var(--line); padding: 5px 10px; font-size: 13px; background: var(--fill); }
+  .err { border-left: 4px solid var(--ink); padding: 6px 10px; font-weight: 600; margin: 8px 0; }
+  .ok { border-left: 4px solid var(--line); padding: 6px 10px; margin: 8px 0; }
+  .sum { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 6px 0; }
+  .act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  /* Tables: stacked cards on phones, real tables from 768 px */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .tbl thead { display: none; }
+  .tbl tr { display: block; border: 1px solid var(--line); padding: 6px 8px; margin-bottom: 6px; }
+  .tbl td { display: block; padding: 1px 0; overflow-wrap: anywhere; }
+  .tbl td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+  @container dev (min-width: 768px) {
+    .tbl thead { display: table-header-group; }
+    .tbl tr { display: table-row; border: 0; padding: 0; margin: 0; }
+    .tbl th, .tbl td { display: table-cell; border-top: 1px solid var(--soft); padding: 5px 8px; text-align: left; vertical-align: top; }
+    .tbl th { font-size: 12px; color: var(--muted); }
+    .tbl td[data-label]::before { content: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>School import</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+      </select></label>
+    <label>Step
+      <select data-key="step">
+        <option value="start">Download template and upload</option>
+        <option value="rows">Not valid: errors in rows</option>
+        <option value="badfile">Not valid: file does not match the template</option>
+        <option value="preview">Preview: new and duplicate rows</option>
+        <option value="alldup">Preview: no new school</option>
+        <option value="done">Imported</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Other staff roles: no access -->
+  <div class="unavailable" data-when="role:operator role:moderator role:editor">
+    <h1>This page is not available</h1>
+    <p>It belongs to the administrators' section of the Staff area.</p>
+    <p><a class="btn" data-to="staff-area">Back to the Staff area</a> <i class="n">9</i></p>
+  </div>
+
+  <div class="narrow" data-when="role:admin">
+    <p class="crumb"><a data-to="staff-area">← Staff area</a> · Administrators</p>
+    <h1>School import <i class="n">1</i></h1>
+    <p class="small">Load real schools from a spreadsheet prepared from the template and compiled from public sources. Single schools are added in <a data-to="school-administration">School administration</a>.</p>
+    <p class="warn" data-when="mode:on">Demonstrator: load every primary, lower-secondary and upper-secondary school of the 2 or 3 selected wards / communes (about 30–60 schools). <i class="n">8</i></p>
+
+    <!-- 1. Template -->
+    <section class="step" data-when="step:start step:rows step:badfile">
+      <h2>1. Download the template <i class="n">2</i></h2>
+      <p><a class="btn" href="#">Download the template [file format]</a></p>
+      <details>
+        <summary class="small">What the template holds</summary>
+        <ul class="cols">
+          <li><strong>Official name</strong> (required) — Vietnamese form, e.g. Trường Tiểu học Ví Dụ</li>
+          <li><strong>Full address</strong> (required)</li>
+          <li><strong>Ward / commune</strong> (required) — one of Hanoi's 126 wards / communes</li>
+          <li><strong>School level</strong> (required) — primary, lower-secondary or upper-secondary</li>
+          <li><strong>Ownership type</strong> (required) — public, private or international</li>
+          <li><strong>Latitude, longitude</strong> — optional, from official data; without them the school is listed but not on the map</li>
+          <li><strong>General email, phone</strong> — only the school's own, and only if the school publishes them</li>
+          <li><strong>Official school code (mã trường)</strong> — optional; unique; used first to find duplicates</li>
+          <li><strong>Source</strong> (required) — the public source the row was compiled from</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- 2. Upload -->
+    <section class="step" data-when="step:start step:rows step:badfile">
+      <h2>2. Upload the filled file <i class="n">3</i></h2>
+      <div class="file">
+        <button class="btn" type="button">Choose file</button>
+        <span class="name" data-when="step:start">No file chosen</span>
+        <span class="name" data-when="step:rows step:badfile">schools-phuong-vi-du.[ext]</span>
+        <button class="btn primary" type="button">Check the file</button>
+      </div>
+      <p class="small muted">Nothing is imported until you have seen the preview and confirmed.</p>
+
+      <!-- E1: errors in rows -->
+      <div data-when="step:rows">
+        <p class="err" role="alert">✗ The file is not valid: 6 problems in 5 rows. Nothing has been imported. Correct the file and upload it again. <i class="n">4</i></p>
+        <table class="tbl">
+          <thead><tr><th>Row</th><th>Column</th><th>Problem</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Row">4</td><td data-label="Column">Ward / commune</td><td data-label="Problem">"Phường Ví Dụ Cũ" is not one of Hanoi's 126 wards / communes.</td></tr>
+            <tr><td data-label="Row">7</td><td data-label="Column">School level</td><td data-label="Problem">"Mầm non" is not allowed. Use primary, lower-secondary or upper-secondary.</td></tr>
+            <tr><td data-label="Row">12</td><td data-label="Column">Ownership type</td><td data-label="Problem">Missing. Use public, private or international.</td></tr>
+            <tr><td data-label="Row">15</td><td data-label="Column">Source</td><td data-label="Problem">Missing. Each school must note the public source it was compiled from.</td></tr>
+            <tr><td data-label="Row">15</td><td data-label="Column">Official name</td><td data-label="Problem">Missing.</td></tr>
+            <tr><td data-label="Row">21</td><td data-label="Column">Latitude</td><td data-label="Problem">"21,0x" is not a number.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- E1: wrong file -->
+      <p class="err" role="alert" data-when="step:badfile">✗ This file does not match the template: the column "Source" is missing. Nothing has been imported. Download the template and fill it in.</p>
+    </section>
+
+    <!-- Preview -->
+    <section class="step" data-when="step:preview step:alldup">
+      <h2>Preview <i class="n">5</i></h2>
+      <p class="small">File: schools-phuong-vi-du.[ext] · <a href="#">Upload another file</a></p>
+      <div class="sum" data-when="step:preview"><span>40 rows checked</span><strong>38 new schools</strong><strong>2 duplicates — will be skipped</strong></div>
+      <div class="sum" data-when="step:alldup"><span>12 rows checked</span><strong>0 new schools</strong><strong>12 duplicates — will be skipped</strong></div>
+
+      <div data-when="step:preview">
+        <h3>New schools (38)</h3>
+        <table class="tbl">
+          <thead><tr><th>Row</th><th>Official name</th><th>School code</th><th>Ward / commune</th><th>Level</th><th>Ownership</th><th>Location</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Row">2</td><td data-label="Official name">Trường Tiểu học Ví Dụ 3</td><td data-label="School code">[code]</td><td data-label="Ward / commune">Phường Ví Dụ</td><td data-label="Level">Primary</td><td data-label="Ownership">Public</td><td data-label="Location">✓ Set</td><td data-label="Source">[public source]</td></tr>
+            <tr><td data-label="Row">3</td><td data-label="Official name">Trường THCS Mẫu</td><td data-label="School code">[code]</td><td data-label="Ward / commune">Phường Mẫu</td><td data-label="Level">Lower-secondary</td><td data-label="Ownership">Private</td><td data-label="Location">✓ Set</td><td data-label="Source">[public source]</td></tr>
+            <tr><td data-label="Row">5</td><td data-label="Official name">Trường THPT Mẫu</td><td data-label="School code">—</td><td data-label="Ward / commune">Phường Mẫu</td><td data-label="Level">Upper-secondary</td><td data-label="Ownership">Public</td><td data-label="Location">– Not available</td><td data-label="Source">[public source]</td></tr>
+          </tbody>
+        </table>
+        <p class="small"><a href="#">Show all 38</a></p>
+      </div>
+
+      <h3 style="margin-top:12px">Duplicates — skipped (<span data-when="step:preview">2</span><span data-when="step:alldup">12</span>) <i class="n">6</i></h3>
+      <p class="small">These rows match schools already on the platform and will not be imported. To change an existing school, edit it in School administration.</p>
+      <table class="tbl">
+        <thead><tr><th>Row</th><th>School in the file</th><th>School code</th><th>Matches</th><th>Why</th><th></th></tr></thead>
+        <tbody>
+          <tr><td data-label="Row">9</td><td data-label="School in the file">Trường Tiểu học Ví Dụ</td><td data-label="School code">[code]</td><td data-label="Matches">Trường Tiểu học Ví Dụ</td><td data-label="Why">Same school code</td><td><a data-to="school-administration">Open the existing school</a></td></tr>
+          <tr><td data-label="Row">18</td><td data-label="School in the file">Trường THCS An Ví Dụ</td><td data-label="School code">—</td><td data-label="Matches">Trường THCS An Ví Dụ</td><td data-label="Why">Same name, ward / commune and level</td><td><a data-to="school-administration">Open the existing school</a></td></tr>
+        </tbody>
+      </table>
+      <p class="small" data-when="step:alldup">… 10 more</p>
+
+      <p class="small" data-when="step:preview mode:off">Imported schools are not participating until a representative accepts an invitation, so they do not appear on the school map yet.</p>
+      <p class="small" data-when="step:preview mode:on">In demonstrator mode, imported schools appear on the school map at once, labelled "Public information only — this school does not report on the platform", with every group "not reported".</p>
+
+      <div class="act" data-when="step:preview">
+        <button class="btn primary" type="button">Import 38 schools</button>
+        <button class="btn" type="button">Cancel</button> <i class="n">7</i>
+      </div>
+      <p class="ok" data-when="step:alldup">No new school to import. <a href="#">Upload another file</a></p>
+    </section>
+
+    <!-- Result -->
+    <section class="step" data-when="step:done">
+      <h2>✓ 38 schools imported <i class="n">7</i></h2>
+      <p>Each record notes its source. The import is recorded in the audit log.</p>
+      <p data-when="mode:off">The schools become participating when a representative accepts an invitation. Invitations are sent from School administration.</p>
+      <p data-when="mode:on">The schools now appear on the school map, labelled "Public information only — this school does not report on the platform".</p>
+      <h3>2 duplicate rows were skipped</h3>
+      <ul class="small">
+        <li>Row 9 — Trường Tiểu học Ví Dụ (same school code) · <a data-to="school-administration">Open the existing school</a></li>
+        <li>Row 18 — Trường THCS An Ví Dụ (same name, ward / commune and level) · <a data-to="school-administration">Open the existing school</a></li>
+      </ul>
+      <div class="act">
+        <a class="btn primary" data-to="school-administration">Go to School administration</a>
+        <a class="btn" href="#">Import another file</a>
+      </div>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Administrators load real schools from a spreadsheet prepared from a template, compiled by the team from public sources. Single schools are added and edited in School administration. Reached from the administrators' section of the Staff area.</td><td><code>FR-ADM-027, FR-SCH-027, FR-ADM-001, DEC-109</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>The template has one column per field of the school record: official name, full address, ward / commune (one of the 126), level (primary, lower-secondary, upper-secondary), ownership type (public, private, international), location (optional), the school's own general email and phone only when the school publishes them, and the official school code (optional, unique when present); plus the source of each row. Names keep their Vietnamese form. The school code is used first by the duplicate rule. A school without a location is listed but not on the map and has no nearest station. The file format is not fixed (<code>[file format]</code>). <strong>Approved layout (DEC-189):</strong> the column list folded under "What the template holds".</td><td><code>FR-SCH-001, FR-SCH-002, FR-SCH-003, FR-SCH-004, FR-SCH-005, FR-SCH-006, FR-SCH-022, FR-SCH-027, FR-ADM-027, DEC-183 (4), DEC-189 (3), DEC-189 (7)</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Upload, then the system validates the file. Nothing is imported before the preview is confirmed. <strong>Approved layout (DEC-189):</strong> the two steps "Download" and "Upload" on one page, and the "Check the file" button.</td><td><code>FR-ADM-027</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>A file that fails validation is not imported at all; each problem is listed by row and column so the file can be corrected and uploaded again (alternative E1 of UF-29). Checks follow the record rules: required fields, allowed values for level, ownership type and ward / commune, a source on every row, numeric coordinates, a valid email. <strong>Wording approved, DEC-189</strong> (validation wording is set with the wireframes).</td><td><code>FR-ADM-027, FR-SCH-001 to FR-SCH-004, FR-SCH-027, NFR-025, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Preview before import: the counts of new and duplicate rows, and the new schools with their school code ("—" without one), level, ownership type, ward / commune, location state and source. <strong>Approved layout (DEC-189):</strong> the first rows with "Show all".</td><td><code>FR-ADM-027, FR-SCH-006</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>A duplicate has the same school code or, without a code, the same official name, ward / commune and level. Duplicate rows are skipped and listed with the existing school they match and why; the administrator edits existing schools one by one (alternative A1 of UF-29).</td><td><code>FR-ADM-027, FR-SCH-006, DEC-158, DEC-185 (4)</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Confirming creates the new records, each noting its source, and logs the action (as a school-record change). Imported schools are not participating until a representative first accepts an invitation (UF-13). <strong>Approved layout (DEC-189):</strong> the result lists the skipped duplicates again, with links to the existing schools.</td><td><code>FR-ADM-027, FR-SCH-027, FR-SCH-009, FR-SCH-010, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Demonstrator mode (UF-32 step 7): the platform holds every primary-to-upper-secondary school of 2 or 3 selected wards / communes, with public information only; they appear on the map without a representative, labelled, every group <em>not reported</em>; no fictitious data is attached to them.</td><td><code>FR-ADM-028, FR-SCH-023, FR-SCH-024, FR-MAP-005, FR-ADM-039</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Only administrators load schools. Operators, moderators and editors have no access; the Staff area shows them only their own sections. An administrator has no other role's powers by default, and other roles have none of the administrator's. <strong>Wording approved, DEC-189</strong> for an address opened directly.</td><td><code>FR-ADM-001, DEC-135, DEC-136</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> staff screens are desktop-first, one column at most 960 px wide; at 360 px the tables become stacked cards and nothing scrolls sideways.</td><td><code>NFR-043</code></td></tr>
+      <tr><td>—</td><td><em>Later:</em> no automated crawling of school data (Should); import of the official school list (Deferred).</td><td><code>FR-SCH-028, FR-SCH-012</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

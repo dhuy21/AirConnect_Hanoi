@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report moderation — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Desktop-first: report on the left, decision on the right from 768 px. */
+  .s-main { overflow-wrap: anywhere; }
+  .ab { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; border: 1px solid var(--line); background: var(--fill); padding: 8px 10px; font-size: 13px; margin: 8px 0 12px; }
+  .cols { display: grid; gap: 12px; }
+  @container dev (min-width: 768px) { .cols { grid-template-columns: 3fr 2fr; align-items: start; } }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; font-size: 13px; margin: 6px 0; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; margin: 6px 0; }
+  .photos .img { height: 80px; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .form textarea { display: block; width: 100%; height: 64px; font: inherit; }
+  .err { font-weight: 700; font-size: 13px; }
+  .done { border: 2px solid var(--ink); padding: 8px; }
+  .std { margin: 4px 0; padding-left: 18px; font-size: 13px; }
+  .note-q { border-left: 3px solid var(--line); background: var(--fill); padding: 4px 8px; margin: 4px 0; font-size: 13px; }
+  .stack > * + * { margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Report moderation</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="mod" data-shell="staff">Moderator</option>
+        <option value="modown" data-shell="staff">Moderator who represents the related school</option>
+        <option value="op" data-shell="staff">Operator</option>
+        <option value="ed" data-shell="staff">Editor</option>
+        <option value="adm" data-shell="staff">Administrator</option>
+      </select></label>
+    <label>Assignment
+      <select data-key="asg">
+        <option value="you">Taken by you</option>
+        <option value="un">Unassigned</option>
+        <option value="other">Taken by another moderator</option>
+      </select></label>
+    <label>Report and step
+      <select data-key="st">
+        <optgroup label="New report">
+          <option value="new">New report — checking</option>
+          <option value="newrej">Rejecting (reason box)</option>
+          <option value="newerr">Rejecting without a reason (error)</option>
+          <option value="newabuse">Raising an abuse case</option>
+          <option value="newabused">Abuse case raised</option>
+          <option value="newpub">Published</option>
+          <option value="newrejd">Rejected</option>
+        </optgroup>
+        <optgroup label="Flagged report">
+          <option value="flag">Flagged — deciding</option>
+          <option value="flagkeep">Keeping (reason box)</option>
+          <option value="flagunpub">Unpublishing (reason box)</option>
+          <option value="flagkept">Kept</option>
+          <option value="flagunpubd">Unpublished</option>
+        </optgroup>
+        <optgroup label="Published report, not flagged">
+          <option value="pub">Published — open</option>
+          <option value="pubunpub">Unpublishing (reason box)</option>
+          <option value="pubfeat">Featuring a 4th report</option>
+          <option value="pubfeatd">Featured</option>
+        </optgroup>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- No access -->
+  <div class="unavailable" data-when="role:op role:ed role:adm">
+    <h1>You do not have access to this page</h1>
+    <p>Moderating feedback reports belongs to moderators.</p>
+    <p data-when="role:op">Operators follow up published reports in <a data-to="report-follow-up">Report follow-up</a>.</p>
+    <p data-when="role:adm">Administrators have no moderator powers. To act as a moderator, grant yourself the role in <a data-to="account-administration">Account administration</a>; the change is logged.</p>
+    <p><a data-to="staff-area">Back to the Staff area</a> <i class="n">13</i></p>
+  </div>
+
+  <!-- Conflict of interest -->
+  <div class="unavailable" data-when="role:modown">
+    <h1>You cannot handle this report</h1>
+    <p>Its related school is the school you represent.</p>
+    <p><a data-to="work-queue">Back to the work queue</a> <i class="n">12</i></p>
+  </div>
+
+  <div data-when="role:mod">
+    <p class="small"><a data-to="work-queue">← Moderators' work queue</a></p>
+    <h1>
+      <span data-when="st:new st:newrej st:newerr st:newabuse st:newabused st:newpub st:newrejd">New report to moderate</span>
+      <span data-when="st:flag st:flagkeep st:flagunpub st:flagkept st:flagunpubd">Flagged report</span>
+      <span data-when="st:pub st:pubunpub st:pubfeat st:pubfeatd">Published report</span>
+      <i class="n">1</i></h1>
+
+    <!-- Assignment bar -->
+    <div class="ab" data-when="asg:you"><strong>Taken by you</strong> since 27 Nov 2026 <button class="btn" type="button">Release</button> <button class="btn" type="button">Reassign</button> <i class="n">2</i></div>
+    <div class="ab" data-when="asg:un"><span>Unassigned. Acting on this report takes it for you.</span> <button class="btn" type="button">Take</button> <i class="n">2</i></div>
+    <div class="ab" data-when="asg:other"><span>Taken by <strong>[Moderator name]</strong> since 26 Nov 2026. You can act only after it is reassigned.</span> <button class="btn" type="button">Reassign to me</button> <i class="n">2</i></div>
+
+    <div class="cols">
+      <!-- ===== The report as written ===== -->
+      <section class="box">
+        <p>
+          <span class="label" data-when="mode:on">Sample</span>
+          <span class="status" data-when="st:new st:newrej st:newerr st:newabuse st:newabused">⧗ Pending moderation</span>
+          <span class="status" data-when="st:flag st:flagkeep st:flagunpub st:pub st:pubunpub st:pubfeat st:pubfeatd st:flagkept">● Published · Unverified report</span>
+          <span class="status" data-when="st:newpub">● Published · Unverified report</span>
+          <span class="status" data-when="st:newrejd">✕ Rejected — closed</span>
+          <span class="status" data-when="st:flagunpubd">⊘ Unpublished — closed</span>
+          <span class="status" data-when="st:pubfeatd">★ Featured on the home</span>
+        </p>
+        <h2>[Report title] <i class="n">3</i></h2>
+        <dl class="kv">
+          <dt>Category</dt><dd>Pollution cause around a school · Waste burning</dd>
+          <dt>Ward / commune</dt><dd>Phường Ví Dụ</dd>
+          <dt>Related school</dt><dd><a data-to="school-page">Trường THCS Ví Dụ</a></dd>
+          <dt>Date observed</dt><dd>22 Nov 2026</dd>
+          <dt>Sent</dt><dd data-when="st:new st:newrej st:newerr st:newabuse st:newabused st:newpub st:newrejd">24 Nov 2026</dd><dd data-when="st:flag st:flagkeep st:flagunpub st:flagkept st:flagunpubd st:pub st:pubunpub st:pubfeat st:pubfeatd">8 Nov 2026</dd>
+          <dt data-when="st:flag st:flagkeep st:flagunpub st:flagkept st:flagunpubd st:pub st:pubunpub st:pubfeat st:pubfeatd">Published</dt><dd data-when="st:flag st:flagkeep st:flagunpub st:flagkept st:flagunpubd st:pub st:pubunpub st:pubfeat st:pubfeatd">10 Nov 2026 · follow-up: In progress</dd>
+          <dt>Submitter</dt><dd class="muted">Not shown to staff</dd>
+        </dl>
+        <p>[Description, shown exactly as written, in Vietnamese or English. Nobody edits it.]</p>
+        <h3>Photos (2 of up to 3) <i class="n">4</i></h3>
+        <div class="photos"><div class="img">Photo 1</div><div class="img">Photo 2</div></div>
+        <p class="small muted">Check each photo for faces, licence plates and names. A single photo cannot be removed: if one breaks the standards, reject the report; the submitter can send it again without that photo.</p>
+      </section>
+
+      <!-- ===== Decision ===== -->
+      <div class="stack">
+        <!-- Standards: shown while a decision is open -->
+        <section class="box" data-when="st:new st:newrej st:newerr st:newabuse st:flag st:flagkeep st:flagunpub st:pub st:pubunpub">
+          <h3>Check against the <a data-to="legal-pages">community standards</a> <i class="n">5</i></h3>
+          <ul class="std"><li>No personal data</li><li>No insults</li><li>No naming of individuals</li><li>No advertising</li><li>On topic</li><li>Not a duplicate</li></ul>
+        </section>
+
+        <!-- New report: publish or reject -->
+        <section class="box" data-when="st:new st:newrej st:newerr st:newabuse">
+          <h2>Decision <i class="n">6</i></h2>
+          <div data-when="st:new st:newabuse">
+            <div class="act"><button class="btn primary" type="button">Publish</button> <button class="btn" type="button">Reject…</button></div>
+            <p class="small muted">Publishing shows it as "Unverified report" with the follow-up status <em>received</em>, makes its photos public, tells the submitter and sends it to the operators.</p>
+          </div>
+          <div class="form" data-when="st:newrej st:newerr">
+            <p class="err" data-when="st:newerr">✕ Write the reason for rejecting this report.</p>
+            <label class="small">Reason (required) — sent to the submitter if they left an email or have an account
+              <textarea></textarea></label>
+            <div class="act"><button class="btn primary" type="button">Reject the report</button> <button class="btn" type="button">Cancel</button></div>
+            <p class="small muted">The report is closed. The submitter can send it again as a new report.</p>
+          </div>
+        </section>
+
+        <!-- Flagged: keep or unpublish -->
+        <section class="box" data-when="st:flag st:flagkeep st:flagunpub">
+          <h2>3 open flags <i class="n">7</i></h2>
+          <p class="small">Standards named by the readers who flagged it: No insults (2) · No personal data (1)</p>
+          <p class="small muted">Who flagged is not shown. One decision covers every open flag; the readers who flagged are not told.</p>
+          <div class="act" data-when="st:flag"><button class="btn" type="button">Keep…</button> <button class="btn" type="button">Unpublish…</button></div>
+          <div class="form" data-when="st:flagkeep">
+            <label class="small">Reason for keeping (required) <textarea></textarea></label>
+            <div class="act"><button class="btn primary" type="button">Keep the report</button> <button class="btn" type="button">Cancel</button></div>
+          </div>
+          <div class="form" data-when="st:flagunpub">
+            <label class="small">Reason for unpublishing (required) <textarea></textarea></label>
+            <p class="small">Unpublishing hides the report, closes it for good and removes it from the home highlights. It cannot be undone.</p>
+            <div class="act"><button class="btn primary" type="button">Unpublish the report</button> <button class="btn" type="button">Cancel</button></div>
+          </div>
+        </section>
+
+        <!-- Published, not flagged -->
+        <section class="box" data-when="st:pub st:pubunpub">
+          <h2>Unpublish <i class="n">8</i></h2>
+          <div class="act" data-when="st:pub"><button class="btn" type="button">Unpublish…</button></div>
+          <div class="form" data-when="st:pubunpub">
+            <label class="small">Reason for unpublishing (required) <textarea></textarea></label>
+            <p class="small">Unpublishing hides the report, closes it for good and removes it from the home highlights. It cannot be undone.</p>
+            <div class="act"><button class="btn primary" type="button">Unpublish the report</button> <button class="btn" type="button">Cancel</button></div>
+          </div>
+        </section>
+
+        <!-- Featuring -->
+        <section class="box" data-when="st:flag st:pub st:pubfeat st:pubfeatd st:flagkept st:newpub">
+          <h2>Home highlights <i class="n">9</i></h2>
+          <p class="small" data-when="st:flag st:pub st:flagkept st:newpub">Not featured · 3 of 3 places used.</p>
+          <div class="act" data-when="st:flag st:pub st:flagkept st:newpub"><button class="btn" type="button">Feature on the home</button></div>
+          <div data-when="st:pubfeat">
+            <p class="warn">Three reports are already featured. Featuring this one removes the oldest: <strong>[Report title]</strong>, featured 2 Oct 2026.</p>
+            <div class="act"><button class="btn primary" type="button">Feature and remove the oldest</button> <button class="btn" type="button">Cancel</button></div>
+          </div>
+          <div data-when="st:pubfeatd">
+            <p><span class="status done">★ Featured</span> <span class="small">since 28 Nov 2026</span></p>
+            <div class="act"><button class="btn" type="button">Remove from the highlights</button></div>
+          </div>
+        </section>
+
+        <!-- Abuse case -->
+        <section class="box" data-when="st:new st:newabuse st:newabused st:flag st:pub">
+          <h2>Abuse by the submitter <i class="n">10</i></h2>
+          <div data-when="st:new st:flag st:pub">
+            <p class="small">If the report suggests abuse by the person who sent it, raise a case to the administrators.</p>
+            <div class="act"><button class="btn" type="button">Raise an abuse case…</button></div>
+          </div>
+          <div class="form" data-when="st:newabuse">
+            <label class="small">Reason (required) <textarea></textarea></label>
+            <p class="small">Administrators may then see the account behind this report, only to handle the case; each viewing is logged. You still publish or reject the report.</p>
+            <div class="act"><button class="btn primary" type="button">Send to the administrators</button> <button class="btn" type="button">Cancel</button></div>
+          </div>
+          <div data-when="st:newabused">
+            <p><span class="status">↑ Abuse case raised</span> <span class="small">28 Nov 2026 · in the administrators' queue</span></p>
+            <p class="note-q">Your reason: [reason]</p>
+            <p class="small">Now publish or reject the report.</p>
+            <div class="act"><button class="btn primary" type="button">Publish</button> <button class="btn" type="button">Reject…</button></div>
+          </div>
+        </section>
+
+        <!-- Outcomes -->
+        <section class="done" data-when="st:newpub">
+          <p><strong>✓ Published</strong> 28 Nov 2026 as "Unverified report", follow-up status <em>received</em>. <i class="n">11</i></p>
+          <p class="small">The submitter has been told; the report is in the operators' queue. It has left your queue.</p>
+          <p><a data-to="feedback-report-page">View the public page</a> · <a data-to="work-queue">Back to the queue</a></p>
+        </section>
+        <section class="done" data-when="st:newrejd">
+          <p><strong>✕ Rejected</strong> 28 Nov 2026 — the report is closed. <i class="n">11</i></p>
+          <p class="note-q">Reason: [reason]</p>
+          <p class="small">The reason has been sent to the submitter, if they left an email or have an account. It has left your queue.</p>
+          <p><a data-to="work-queue">Back to the queue</a></p>
+        </section>
+        <section class="done" data-when="st:flagkept">
+          <p><strong>✓ Kept</strong> 28 Nov 2026 — decision recorded for 3 flags. <i class="n">11</i></p>
+          <p class="note-q">Reason: [reason]</p>
+          <p class="small">The readers who flagged are not told. It has left your queue.</p>
+        </section>
+        <section class="done" data-when="st:flagunpubd">
+          <p><strong>⊘ Unpublished</strong> 28 Nov 2026 — closed for good. <i class="n">11</i></p>
+          <p class="note-q">Reason: [reason]</p>
+          <p class="small">Removed from the home highlights; pending connection requests on it are cancelled. The submitter and the readers who flagged are not told.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>One screen for the three moderator cases: a new report to publish or reject, a flagged report (one item collecting its open flags), and a published report to unpublish or feature. These duties belong to moderators only. <strong>Approved layout (DEC-189):</strong> report on the left, decision on the right from 768 px; one column at 360 px (desktop-first, not optimised for phones).</td><td><code>FR-ADM-008, FR-FBK-008, FR-ADM-009, FR-ADM-053, FR-HOME-020, DEC-135, DEC-136</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Assignment: acting on an unassigned item takes it; an item taken by another moderator can be acted on only after it is reassigned (all decision buttons are refused until then); release and reassign go to holders of the role.</td><td><code>FR-ADM-003, FR-ADM-051, DEC-152</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>The report as written: title, category and pollution-cause type, ward / commune, optional related school and date observed, description in Vietnamese or English. Nobody edits a report's text. The account that sent it is never shown to staff. Demonstrator mode: reports are fictitious samples labelled "Sample", naming no real school, or live-demonstration data labelled "Live demonstration — Sample".</td><td><code>FR-FBK-003, FR-FBK-007, FR-ADM-010, FR-FBK-033, FR-FBK-031, FR-ADM-036</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Photos (up to 3) checked for faces, licence plates and names; a single photo cannot be removed, the report is rejected and sent again without it.</td><td><code>FR-FBK-006, FR-FBK-003, DEC-185</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>The six community standards, linking to the community standards page. <strong>Approved layout (DEC-189):</strong> a reminder list, not a checklist that is stored.</td><td><code>FR-FBK-008</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Publish, or reject with a required reason. Publishing sets "Unverified report" and <em>received</em>, makes photos public, notifies the submitter and creates the operators' item; rejecting closes the report and sends the reason to a submitter who left an email or has an account; they may send it again as a new, prefilled report. Error state when the reason is missing.</td><td><code>FR-FBK-008, FR-FBK-009, FR-FBK-020, FR-FBK-010, FR-ADM-010, FR-ADM-012, FR-NOTIF-025, FR-NOTIF-027, FR-NOTIF-035</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Flagged report: one decision for all open flags — keep or unpublish — with a required reason in both cases; the standards named by flaggers are shown, never who flagged; flaggers are not told. <strong>Approved layout (DEC-189):</strong> standards grouped with a count.</td><td><code>FR-ADM-009, FR-FBK-030, DEC-163, DEC-145</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>A published report that is not flagged can be unpublished, with a required reason. Unpublishing is final: closed for good, out of the highlights, connection requests cancelled; the submitter is not told.</td><td><code>FR-ADM-053, FR-ADM-012, FR-ADM-014, DEC-168, DEC-163, DEC-183</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Feature a published report in the home highlights (up to three), or remove it; featuring a fourth removes the oldest, after a warning. The submitter with an account is told in the list. <strong>Approved layout (DEC-189):</strong> the warning naming the report that will be removed.</td><td><code>FR-HOME-020, FR-ADM-014, FR-NOTIF-027</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Raise an abuse case with a required reason: it becomes an item in the administrators' queue; only administrators may then see the account behind the report, each viewing logged. The report must still be published or rejected.</td><td><code>FR-FBK-033, FR-NOTIF-035, DEC-185</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>Each decision is logged without the report's text, and the item leaves the queue (report to moderate: published or rejected; flagged report: decision on its flags).</td><td><code>FR-ADM-040, FR-ADM-002, DEC-157</code></td></tr>
+      <tr><td><i class="n">12</i></td><td>A moderator who represents the report's related school does not handle it (not in their queue, not notified; refused if opened by address). <strong>Wording approved, DEC-189.</strong></td><td><code>FR-ADM-052, NFR-019</code></td></tr>
+      <tr><td><i class="n">13</i></td><td>Operators, editors and administrators have no access; administrators grant themselves the moderator role (logged) if needed. <strong>Wording approved, DEC-189.</strong></td><td><code>DEC-135, DEC-136, FR-ACC-033</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

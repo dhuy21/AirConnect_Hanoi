@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article editor — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl, fieldset.field > legend { display: block; font-weight: 600; margin-bottom: 2px; padding: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  .field input[type=text], .field input[type=date], .field select, .field textarea { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field textarea { min-height: 72px; }
+  .field:has(.err:not([hidden])) :is(input[type=text], textarea, select) { border-width: 3px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .err-summary h2 { font-size: 15px; margin: 0; }
+  .err-summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .confirm { border: 2px dashed var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; margin: 3px 0; }
+  .rowc { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .editor { border: 1px solid var(--ink); }
+  .editor .tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-bottom: 1px solid var(--line); background: var(--fill); }
+  .editor .area { min-height: 140px; padding: 8px; }
+  .editor .ill { height: 60px; margin: 8px 0; }
+  .refs { list-style: none; margin: 0 0 6px; padding: 0; }
+  .refs li { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .refs input { flex: 1; min-width: 0; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  ul.tight { margin: 4px 0 8px; padding-left: 18px; }
+
+  /* Tables that become stacked cards on phones. */
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--soft); }
+  .tbl th { font-size: 12px; color: var(--muted); }
+  @container dev (max-width: 767px) {
+    .tbl thead { display: none; }
+    .tbl tr { display: block; border-top: 1px solid var(--line); padding: 6px 0; }
+    .tbl td { display: block; border: 0; padding: 2px 0; }
+    .tbl td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: 12px; }
+  }
+
+  /* Layout: one column on phones; from 768 px the content on the left and
+     the status, labels and actions panel on the right. */
+  .ed { display: grid; gap: 12px; }
+  .ed-side { display: grid; gap: 12px; align-content: start; }
+  @container dev (min-width: 768px) { .ed { grid-template-columns: 2fr 1fr; align-items: start; } }
+  .head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .art h2 { font-size: 18px; }
+  .review-old { border-left: 3px solid var(--line); background: var(--fill); padding: 4px 8px; margin: 4px 0; font-size: 13px; }
+
+  /* Review tooling only: a combination of switches that cannot happen. */
+  .wf-na { border: 2px dashed var(--note); color: var(--note); padding: 10px 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Article editor</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="editor" data-shell="staff">Editor</option>
+        <option value="admin" data-shell="staff">Administrator (no editor role)</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+      </select></label>
+    <label>View
+      <select data-key="view">
+        <option value="list">Article list</option>
+        <option value="empty">Article list — no article yet</option>
+        <option value="new">New article</option>
+        <option value="errors">New article — validation errors</option>
+        <option value="draft">Draft saved</option>
+        <option value="published">Published</option>
+        <option value="editpub">Editing a published article</option>
+        <option value="saved">Published article — changes saved</option>
+        <option value="versions">Versions</option>
+        <option value="unpub">Unpublished</option>
+        <option value="review">Representative's article — review</option>
+        <option value="rchanges">Review — changes requested</option>
+        <option value="rreject">Review — rejected</option>
+        <option value="rapprove">Review — approved and published</option>
+        <option value="rown">Representative's article — school you represent</option>
+        <option value="adel">Delete — confirmation (administrator)</option>
+        <option value="adeleted">Deleted (administrator)</option>
+      </select></label>
+    <label>Health label
+      <select data-key="label">
+        <option value="draft">Health-related — draft label</option>
+        <option value="reviewed">Health-related — expert-reviewed</option>
+        <option value="none">Not health-related</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- No access: moderators and operators -->
+  <div class="unavailable" data-when="role:moderator role:operator">
+    <h1>You don't have access to this page</h1>
+    <p>The article editor is for editors. <i class="n">1</i></p>
+    <p><a data-to="staff-area">Back to the Staff area</a></p>
+  </div>
+
+  <!-- Administrator on editing or review views -->
+  <div class="unavailable" data-when="role:admin view:new view:errors view:editpub view:review view:rchanges view:rreject view:rapprove view:rown">
+    <h1>Only editors write, edit and review articles</h1>
+    <p>Administrators can read articles and their versions, and delete an article. To act as an editor, grant yourself the editor role in <a data-to="account-administration">Account administration</a>; the change is logged. <i class="n">13</i></p>
+    <p><a class="btn" data-to="article-editor">Back to the article list</a></p>
+  </div>
+
+  <div class="wf-na" data-when="role:editor view:adel view:adeleted">Review note: deleting an article is done by an administrator; switch the viewer to "Administrator".</div>
+
+  <div data-when="role:editor role:admin">
+    <p class="small"><a data-to="staff-area">← Staff area</a> · <span data-when="role:editor">Editors</span><span data-when="role:admin">Administrators</span></p>
+
+    <!-- ============ LIST ============ -->
+    <div data-when="view:list view:empty">
+      <div class="head">
+        <h1>Handbook articles <i class="n">2</i></h1>
+        <a class="btn primary" data-when="role:editor" data-to="article-editor">New article</a>
+      </div>
+      <p class="small" data-when="role:editor">Representatives' articles to review are in the <a data-to="work-queue">editors' work queue</a>. <i class="n">10</i></p>
+      <p class="small muted" data-when="role:admin">Read-only: administrators can open an article and its versions, and delete it. <i class="n">13</i></p>
+
+      <p class="muted" data-when="view:empty">No article yet.<span data-when="role:editor"> Start with "New article".</span></p>
+
+      <table class="tbl" data-when="view:list">
+        <thead><tr><th>Title</th><th>Type</th><th>State</th><th>Labels</th><th>Last updated</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td data-l="Title"><a data-to="article-editor">Protecting children with asthma on high-pollution days</a></td>
+            <td data-l="Type">FAQ</td>
+            <td data-l="State"><span class="status done">● Published</span></td>
+            <td data-l="Labels"><span class="label">Draft — not yet reviewed by experts</span></td>
+            <td data-l="Last updated">24/11/2026</td>
+            <td><a data-to="article-editor" data-when="role:editor">Edit</a><a data-to="article-editor" data-when="role:admin">View</a></td>
+          </tr>
+          <tr>
+            <td data-l="Title"><a data-to="article-editor">Checking classroom air purifiers each month</a></td>
+            <td data-l="Type">Checklist</td>
+            <td data-l="State"><span class="status">○ Draft</span></td>
+            <td data-l="Labels">—</td>
+            <td data-l="Last updated">22/11/2026</td>
+            <td><a data-to="article-editor" data-when="role:editor">Edit</a><a data-to="article-editor" data-when="role:admin">View</a></td>
+          </tr>
+          <tr>
+            <td data-l="Title"><a data-to="article-editor">Checking indoor air before morning exercise</a></td>
+            <td data-l="Type">Checklist · credited to Trường THCS Ví Dụ</td>
+            <td data-l="State"><span class="status done">● Published</span></td>
+            <td data-l="Labels">—</td>
+            <td data-l="Last updated">20/11/2026</td>
+            <td><a data-to="article-editor" data-when="role:editor">Edit</a><a data-to="article-editor" data-when="role:admin">View</a></td>
+          </tr>
+          <tr>
+            <td data-l="Title"><a data-to="article-editor">Summary of the Ministry of Health advice on air pollution (Dec 2025)</a></td>
+            <td data-l="Type">Policy summary</td>
+            <td data-l="State"><span class="status none">⊘ Unpublished</span></td>
+            <td data-l="Labels"><span class="small">Reviewed by [Expert name]</span></td>
+            <td data-l="Last updated">05/11/2026</td>
+            <td><a data-to="article-editor" data-when="role:editor">Edit</a><a data-to="article-editor" data-when="role:admin">View</a></td>
+          </tr>
+          <tr data-when="mode:on">
+            <td data-l="Title"><a data-to="article-editor">How a primary school organised indoor break time</a></td>
+            <td data-l="Type">Implementation guide</td>
+            <td data-l="State"><span class="status done">● Published</span></td>
+            <td data-l="Labels"><span class="label">Sample</span></td>
+            <td data-l="Last updated">18/11/2026</td>
+            <td><a data-to="article-editor" data-when="role:editor">Edit</a><a data-to="article-editor" data-when="role:admin">View</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small muted" data-when="view:list">Most recently updated first. <i class="n">14</i></p>
+    </div>
+
+    <!-- ============ EDITOR: new, errors, draft, edit published ============ -->
+    <div data-when="role:editor view:new | role:editor view:errors | role:editor view:draft | role:editor view:editpub | role:editor view:saved">
+      <p class="small"><a data-to="article-editor">← All articles</a></p>
+      <h1><span data-when="view:new view:errors">New article</span><span data-when="view:draft view:editpub view:saved">Edit article</span> <i class="n">3</i></h1>
+
+      <div class="ok" role="status" data-when="view:draft">Draft saved at 10:42, 24/11/2026. It is not public. <i class="n">7</i></div>
+      <div class="ok" role="status" data-when="view:saved">
+        <p><strong>Changes saved.</strong> The article stays published; the previous text is kept as a version. <i class="n">8</i></p>
+        <p data-when="label:draft label:reviewed">The label "Draft — not yet reviewed by experts" is shown again until an administrator records a new expert review. <i class="n">5</i></p>
+      </div>
+      <div class="warn" data-when="view:editpub label:reviewed">Saving changes brings back the label "Draft — not yet reviewed by experts" and clears the recorded expert review. <i class="n">5</i></div>
+
+      <div class="err-summary" role="alert" data-when="view:errors">
+        <h2>There is a problem <i class="n">15</i></h2>
+        <ul>
+          <li><a href="#">Enter a title</a></li>
+          <li><a href="#">Choose the type of article</a></li>
+          <li><a href="#">Choose the credit</a></li>
+        </ul>
+      </div>
+
+      <div class="ed">
+        <form onsubmit="return false">
+          <label class="field">
+            <span class="lbl">Title</span>
+            <span class="err" data-when="view:errors">Enter a title</span>
+            <input type="text" data-when="view:new view:errors">
+            <input type="text" value="Protecting children with asthma on high-pollution days" data-when="view:draft view:editpub view:saved">
+          </label>
+
+          <label class="field">
+            <span class="lbl">Summary</span>
+            <span class="hint">A few sentences shown above the article.</span>
+            <textarea data-when="view:new"></textarea>
+            <textarea data-when="view:errors view:draft view:editpub view:saved">[Summary]</textarea>
+          </label>
+
+          <fieldset class="field">
+            <legend>Type of article</legend>
+            <span class="err" data-when="view:errors">Choose the type of article</span>
+            <div class="rowc">
+              <label class="choice"><input type="radio" name="t"> Implementation guide</label>
+              <label class="choice"><input type="radio" name="t"> Research summary</label>
+              <label class="choice"><input type="radio" name="t"> Policy summary</label>
+              <label class="choice"><input type="radio" name="t" data-when="view:new view:errors"><input type="radio" name="t2" checked data-when="view:draft view:editpub view:saved"> FAQ</label>
+              <label class="choice"><input type="radio" name="t"> Checklist</label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Related solution groups (optional)</legend>
+            <div class="rowc">
+              <label class="choice"><input type="checkbox" data-when="view:new view:errors"><input type="checkbox" checked data-when="view:draft view:editpub view:saved"> 1. Pollution-level response scenario</label>
+              <label class="choice"><input type="checkbox"> 2. Adapted facilities</label>
+              <label class="choice"><input type="checkbox"> 3. Air-quality monitoring</label>
+              <label class="choice"><input type="checkbox"> 4. Periodic respiratory check-ups</label>
+              <label class="choice"><input type="checkbox"> 5. Mask-use guidance</label>
+              <label class="choice"><input type="checkbox"> 6. ENT-hygiene guidance</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <span class="lbl">Body</span>
+            <span class="hint">Text with illustrations. Images: JPEG, PNG or WebP up to 5 MB; location data is removed; each image needs a description.</span>
+            <div class="editor">
+              <div class="tools"><button class="btn" type="button">Heading</button><button class="btn" type="button">List</button><button class="btn" type="button">Link</button><button class="btn" type="button">Add image</button></div>
+              <div class="area" role="textbox" aria-multiline="true" tabindex="0">
+                <p class="muted" data-when="view:new view:errors">[Article text]</p>
+                <div data-when="view:draft view:editpub view:saved"><p>[Article text]</p><div class="ill img">Illustration — with its description</div><p>[Article text]</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="lbl">References</span>
+            <ul class="refs">
+              <li><input type="text" aria-label="Reference 1" value="[Reference]"><button class="btn" type="button">Remove</button></li>
+            </ul>
+            <button class="btn" type="button">Add a reference</button>
+          </div>
+
+          <fieldset class="field">
+            <legend>Credit <i class="n">4</i></legend>
+            <span class="err" data-when="view:errors">Choose the credit</span>
+            <label class="choice"><input type="radio" name="c" data-when="view:new view:errors"><input type="radio" name="c2" checked data-when="view:draft view:editpub view:saved"> Editorial team</label>
+            <label class="choice"><input type="radio" name="c"> <span style="white-space:nowrap">A school:</span> <select aria-label="School"><option>Choose a school…</option><option>Trường Tiểu học Ví Dụ</option></select></label>
+            <label class="choice"><input type="radio" name="c"> <span style="white-space:nowrap">Source organisation:</span> <input type="text" aria-label="Source organisation" size="14"></label>
+          </fieldset>
+
+          <label class="field">
+            <span class="lbl">Consent of a named person (optional)</span>
+            <span class="hint">Only when the credit or the article names a person: who agreed, when and how.</span>
+            <input type="text">
+          </label>
+
+          <fieldset class="field">
+            <legend>Health <i class="n">5</i></legend>
+            <label class="choice"><input type="checkbox" data-when="label:none"><input type="checkbox" checked data-when="label:draft label:reviewed"> This article is health-related</label>
+            <span class="hint">A health-related article is shown with the label "Draft — not yet reviewed by experts" until an administrator records an expert review.</span>
+          </fieldset>
+
+          <fieldset class="field" data-when="mode:on">
+            <legend>Demonstrator <i class="n">16</i></legend>
+            <label class="choice"><input type="checkbox"> Sample — a fictitious example</label>
+            <span class="hint">Research and policy summaries are shown with the label "Draft — not yet reviewed by experts".</span>
+          </fieldset>
+        </form>
+
+        <aside class="ed-side">
+          <section class="box">
+            <h2>Status</h2>
+            <p data-when="view:new view:errors"><span class="status none">– Not saved</span></p>
+            <p data-when="view:draft"><span class="status">○ Draft</span></p>
+            <p data-when="view:editpub view:saved"><span class="status done">● Published</span><br><span class="small">First published 12/11/2026 · last updated <span data-when="view:editpub">20/11/2026</span><span data-when="view:saved">24/11/2026</span></span></p>
+            <p data-when="label:draft | view:saved label:reviewed"><span class="label">Draft — not yet reviewed by experts</span></p>
+            <p class="small" data-when="label:reviewed view:editpub">Reviewed by [Expert name], [qualification], on 20/11/2026.</p>
+            <p class="small" data-when="view:draft view:editpub view:saved"><a data-to="article-editor">Versions (3)</a> <i class="n">8</i></p>
+          </section>
+          <section class="box">
+            <h2>Actions</h2>
+            <p class="small">Before publishing, check: no personal data (faces, names, health details) without consent; nothing contradicts the Hanoi directives' thresholds; any air-quality value names its index; nothing presents the platform as official. <i class="n">6</i></p>
+            <div class="actions" data-when="view:new view:errors view:draft">
+              <button class="btn" type="button">Save draft</button>
+              <button class="btn primary" type="button">Publish</button>
+            </div>
+            <div class="actions" data-when="view:editpub view:saved">
+              <button class="btn primary" type="button">Save changes</button>
+              <button class="btn" type="button">Unpublish</button> <i class="n">9</i>
+            </div>
+            <p class="small muted">Publishing needs no second review. <i class="n">7</i></p>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ============ READ VIEW: published / unpublished (editor) and read-only (administrator) ============ -->
+    <div data-when="view:published view:unpub | role:admin view:draft | role:admin view:saved">
+      <p class="small"><a data-to="article-editor">← All articles</a></p>
+      <div class="ok" role="status" data-when="role:editor view:published">Published on 24/11/2026. <a data-to="article-page">View the public page</a> <i class="n">7</i></div>
+      <div class="ok" role="status" data-when="role:editor view:unpub">Unpublished. The article is hidden and kept; you can publish it again. <i class="n">9</i></div>
+      <div class="ed">
+        <article class="box art">
+          <p class="small muted">FAQ · Related groups: 1. Pollution-level response scenario · Credit: Editorial team</p>
+          <h2>Protecting children with asthma on high-pollution days</h2>
+          <p>[Summary]</p>
+          <div class="img" style="height:90px">Body text with illustrations</div>
+          <p class="small" style="margin-top:8px">References: [Reference]</p>
+        </article>
+        <aside class="ed-side">
+          <section class="box">
+            <h2>Status</h2>
+            <p data-when="view:published view:saved"><span class="status done">● Published</span><br><span class="small">First published 12/11/2026 · last updated 24/11/2026</span></p>
+            <p data-when="view:unpub"><span class="status none">⊘ Unpublished</span><br><span class="small">Unpublished 25/11/2026</span></p>
+            <p data-when="view:draft"><span class="status">○ Draft</span></p>
+            <p data-when="label:draft"><span class="label">Draft — not yet reviewed by experts</span></p>
+            <p class="small" data-when="label:reviewed">Reviewed by [Expert name], [qualification], on 20/11/2026.</p>
+            <p class="small"><a data-to="article-editor">Versions (3)</a> <i class="n">8</i></p>
+          </section>
+          <section class="box" data-when="role:editor">
+            <h2>Actions</h2>
+            <div class="actions" data-when="view:published">
+              <a class="btn primary" data-to="article-editor">Edit</a>
+              <button class="btn" type="button">Unpublish</button>
+            </div>
+            <div class="actions" data-when="view:unpub">
+              <button class="btn primary" type="button">Publish again</button>
+            </div>
+            <p class="small muted">Only an administrator can delete an article. <i class="n">9</i></p>
+          </section>
+          <section class="box" data-when="role:admin">
+            <h2>Administrator</h2>
+            <p class="small" data-when="label:draft"><a data-to="expert-review">Record an expert review</a> <i class="n">5</i></p>
+            <button class="btn" type="button">Delete this article…</button> <i class="n">13</i>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ============ VERSIONS ============ -->
+    <div data-when="view:versions">
+      <p class="small"><a data-to="article-editor">← Protecting children with asthma on high-pollution days</a></p>
+      <h1>Versions <i class="n">8</i></h1>
+      <p class="small muted">Previous versions are read-only. <span data-when="role:admin">Administrators read them.</span></p>
+      <table class="tbl">
+        <thead><tr><th>Saved</th><th>By</th><th>Label at the time</th><th></th></tr></thead>
+        <tbody>
+          <tr><td data-l="Saved">24/11/2026 10:42 · current</td><td data-l="By">[Editor display name]</td><td data-l="Label at the time"><span data-when="label:draft label:none">Draft — not yet reviewed by experts</span><span data-when="label:reviewed">Reviewed by [Expert name], 20/11/2026</span></td><td><a data-to="article-editor">View</a></td></tr>
+          <tr><td data-l="Saved">20/11/2026 16:05</td><td data-l="By">[Editor display name]</td><td data-l="Label at the time">Reviewed by [Expert name], 20/11/2026</td><td><a data-to="article-editor">View</a></td></tr>
+          <tr><td data-l="Saved">12/11/2026 09:30</td><td data-l="By">[Editor display name]</td><td data-l="Label at the time">Draft — not yet reviewed by experts</td><td><a data-to="article-editor">View</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============ REVIEW OF A REPRESENTATIVE'S ARTICLE ============ -->
+    <div data-when="role:editor view:review | role:editor view:rchanges | role:editor view:rreject | role:editor view:rapprove">
+      <p class="small"><a data-to="work-queue">← Editors' work queue</a></p>
+      <h1>Representative's article — review <i class="n">10</i></h1>
+      <p class="muted">From Trường THCS Ví Dụ · submitted by the school's representative · sent 22/11/2026 · resent once</p>
+      <p class="small">Queue item: taken by you · <a href="#">Release</a> <i class="n">12</i></p>
+      <p data-when="mode:on"><span class="label">Live demonstration — Sample</span> <i class="n">16</i></p>
+
+      <div class="ok" role="status" data-when="view:rapprove"><strong>Approved and published</strong>, credited to Trường THCS Ví Dụ. The representative is told in the notification list; the review shows "Editor". The item has left the queue. <a data-to="article-page">View the public page</a></div>
+      <div class="ok" role="status" data-when="view:rchanges"><strong>Changes requested.</strong> The representative is told in the list and by email, with your reason; the reviewer shows as "Editor". The article comes back to the queue when resent.</div>
+      <div class="ok" role="status" data-when="view:rreject"><strong>Rejected.</strong> The representative is told in the list and by email, with your reason. They can edit and resend it within 30 days; then it is deleted.</div>
+
+      <div class="ed">
+        <article class="box art">
+          <p class="small muted">Checklist · Related groups: 3. Air-quality monitoring · Credit: Trường THCS Ví Dụ</p>
+          <h2>Checking indoor air before morning exercise</h2>
+          <p>[Summary]</p>
+          <div class="img" style="height:90px">Body text with illustrations</div>
+          <p class="small" style="margin-top:8px">References: [Reference]</p>
+          <p class="small muted">Editors review the article as sent; they do not edit it. To have it changed, request changes.</p>
+        </article>
+        <aside class="ed-side">
+          <section class="box">
+            <h2>Earlier reviews</h2>
+            <div class="review-old"><p class="small"><span class="status">↺ Changes requested</span> · [Editor display name] · 20/11/2026</p><p class="small">[Reason written by the editor]</p></div>
+          </section>
+          <form class="box" onsubmit="return false" data-when="view:review">
+            <h2>Decision <i class="n">11</i></h2>
+            <fieldset class="field">
+              <legend>Health</legend>
+              <label class="choice"><input type="checkbox" data-when="label:none"><input type="checkbox" checked data-when="label:draft label:reviewed"> This article is health-related</label>
+              <span class="hint">If approved, it is published with "Draft — not yet reviewed by experts".</span>
+            </fieldset>
+            <fieldset class="field">
+              <legend>Outcome</legend>
+              <label class="choice"><input type="radio" name="d"> Approve and publish</label>
+              <label class="choice"><input type="radio" name="d"> Request changes</label>
+              <label class="choice"><input type="radio" name="d"> Reject</label>
+            </fieldset>
+            <label class="field">
+              <span class="lbl">Reason</span>
+              <span class="hint">Required to request changes or reject. The representative sees it.</span>
+              <textarea></textarea>
+            </label>
+            <button class="btn primary" type="submit">Record the decision</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Conflict of interest -->
+    <div class="unavailable" data-when="role:editor view:rown">
+      <h1>You can't review this article</h1>
+      <p>It comes from the school you represent, so it is not in your queue. Another editor reviews it. <i class="n">11</i></p>
+      <p><a class="btn" data-to="work-queue">Back to the work queue</a></p>
+    </div>
+
+    <!-- ============ ADMINISTRATOR: delete ============ -->
+    <div data-when="role:admin view:adel view:adeleted" style="max-width:640px">
+      <p class="small"><a data-to="article-editor">← All articles</a></p>
+      <div class="confirm" data-when="view:adel">
+        <h2>Delete "Summary of the Ministry of Health advice on air pollution (Dec 2025)"? <i class="n">13</i></h2>
+        <p>The article and its versions are removed for good. Its address will show "This content is no longer available". This is recorded in the audit log.</p>
+        <p class="small muted">Unpublishing (by an editor) hides an article and keeps it; deleting is for cases such as a take-down request.</p>
+        <div class="actions"><button class="btn primary" type="button">Yes, delete it</button> <a class="btn" data-to="article-editor">Cancel</a></div>
+      </div>
+      <div class="ok" role="status" data-when="view:adeleted">The article has been deleted. <a data-to="article-editor">Back to the article list</a></div>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Reached from the editors' section of the Staff area. Only editors write, publish and review articles; another staff role opening the address is refused (checked on the server). <strong>Approved layout (DEC-189):</strong> the wording of the refusal, shared by the staff screens.</td><td><code>FR-ADM-001, FR-HBK-006, FR-ADM-016, DEC-135, DEC-136, NFR-019</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>The editors' articles with type, state (text and symbol: ● Published, ○ Draft, ⊘ Unpublished), labels and last update. A representative's article stays credited to its school. All titles are fictional.</td><td><code>FR-HBK-006, FR-HBK-010, NFR-042</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>The fields of an article page: title, summary, body with illustrations, type (the fixed list of five), related solution groups (optional), references, credit. Published and last-updated dates are set by the system. Images: JPEG, PNG or WebP up to 5 MB, metadata removed, a description for the alternative text. Length limits are set in development.</td><td><code>FR-HBK-003, FR-HBK-001, FR-HBK-002, FR-ADM-031, NFR-023, NFR-008, NFR-042, DEC-188</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Credit: "Editorial team", a school's name or the source organisation. A person's name appears only with their consent, which the editor notes on the article as text.</td><td><code>FR-HBK-009, DEC-162</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>The editor marks a health-related article; it carries "Draft — not yet reviewed by experts" until an administrator records an expert review (Expert review screen); then the expert's name, qualification and date are shown. Any later edit brings the label back and clears the recorded expert details; the editor is warned before saving.</td><td><code>FR-HBK-013, FR-ADM-017, DEC-162, DEC-168</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>The editor's checks before publishing: personal data, Hanoi directives' thresholds, index named, not presented as official. <strong>Approved layout (DEC-189):</strong> a one-line reminder next to the buttons, not a checklist the system enforces.</td><td><code>FR-HBK-011, FR-HBK-015</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Save as a draft (not public), then publish; an editor's own article is published without a second review. Logged in the audit log.</td><td><code>FR-HBK-006, DEC-066, FR-ADM-040</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Editing a published article keeps it published and adds a version. Versions are read-only, with date, editor and the label at the time; editors see them, administrators read them. No restore action.</td><td><code>FR-HBK-006, FR-ADM-016, DEC-162</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Unpublishing hides the article and keeps it; an editor can publish it again. Only an administrator deletes an article.</td><td><code>FR-HBK-006, FR-ADM-020, DEC-168</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>A representative's article is opened from the editors' work queue. It is shown as sent, credited to the school, "submitted by the school's representative" (no account shown), with the earlier reviews. Editors do not edit it; they request changes. In demonstrator mode it exists only in a live demonstration.</td><td><code>FR-HBK-007, FR-NOTIF-035, FR-ACC-028, FR-ACC-037, FR-SUB-026, DEC-185</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>Decision: approve (publishes it, credited to the school), request changes or reject; a reason is required for the last two. The editor may mark it health-related. Each review records the editor and the date; the representative is notified (approved: list; changes requested and rejected: list and email) and sees "Editor". A rejected article can be resent within 30 days. An editor who represents the school never gets the item. Logged.</td><td><code>FR-HBK-007, FR-SUB-025, FR-SUB-029, FR-NOTIF-016, FR-NOTIF-017, FR-ADM-043, FR-ADM-005, FR-ADM-040, NFR-012, DEC-160, DEC-162</code></td></tr>
+      <tr><td><i class="n">12</i></td><td>The item shows who handles it; acting on an unassigned item takes it; a holder of the role can release it.</td><td><code>FR-ADM-003, FR-ADM-051</code></td></tr>
+      <tr><td><i class="n">13</i></td><td>Administrators have no editor powers. They read articles and their versions, and delete a published or unpublished article (for example after a take-down request), with a confirmation; the deletion is logged. <strong>Approved layout (DEC-189):</strong> this read-only view and the delete action sit in the Article editor, since no other screen holds them.</td><td><code>FR-ADM-020, FR-ADM-016, FR-ADM-040, DEC-136, DEC-168, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">14</i></td><td><strong>Approved layout (DEC-189):</strong> the list is sorted by last update, newest first, without filters.</td><td><code>—</code></td></tr>
+      <tr><td><i class="n">15</i></td><td>Validation in a summary and next to each field, prefixed "Error:". Title, summary, type, body and credit are required.</td><td><code>NFR-025, NFR-041, NFR-042, DEC-188</code></td></tr>
+      <tr><td><i class="n">16</i></td><td>Demonstrator mode: staff mark a fictitious example "Sample" when creating it; summaries of real sources carry the draft label; representatives' articles exist only in a live demonstration and are labelled "Live demonstration — Sample".</td><td><code>FR-ADM-038, FR-HBK-014, FR-ADM-036, FR-ACC-036</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first staff screen: content on the left, status, labels and actions on the right from 768 px; at 360 px one column and the list as stacked cards, usable but not optimised.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

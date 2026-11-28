@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact message — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl, fieldset.field > legend { display: block; font-weight: 600; margin-bottom: 2px; padding: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  .field input[type=email], .field input[type=text], .field select, .field textarea { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field textarea { min-height: 90px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .confirm { border: 2px dashed var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; margin: 3px 0; }
+
+  /* Layout: one column on phones; from 768 px the message and replies on
+     the left, its details and actions on the right. */
+  .cm { display: grid; gap: 12px; }
+  .cm-side { display: grid; gap: 12px; align-content: start; }
+  @container dev (min-width: 768px) { .cm { grid-template-columns: 2fr 1fr; align-items: start; } }
+  .msg { border: 1px solid var(--line); padding: 10px; background: var(--paper); }
+  .reply { border-left: 3px solid var(--ink); background: var(--fill); padding: 6px 10px; margin-top: 10px; }
+  dl.data { margin: 0; font-size: 13px; }
+  dl.data dt { font-weight: 600; margin-top: 6px; }
+  dl.data dd { margin: 0; }
+  .wf-na { border: 2px dashed var(--note); color: var(--note); padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Contact message</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="admin" data-shell="staff">Administrator</option>
+        <option value="operator" data-shell="staff">Operator</option>
+        <option value="moderator" data-shell="staff">Moderator</option>
+        <option value="editor" data-shell="staff">Editor</option>
+      </select></label>
+    <label>Current queue
+      <select data-key="queue">
+        <option value="admins">Administrators</option>
+        <option value="operators">Passed to operators</option>
+        <option value="moderators">Passed to moderators</option>
+        <option value="editors">Passed to editors</option>
+      </select></label>
+    <label>Type
+      <select data-key="type">
+        <option value="problem">Website problem</option>
+        <option value="school">School wishing to take part</option>
+        <option value="general">General question</option>
+        <option value="data">Request about my account or data</option>
+        <option value="other">Other</option>
+      </select></label>
+    <label>Sender
+      <select data-key="sender">
+        <option value="linked">Sent while signed in</option>
+        <option value="anon">Sent without signing in</option>
+        <option value="email">Received by email (data requests)</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="new">New</option>
+        <option value="pass">Passing to another queue</option>
+        <option value="passed">Passed</option>
+        <option value="answered">Answered</option>
+        <option value="closed">Closed</option>
+        <option value="enter">Entering a request received by email</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- No access: staff whose queue does not hold the message -->
+  <div class="unavailable" data-when="role:operator queue:admins queue:moderators queue:editors | role:moderator queue:admins queue:operators queue:editors | role:editor queue:admins queue:operators queue:moderators | role:operator st:enter | role:moderator st:enter | role:editor st:enter">
+    <h1>You don't have access to this message</h1>
+    <p>Contact messages go to the administrators, who may pass one to the operators', moderators' or editors' queue. You see a message only when it is in your role's queue. <i class="n">1</i></p>
+    <p><a data-to="work-queue">Back to the work queue</a></p>
+  </div>
+
+  <!-- Review notes for impossible combinations -->
+  <div class="wf-na" data-when="type:data queue:operators queue:moderators queue:editors">Review note: a request about one's account or data is never passed on; it stays in the administrators' queue.</div>
+  <div class="wf-na" data-when="sender:email type:problem type:school type:general type:other">Review note: only requests about one's account or data are entered from emails.</div>
+  <div class="wf-na" data-when="st:passed queue:admins | st:pass queue:operators queue:moderators queue:editors">Review note: for "Passing", keep the queue on Administrators; for "Passed", choose the queue it went to.</div>
+
+  <!-- ============ ENTER A REQUEST RECEIVED BY EMAIL ============ -->
+  <div data-when="role:admin st:enter" style="max-width:720px">
+    <p class="small"><a data-to="work-queue">← Administrators' work queue</a></p>
+    <h1>Enter a request received by email <i class="n">9</i></h1>
+    <p class="small">For a request about a person's account or data sent to the team's contact address: access, correction, deletion, withdrawal, stepping down as representative, or deletion of a suspended account.</p>
+    <form onsubmit="return false">
+      <p><strong>Type:</strong> Request about my account or data</p>
+      <label class="field">
+        <span class="lbl">Sender's email address</span>
+        <span class="hint">Replies are sent to it by the system. Other handlers never see it.</span>
+        <input type="email">
+      </label>
+      <label class="field">
+        <span class="lbl">Date received</span>
+        <span class="hint">The answer is due within 15 days of it.</span>
+        <input type="text" placeholder="dd/mm/yyyy">
+      </label>
+      <label class="field">
+        <span class="lbl">Request</span>
+        <textarea></textarea>
+      </label>
+      <button class="btn primary" type="submit">Add to the administrators' queue</button>
+    </form>
+  </div>
+
+  <!-- ============ THE MESSAGE ============ -->
+  <div data-when="role:admin st:new st:pass st:passed st:answered st:closed | role:operator queue:operators st:new st:pass st:passed st:answered st:closed | role:moderator queue:moderators st:new st:pass st:passed st:answered st:closed | role:editor queue:editors st:new st:pass st:passed st:answered st:closed">
+    <p class="small"><a data-to="work-queue">← Work queue</a></p>
+    <h1>
+      <span data-when="type:problem">Website problem</span><span data-when="type:school">School wishing to take part</span><span data-when="type:general">General question</span><span data-when="type:data">Request about my account or data</span><span data-when="type:other">Other</span>
+      <i class="n">2</i>
+    </h1>
+    <p>
+      <span class="status" data-when="st:new st:pass st:passed">○ New</span><span class="status" data-when="st:answered">↩ Answered</span><span class="status done" data-when="st:closed">✓ Closed</span>
+      <span class="small">received 20/11/2026 · <span data-when="queue:admins">administrators' queue</span><span data-when="queue:operators">operators' queue</span><span data-when="queue:moderators">moderators' queue</span><span data-when="queue:editors">editors' queue</span></span>
+    </p>
+    <p class="small" data-when="role:admin queue:admins | role:operator queue:operators | role:moderator queue:moderators | role:editor queue:editors">Queue item: taken by you · <a href="#">Release</a> <i class="n">8</i></p>
+    <p data-when="mode:on" class="small"><span class="label">Demonstrator</span> Replies are emailed only to addresses on the team's list. <i class="n">10</i></p>
+
+    <div class="ok" role="status" data-when="role:admin st:passed">
+      Passed to the <span data-when="queue:operators">operators'</span><span data-when="queue:moderators">moderators'</span><span data-when="queue:editors">editors'</span> queue. Its holders are notified and handle it from now on. <i class="n">4</i>
+    </div>
+    <div class="ok" role="status" data-when="st:closed">Closed on 24/11/2026. A closed message is not reopened; the sender can write again through the contact form. <i class="n">6</i></div>
+
+    <div class="cm">
+      <div>
+        <div class="msg">
+          <p class="small muted">Message</p>
+          <p data-when="type:problem">[The map does not load on my phone…]</p>
+          <p data-when="type:school">[Our school would like to report on the platform…]</p>
+          <p data-when="type:general">[Question about the platform…]</p>
+          <p data-when="type:data sender:linked sender:anon">[I want to step down as my school's representative…]</p>
+          <p data-when="type:data sender:email">[Please delete my account; I cannot sign in because it is suspended…]</p>
+          <p data-when="type:other">[Message]</p>
+        </div>
+
+        <div class="reply" data-when="st:answered st:closed">
+          <p class="small muted">Reply sent 22/11/2026 by [Staff display name] (<span data-when="queue:admins">Administrator</span><span data-when="queue:operators">Operator</span><span data-when="queue:moderators">Moderator</span><span data-when="queue:editors">Editor</span>) · emailed to the sender</p>
+          <p>[Reply text]</p>
+        </div>
+
+        <!-- Reply and close: handlers of the current queue -->
+        <form class="box" onsubmit="return false" style="margin-top:12px" data-when="role:admin queue:admins st:new st:answered | role:operator queue:operators st:new st:answered st:passed | role:moderator queue:moderators st:new st:answered st:passed | role:editor queue:editors st:new st:answered st:passed">
+          <h2>Reply <i class="n">5</i></h2>
+          <label class="field">
+            <span class="hint">Emailed to the sender from the no-reply address. You can reply more than once.</span>
+            <textarea aria-label="Reply"></textarea>
+          </label>
+          <div class="actions">
+            <button class="btn primary" type="submit">Send reply</button>
+            <button class="btn" type="button" data-when="st:answered">Close the message</button>
+            <button class="btn" type="button" data-when="st:new st:passed">Close without replying</button>
+          </div>
+        </form>
+
+        <!-- Administrator, message now in another queue -->
+        <p class="small muted" data-when="role:admin queue:operators st:new st:answered st:closed | role:admin queue:moderators st:new st:answered st:closed | role:admin queue:editors st:new st:answered st:closed">This message is now handled in another queue; its holders reply and close it. <i class="n">4</i></p>
+      </div>
+
+      <aside class="cm-side">
+        <section class="box">
+          <h2>Details <i class="n">3</i></h2>
+          <dl class="data">
+            <dt>Sender</dt>
+            <dd data-when="sender:linked">Sent while signed in to an account<span data-when="role:admin"> · <a data-to="account-administration">Open the account</a></span></dd>
+            <dd data-when="sender:anon">Sent without signing in</dd>
+            <dd data-when="sender:email">Received by email at the team's contact address; entered by an administrator on 20/11/2026</dd>
+            <dt>Reply address</dt>
+            <dd>Hidden — replies are emailed by the system.</dd>
+            <dt data-when="type:school">School</dt>
+            <dd data-when="type:school">Trường THPT Ví Dụ · Phường Ví Dụ</dd>
+            <dt data-when="type:data">Answer due</dt>
+            <dd data-when="type:data">by 05/12/2026 (15 days)</dd>
+          </dl>
+        </section>
+
+        <!-- Request about one's account or data -->
+        <section class="box" data-when="type:data role:admin">
+          <h2>Before acting <i class="n">7</i></h2>
+          <p class="small">This request stays with administrators. Confirm it by writing, outside the platform, to the account's own email address; nothing is recorded here. If it is not confirmed from that address, do not act on it.</p>
+          <p><a class="btn" data-to="account-administration">Open in Account administration</a></p>
+          <p class="small muted">There: show the data held (including age and consent records), remove the representative role, or delete the account.</p>
+        </section>
+
+        <!-- School wishing to take part -->
+        <section class="box" data-when="type:school role:admin">
+          <h2>Inviting a representative</h2>
+          <p class="small">A school's request may lead to an invitation. <i class="n">2</i></p>
+          <p><a class="btn" data-to="school-administration">Open School administration</a></p>
+        </section>
+
+        <!-- Pass to another queue: administrators, never for a data request -->
+        <section class="box" data-when="role:admin queue:admins type:problem type:school type:general type:other st:new st:answered">
+          <h2>Pass to another queue <i class="n">4</i></h2>
+          <button class="btn" type="button">Pass to…</button>
+        </section>
+        <form class="confirm" onsubmit="return false" data-when="role:admin st:pass type:problem type:school type:general type:other">
+          <h2>Pass to another queue <i class="n">4</i></h2>
+          <fieldset class="field">
+            <legend>Queue</legend>
+            <label class="choice"><input type="radio" name="q"> Operators</label>
+            <label class="choice"><input type="radio" name="q"> Moderators</label>
+            <label class="choice"><input type="radio" name="q"> Editors</label>
+          </fieldset>
+          <div class="actions"><button class="btn primary" type="submit">Pass the message</button> <button class="btn" type="button">Cancel</button></div>
+        </form>
+        <p class="small muted" data-when="role:admin type:data st:new st:answered st:pass">A request about one's account or data cannot be passed to another queue. <i class="n">7</i></p>
+      </aside>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Contact messages arrive in the administrators' queue. Operators, moderators and editors see a message only once an administrator has passed it to their role's queue; never a request about one's account or data.</td><td><code>FR-ADM-015, FR-NOTIF-035, DEC-111, DEC-144, NFR-019</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>The five types: website problem, school wishing to take part (with the school's name and ward / commune; it may lead to an invitation), general question, request about my account or data, other. States in text and symbol: ○ New, ↩ Answered, ✓ Closed. All data is fictional.</td><td><code>FR-FBK-027, FR-FBK-028, FR-HOME-009, DEC-163, DEC-181, NFR-042</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>The sender's address is never shown to handlers; replies are emailed by the system. A message sent while signed in is linked to the account, which only an administrator can open. A request received by email is marked as such.</td><td><code>FR-ADM-015, FR-FBK-028, DEC-144, DEC-140, DEC-163</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>An administrator passes a message to the operators', moderators' or editors' queue, whose holders are then notified and handle it; a request about one's account or data is never passed. An administrator passes on only messages that are in the administrators' queue. <strong>Approved layout (DEC-189):</strong> after passing, the administrator still reads the message but no longer replies or closes it.</td><td><code>FR-ADM-015, FR-NOTIF-034, DEC-111, DEC-144, DEC-189</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Any handler of the current queue replies, possibly several times; each reply is emailed from the no-reply address; the first reply sets <em>answered</em>. Replies show the handler to staff.</td><td><code>FR-ADM-015, FR-NOTIF-008, DEC-163, DEC-141</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>A handler closes the message, after a reply or straight from <em>new</em>; a closed message is not reopened and leaves the queue.</td><td><code>FR-ADM-015, FR-ADM-002, DEC-163</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>A request about one's account or data (access, correction, deletion, withdrawal, stepping down, deletion of a suspended account) stays with administrators and is answered within 15 days. The administrator confirms it by email to the account's own address, outside the platform and without a record here, before acting in Account administration; without confirmation from that address, nothing is done.</td><td><code>NFR-010, FR-ACC-035, FR-ACC-037, DEC-144, DEC-181, DEC-184, DEC-189</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>The item shows who handles it; acting on an unassigned item takes it; a holder of the role can release it.</td><td><code>FR-ADM-003, FR-ADM-051</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>A request sent by email to the team's contact address is entered by an administrator as a contact message of the type "request about my account or data", with the sender's address (for replies) and the date received.</td><td><code>NFR-010, FR-ACC-035, FR-ACC-037, DEC-156, DEC-163, DEC-181</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Demonstrator mode: the form accepts only test accounts and allow-listed addresses, and replies go only to addresses on the team's list; the email channel for data requests is not limited.</td><td><code>NFR-001, NFR-031, NFR-010</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-189):</strong> desktop-first; the message and replies on the left, details and actions on the right from 768 px; one column at 360 px, usable but not optimised.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>
