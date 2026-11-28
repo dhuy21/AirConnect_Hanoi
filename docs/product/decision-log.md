@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.12 | Product owner | 2026-11-28 |
+| Approved | 2.13 | Product owner | 2026-11-28 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -2151,6 +2151,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) ADR 0009: sessions keep the JWT design of NFR-018 — a 15-minute JWT access token and a rotating, opaque refresh token stored as a hash in PostgreSQL, both in HttpOnly, Secure, `SameSite=Lax` cookies on the platform's single origin, with CSRF protection and no cross-origin requests; the token version is checked against PostgreSQL on every request (NFR-019). Server-side sessions were compared and not chosen. (2) Lifetimes: with "remember me" a session ends 30 days after sign-in; without it, the cookies end with the browser and the session ends after 24 hours without activity; staff sessions end 12 hours after sign-in or after 2 hours without activity. (3) The ADR step is complete: ADRs 0002 to 0009 accepted.
 - **Rationale:** The product owner kept the agreed requirement; the 30 days counted from sign-in limit the life of a stolen refresh token; the 24-hour limit covers phone browsers that are rarely closed.
 - **Consequences:** ADR 0009 accepted; register 2.10 (NFR-018 clarified); `DEC-124` annotated. Next: a new MVP and roadmap for the rewrite (`DEC-170`).
+
+### DEC-194 — Roadmap of the rewrite
+- **Date:** 2026-11-28
+- **Closes:** — (new MVP and roadmap for the rewrite, `DEC-170`)
+- **Decision:** (1) The roadmap (`docs/product/roadmap.md`) is approved as version 1.0: nine phases P0 to P8 ordered by dependencies, 41 work packages R-01 to R-41, every one of the 377 Must rows assigned to exactly one package, no dates; every phase is deployed to staging and shown to the product owner; production is deployed once, at the end of P8 (R-41), after the go-live checklist (NFR-037); a full Definition of Done applies to every package. It replaces `mvp-roadmap.md`. (2) The points Q-01 to Q-18 are decided as written in the roadmap's last section, in particular: demonstrations of P3 to P7 on staging run with demonstrator mode off, on fictitious schools with clearly invented names and team addresses only (Q-01); the team domain is registered at the start of P1 (Q-15); the WAQI notification is updated for the rewrite and sent before air-quality data reaches staging (Q-02, FR-AQ-007); the demonstrator wards / communes and the six VN_AQI bands of Decision 1459 are decided before P2 (Q-05, Q-07) and the daily-recommendation rule table before P4 (Q-08); real texts follow a content track kept by the product owner (Q-09); a draft privacy notice on staging, the final one before production (Q-11); token, email-log, alert-log and server-log clean-up run in every mode, content retention periods only with demonstrator mode off (Q-10); breached passwords are checked against a list bundled with the backend (Q-14). (3) The rewrite is built on a branch `rewrite` created from the documentation branch, with Maven and Java 25 (LTS) for the backend; the branches are pushed to GitHub when the first package (R-01) is built.
+- **Rationale:** Owner's choices of 2026-11-28 (phases by dependencies, staging per phase, production once, full traceability, development mostly by the owner with Claude).
+- **Consequences:** Roadmap 1.0; the Confirmation lines of ADR 0006 and ADR 0007 amended (Q-06); PRD 1.6 and user flows 1.4 cite register 2.10 (Q-17); PRD open question 10 closed. Next: P0, package R-01.
 
 ---
 

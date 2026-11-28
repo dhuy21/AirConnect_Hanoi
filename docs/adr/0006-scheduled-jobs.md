@@ -85,7 +85,8 @@ idempotent.
 
 - Tests call each job's service method; one test shows that a job holding the
   lock is not started twice.
-- The status page of the skeleton shows the last run of the fetch job.
+- The status page shows the last run of the fetch job once the fetch job is
+  built (roadmap R-10; amended by `DEC-194`).
 
 ## Pros and Cons of the Options
 

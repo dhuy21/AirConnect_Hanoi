@@ -2,17 +2,17 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.3 | Product owner | 2026-11-28 |
+| Approved | 1.4 | Product owner | 2026-11-28 |
 
 This document describes, step by step, how people use AirConnect Hanoi to
 reach their goals: 33 flows covering every MVP user story of the PRD. It turns the user stories of the [PRD](prd.md) (v1.1) into
 flows that design and development can follow. Sources: the PRD, the
-[requirements register](requirements-register.md) (v2.8), the
+[requirements register](requirements-register.md) (v2.10), the
 [roles and permissions](roles-and-permissions.md) matrix (v2.0) and the
 [domain model](domain-model.md) (v2.2). The register is the source of truth:
 every step cites the rows it follows, and a flow never adds behaviour that the
 register does not state, except behaviour fixed by the product owner in the
-[decision log](decision-log.md) (v2.8), cited as `DEC-nnn`. Where a flow needs
+[decision log](decision-log.md) (v2.13), cited as `DEC-nnn`. Where a flow needs
 something the documents leave open, it is listed under "Points to confirm".
 
 **Conventions**

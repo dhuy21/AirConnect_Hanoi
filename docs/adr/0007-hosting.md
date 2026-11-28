@@ -142,10 +142,11 @@ The domain (a few USD a year) and email ([ADR 0008](0008-email.md)) come on top.
 
 ### Confirmation
 
-- The skeleton is deployed to `staging` and `production` in Singapore; the ICU
-  query returns `vi-x-icu`; the spending alert and hard limit are set; a backup
-  restore has been tested; the uptime check is active. Each is a line in the
-  go-live checklist (NFR-037).
+- The skeleton is deployed to `staging` in Singapore (roadmap R-02). Production
+  is deployed once, at the end of the roadmap (R-41), when the ICU query
+  returns `vi-x-icu`, the spending alert and hard limit are set, a backup
+  restore has been tested and the uptime check is active. Each is a line in
+  the go-live checklist (NFR-037). *Amended by `DEC-194`.*
 
 ## Pros and Cons of the Options
 

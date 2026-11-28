@@ -2,21 +2,21 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.5 | Product owner | 2026-11-28 |
+| Approved | 1.6 | Product owner | 2026-11-28 |
 
 This document explains what AirConnect Hanoi is, who it serves and what its
 first release contains. It is written for partners (for example UNDP Vietnam
 staff) and for the development team. It adds nothing to the approved product
-documents of baseline 2.0 and their errata (register v2.8); it summarises
-them. The [requirements register](requirements-register.md) (v2.8) is the source of
+documents of baseline 2.0 and their errata (register v2.10); it summarises
+them. The [requirements register](requirements-register.md) (v2.10) is the source of
 truth for every requirement. Each statement here cites the register IDs it
 summarises, in parentheses, for example (FR-MAP-020). Objectives (`BR-`),
 success criteria (`SC-`), constraints (`CON-`) and assumptions (`ASM-`) come
 from [vision and scope](vision-and-scope.md) (v2.0). Decisions (`DEC-`) come
-from the [decision log](decision-log.md) (v2.8, up to DEC-189). Terms
+from the [decision log](decision-log.md) (v2.13, up to DEC-194). Terms
 are used exactly as defined in the [glossary](glossary.md) (v3.0). Roles come
 from [roles and permissions](roles-and-permissions.md) (v2.0). Entities and
-lifecycles are in the [domain model](domain-model.md) (v2.0). If this PRD and
+lifecycles are in the [domain model](domain-model.md) (v2.2). If this PRD and
 the register differ, the register is right.
 
 **Tags used in this document.** **MVP**: the main register rows of the story
@@ -276,7 +276,7 @@ user class of V&S §3.1.
 ## 3. Modules
 
 The seven modules of the first release (DEC-004, confirmed by DEC-170). The
-number of Must rows per module comes from the register v2.8.
+number of Must rows per module comes from the register v2.10 (unchanged since v2.8).
 
 ### M1 — Public home (`HOME`, 22 Must rows)
 
@@ -863,7 +863,7 @@ expert review of health content (CON-007).
 ## 6. Release plan
 
 This section defines scope only (product owner's decision). The phases and
-their order will be set in a new roadmap, written after the architecture.
+their order are set in the [roadmap](roadmap.md) (`DEC-194`).
 
 **MVP.** The MVP is the demonstrator with all seven modules M1–M7 and the
 shared capabilities at the Must level of the register: every *Must* /
@@ -976,7 +976,7 @@ The documents leave these points undecided. This PRD does not resolve them.
 | 7 | Can the official VN_AQI feed and the official school list be obtained through a partner? | ASM-002, ASM-003, DEC-049, FR-SCH-012 |
 | 8 | Which map-tile provider (or self-hosted tiles) replaces the OpenStreetMap tile server before a pilot? | NFR-052 |
 | 9 | Pilot gate: which organisation becomes data controller; impact-assessment and cross-border dossiers; Decree 147/2024 status; a .vn domain and hosting in Vietnam; two-factor sign-in for staff; remaining retention periods. Legal facts must be checked with Vietnamese legal advice. | NFR-003, NFR-016, NFR-022, register §13 intro and §13.12 |
-| 10 | Architecture decision records still to write: the hosting provider (and its backup retention, stated in the privacy notice), how sign-in sessions work across the separate frontend and backend addresses, and the email provider. | DEC-180, NFR-005, NFR-018, NFR-027, NFR-032, register §13.12 |
+| 10 | Architecture decision records: hosting provider and backup retention, sign-in sessions and cookies, email provider. Settled: ADRs 0002 to 0009 (`DEC-191` to `DEC-193`). | DEC-180, NFR-005, NFR-018, NFR-027 |
 | 11 | What is the wording of the privacy notice, terms of use and community standards, and when are they reviewed by Vietnamese legal advice? | Register §13 intro and §13.12 |
 | 12 | Who staffs the editor, moderator and operator roles in a pilot, and can moderators read Vietnamese? Are experts available to review health content? | ASM-004, ASM-005, NFR-051, DEC-074 |
 | 13 | When will experts complete the detailed per-group questionnaires? | FR-SUB-003, DEC-027 |
