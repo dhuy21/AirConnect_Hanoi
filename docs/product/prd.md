@@ -2,25 +2,25 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.2 | Product owner | 2026-11-28 |
+| Approved | 1.3 | Product owner | 2026-11-28 |
 
 This document explains what AirConnect Hanoi is, who it serves and what its
 first release contains. It is written for partners (for example UNDP Vietnam
 staff) and for the development team. It adds nothing to the approved product
-documents of baseline 2.0 and their errata (register v2.5); it summarises
-them. The [requirements register](requirements-register.md) (v2.5) is the source of
+documents of baseline 2.0 and their errata (register v2.6); it summarises
+them. The [requirements register](requirements-register.md) (v2.6) is the source of
 truth for every requirement. Each statement here cites the register IDs it
 summarises, in parentheses, for example (FR-MAP-020). Objectives (`BR-`),
 success criteria (`SC-`), constraints (`CON-`) and assumptions (`ASM-`) come
 from [vision and scope](vision-and-scope.md) (v2.0). Decisions (`DEC-`) come
-from the [decision log](decision-log.md) (v2.5, up to DEC-186). Terms
+from the [decision log](decision-log.md) (v2.6, up to DEC-187). Terms
 are used exactly as defined in the [glossary](glossary.md) (v3.0). Roles come
 from [roles and permissions](roles-and-permissions.md) (v2.0). Entities and
 lifecycles are in the [domain model](domain-model.md) (v2.0). If this PRD and
 the register differ, the register is right.
 
 **Tags used in this document.** **MVP**: the main register rows of the story
-have priority *Must*; they are part of the 374 Must rows that make up the MVP.
+have priority *Must*; they are part of the 375 Must rows that make up the MVP.
 **Later**: the main rows are *Should* or *Could* (section 6). In "Key rules",
 a rule that rests only on Should or Could rows is also marked Later.
 
@@ -276,7 +276,7 @@ user class of V&S §3.1.
 ## 3. Modules
 
 The seven modules of the first release (DEC-004, confirmed by DEC-170). The
-number of Must rows per module comes from the register v2.5.
+number of Must rows per module comes from the register v2.6.
 
 ### M1 — Public home (`HOME`, 22 Must rows)
 
@@ -294,7 +294,7 @@ edit its text blocks.
 | 3 | As a visitor, I want an about block that presents the platform as independent, grown out of research on air pollution in Hanoi in 2025, without naming any partner, so that I do not take it for an official portal. | MVP | FR-HOME-007, FR-HOME-010 |
 | 4 | As a visitor, I want one infographic on how air pollution affects children, with its sources and a link to the handbook, so that I understand why it matters. | MVP | FR-HOME-016, FR-HOME-017 |
 | 5 | As a visitor, I want highlights — newly verified solution groups, latest articles, reports featured by staff — or a short message when a section is empty, so that I see what is new. | MVP | FR-HOME-018, FR-HOME-019, FR-HOME-020, FR-HOME-022 |
-| 6 | As a visitor, I want a "Join" call to action (16+) and a "Your school wants to take part?" call to action leading to the contact form, so that I can register or my school can contact the team. | MVP | FR-HOME-008, FR-HOME-009 |
+| 6 | As a visitor, I want a "Join" call to action (16+, shown to visitors only) and a "Your school wants to take part?" call to action leading to the contact form, so that I can register or my school can contact the team. | MVP | FR-HOME-008, FR-HOME-009 |
 | 7 | As a signed-in person, I want to land on my dashboard after signing in and still reach the home from the navigation, so that I can use both. | MVP | FR-HOME-002, FR-HOME-003, FR-HOME-006 |
 | 8 | As an editor, I want to edit the infographic with the platform's own tools, and as an administrator the about block, so that home content stays current. | MVP | FR-HOME-023, FR-ADM-018 |
 
@@ -313,8 +313,8 @@ edit its text blocks.
   reviewed (FR-HOME-017).
 - In demonstrator mode the about block also shows "Demonstrator — some
   content is sample or draft" (FR-HOME-007).
-- The order of the home sections (FR-HOME-005) and the statistics rule
-  (FR-HOME-024) are Later.
+- The order of the home sections is set by DEC-187 (FR-HOME-005, Should);
+  the statistics rule (FR-HOME-024) is Later.
 
 **Not in this release**
 
@@ -325,7 +325,7 @@ edit its text blocks.
 - Cross-sector hero, AI banner, mock statistics (rejected: DEC-001, DEC-004,
   DEC-009).
 
-### M2 — School map and school page (`MAP`, 19 Must rows)
+### M2 — School map and school page (`MAP`, 20 Must rows)
 
 **Purpose.** Show, for each participating school, a factual group status for
 each solution group and the school's completion score, so that schools can
@@ -340,11 +340,11 @@ representatives reach "My school" from their school's page.
 | 2 | As a visitor, I want marker colours that reflect the completion score, a distinct "No verified group yet" marker, and a legend explaining colours, the three group statuses, the completion score and "verified", so that I read the map at a glance. | MVP | FR-MAP-006, FR-MAP-007, FR-MAP-008 |
 | 3 | As a visitor, I want a list next to the map with the number of results, sorted by name (by distance once "locate me" is built), each card showing name, ward / commune, level, ownership type and completion score, so that I can browse schools. | MVP | FR-MAP-009, FR-MAP-011 |
 | 4 | As a visitor, I want to search schools by name, address and ward / commune without typing Vietnamese diacritics, so that I find a school quickly. | MVP | FR-MAP-013 |
-| 5 | As a visitor, I want to filter schools by solution group and group status, so that I find schools that have implemented a measure. | MVP | FR-MAP-015 |
+| 5 | As a visitor, I want to filter schools by solution group and group status, combining several groups (a school must match every selected group), so that I find schools that have implemented a measure. | MVP | FR-MAP-015, FR-MAP-016 |
 | 6 | As a visitor, I want a school page with its public information, its completion score ("x of y groups verified (z %)" or "No verified group yet") and, per group, its group status, the date of its last approved update and the approved note and attachments, so that I see what it has done. | MVP | FR-MAP-019, FR-MAP-020, FR-MAP-021 |
 | 7 | As a visitor, I want the school page to show the nearest monitoring station, its distance and its latest hourly value with source, index and time, so that I know the air quality near the school. | MVP | FR-MAP-022, FR-AQ-014 |
 | 8 | As a general user, I want to set a school as my linked school from its page and see it highlighted on the map for me only, so that I follow it. | MVP | FR-MAP-026 |
-| 9 | As a visitor, I want to filter by level, ownership type, ward / commune and completion score range, and combine several groups, so that I narrow the list. | Later | FR-MAP-016, FR-MAP-017, FR-MAP-018 |
+| 9 | As a visitor, I want to filter by level, ownership type, ward / commune and completion score range, so that I narrow the list. | Later | FR-MAP-017, FR-MAP-018 |
 | 10 | As a visitor on a phone, I want marker clusters, popups, linked card and marker highlighting, a "locate me" control and a group link that opens the filtered map, so that the map is easy to use. | Later | FR-MAP-003, FR-MAP-010, FR-MAP-014, FR-MAP-023, FR-MAP-024 |
 
 **Key rules**
@@ -867,9 +867,9 @@ their order will be set in a new roadmap, written after the architecture.
 
 **MVP.** The MVP is the demonstrator with all seven modules M1–M7 and the
 shared capabilities at the Must level of the register: every *Must* /
-*Agreed* row, **374 rows**, is implemented and verified. The MVP matches the
+*Agreed* row, **375 rows**, is implemented and verified. The MVP matches the
 scope of M1–M7 in vision and scope (register "Changes in 2.0" to "Changes in
-2.5", DEC-170 to DEC-186). The few remaining references from Must rows to
+2.6", DEC-170 to DEC-187). The few remaining references from Must rows to
 non-Must rows are conditional ("once built", "only when …"): FR-HELP-010 →
 FR-HELP-012, FR-NOTIF-035 → FR-NOTIF-038, FR-ADM-008 → FR-SUB-032,
 FR-ADM-016 → FR-HBK-012, FR-MAP-011 → FR-MAP-014, NFR-004 → NFR-003 and
@@ -878,7 +878,7 @@ NFR-048 → FR-HBK-005.
 | Area | Must rows |
 |---|---|
 | M1 Public home (`HOME`) | 22 |
-| M2 School map and school page (`MAP`) | 19 |
+| M2 School map and school page (`MAP`) | 20 |
 | M3 Handbook (`HBK`) | 19 |
 | M4 Feedback board (`FBK`) | 31 |
 | M5 School progress submission and review (`SUB`) | 29 |
@@ -890,11 +890,11 @@ NFR-048 → FR-HBK-005.
 | Notifications (`NOTIF`) | 40 |
 | Staff tools (`ADM`) | 48 |
 | Non-functional (`NFR`) | 46 |
-| **Total** | **374** |
+| **Total** | **375** |
 
 **Later releases**, in this order:
 
-1. **Should rows** (31 rows), for example map filters by level and score
+1. **Should rows** (30 rows), for example map filters by level and score
    range, article search, the operators' first-reply reminders, performance
    targets.
 2. **Could rows** (19 rows), for example the 30-day expiry of help requests,
@@ -983,13 +983,13 @@ The documents leave these points undecided. This PRD does not resolve them.
 | 14 | Should a "difficulty in implementing a solution" feedback report link to a solution group or difficulty category? To revisit at the pilot. | DEC-163 (1) |
 | 15 | Should editors or staff change the rules that select daily recommendations? They stay fixed in every mode, to revisit at the pilot. | FR-ADM-019, DEC-176 (2) |
 | 16 | Will the interface stay English-only for a pilot? Most end users read Vietnamese; revisiting needs a new decision. | V&S §7 risk 1, DEC-012 |
-| 17 | In which order do the home sections and the dashboard blocks appear? To be settled in the wireframes. | FR-HOME-005, FR-DASH-003, DEC-176, DEC-178 |
+| 17 | In which order do the dashboard blocks appear? To be settled in the wireframes (the home order is set by DEC-187). | FR-HOME-005, FR-DASH-003, DEC-176, DEC-178 |
 
 ### 8.1 Points where the documents seem to disagree
 
 The points found while updating this PRD to baseline 2.0 were resolved by
 DEC-182 (register v2.1); those found while writing the user flows by
-DEC-183 to DEC-186 (register v2.5). No disagreement is known at this version.
+DEC-183 to DEC-186 (register v2.6). No disagreement is known at this version.
 
 ---
 

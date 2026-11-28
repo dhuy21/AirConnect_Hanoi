@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email verification — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .narrow { max-width: 520px; }
+  @container dev (min-width: 768px) { .narrow { margin: 16px auto; } }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Email verification</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Link for
+      <select data-key="for">
+        <option value="account" data-shell="visitor">A new account (UF-07)</option>
+        <option value="change" data-shell="user">A new email address (UF-09)</option>
+      </select></label>
+    <label>Link
+      <select data-key="res">
+        <option value="ok">Valid</option>
+        <option value="expired">Expired (after 48 hours)</option>
+        <option value="used">Already used</option>
+        <option value="replaced">Replaced by a newer link</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- New account -->
+  <div class="narrow" data-when="for:account res:ok">
+    <h1>Your email address is confirmed <i class="n">1</i></h1>
+    <div class="ok" role="status"><p>Your account is ready.</p></div>
+    <p>Sign in with your email address and password to start.</p>
+    <p><a class="btn primary" data-to="sign-in">Sign in</a></p>
+  </div>
+
+  <div class="narrow" data-when="for:account res:expired res:used res:replaced">
+    <h1>This link no longer works <i class="n">2</i></h1>
+    <p data-when="res:expired">The link has expired: confirmation links work for 48 hours.</p>
+    <p data-when="res:used">The link has already been used. If your address is confirmed, you can sign in.</p>
+    <p data-when="res:replaced">A newer link has been sent: only the newest link works.</p>
+    <p>To get a new link, sign in with your email address and password and choose "Send a new link".</p>
+    <p><a class="btn primary" data-to="sign-in">Go to sign-in</a></p>
+  </div>
+
+  <!-- New email address -->
+  <div class="narrow" data-when="for:change res:ok">
+    <h1>Your new email address is confirmed <i class="n">3</i></h1>
+    <div class="ok" role="status"><p>From now on, sign in with <strong>lan.new@example.com</strong>.</p></div>
+    <p>We have sent a message to your former address to tell it of the change.</p>
+    <p><a class="btn" data-to="my-account">Go to My account</a></p>
+  </div>
+
+  <div class="narrow" data-when="for:change res:expired res:used res:replaced">
+    <h1>This link no longer works <i class="n">4</i></h1>
+    <p data-when="res:expired">The link has expired: confirmation links work for 48 hours. Your email address has not changed.</p>
+    <p data-when="res:used">The link has already been used. My account shows your current email address.</p>
+    <p data-when="res:replaced">A newer link has been sent: only the newest link works.</p>
+    <p>To change your email address, start again from My account.</p>
+    <p><a class="btn" data-to="my-account">Go to My account</a></p>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>New account, valid link: the account becomes usable without any staff approval. Verification does not sign the person in; they go to Sign-in. Works the same for a test account in demonstrator mode.</td><td><code>FR-ACC-006, FR-ACC-012, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>New account, link expired, used or replaced: the person asks for a new link with "Send a new link", which appears with "Verify your email" when the unverified account tries to sign in (at most 3 per hour). <strong>Approved layout (DEC-187):</strong> one sentence names which case applies.</td><td><code>NFR-020, NFR-021, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>New email address, valid link: the new address replaces the old one, and the former address receives an "email address changed" email. The viewer is drawn signed in; the screen is the same if they are not, except the header. <strong>Approved layout (DEC-187):</strong> a link back to My account.</td><td><code>FR-ACC-034, FR-ACC-006, FR-NOTIF-011, DEC-183 (3)</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>New email address, link no longer valid: after 48 hours the pending address is dropped and the old one stays. The person starts the change again from My account.</td><td><code>FR-ACC-034, NFR-020</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> one column on phones; on desktop the same column, centred and at most 520 px wide.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

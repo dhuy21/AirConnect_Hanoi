@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article page — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .ap { display: grid; gap: 12px; grid-template-areas: "head" "body" "refs" "rate" "share"; }
+  .ap-head { grid-area: head; } .ap-body { grid-area: body; } .ap-refs { grid-area: refs; }
+  .ap-rate { grid-area: rate; } .ap-share { grid-area: share; }
+  @container dev (min-width: 768px) {
+    .ap { grid-template-columns: 2fr 1fr; grid-template-areas: "head rate" "body share" "refs share"; align-items: start; }
+  }
+  .ap-body .img { height: 160px; margin: 8px 0; }
+  .meta { list-style: none; padding: 0; margin: 6px 0; font-size: 13px; }
+  .stars { font-size: 20px; letter-spacing: 2px; }
+  .star-input button { font: inherit; font-size: 18px; border: 1px solid var(--line); background: var(--paper); width: 34px; }
+  .star-input button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .share-row { display: flex; flex-wrap: wrap; gap: 6px; }
+</style>
+</head>
+<body data-nav="handbook">
+
+<div class="wf-bar">
+  <h1>Article page</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="visitor" data-shell="visitor">Visitor</option>
+        <option value="user" data-shell="user">General user</option>
+        <option value="rep" data-shell="rep">School representative</option>
+        <option value="staff" data-shell="staff">Staff</option>
+      </select></label>
+    <label>Health review
+      <select data-key="health">
+        <option value="no">Not health-related</option>
+        <option value="draft">Health-related, not yet reviewed</option>
+        <option value="reviewed">Health-related, expert review recorded</option>
+      </select></label>
+    <label>Credit
+      <select data-key="credit">
+        <option value="editorial">Editorial team</option>
+        <option value="school">A school (representative's article)</option>
+        <option value="source">Source organisation</option>
+      </select></label>
+    <label>Ratings
+      <select data-key="ratings">
+        <option value="some">Has ratings</option>
+        <option value="none">No rating yet</option>
+      </select></label>
+    <label>Signed-in viewer's rating
+      <select data-key="mine">
+        <option value="no">Not rated yet</option>
+        <option value="yes">Already rated (4)</option>
+      </select></label>
+    <label>Page
+      <select data-key="page">
+        <option value="normal">Published</option>
+        <option value="gone">Unpublished</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="unavailable" data-when="page:gone">
+    <h1>This content is no longer available</h1>
+    <p><a data-to="handbook">Back to the handbook</a> <i class="n">8</i></p>
+  </div>
+
+  <div data-when="page:normal">
+    <p class="small"><a data-to="handbook">← Handbook</a></p>
+    <div class="ap">
+      <!-- Header -->
+      <section class="ap-head">
+        <p>
+          <span class="label" data-when="health:draft">Draft — not yet reviewed by experts</span>
+          <span class="label" data-when="mode:on credit:editorial | mode:on credit:source">Sample</span>
+          <i class="n">2</i>
+        </p>
+        <h1>Writing a pollution-level response scenario <i class="n">1</i></h1>
+        <p><strong>[Summary — two or three sentences]</strong></p>
+        <ul class="meta">
+          <li>Type: Implementation guide</li>
+          <li>Solution groups: 1. Pollution-level response scenario</li>
+          <li>By:
+            <span data-when="credit:editorial">Editorial team</span>
+            <span data-when="credit:school mode:off">Trường Tiểu học Ví Dụ</span>
+            <span data-when="credit:school mode:on">[Session school] <span class="label">Live demonstration — Sample</span></span>
+            <span data-when="credit:source">[Source organisation]</span>
+            <i class="n">3</i></li>
+          <li>Published 12 Oct 2026 · Last updated 25 Nov 2026</li>
+          <li data-when="health:reviewed">Reviewed by [expert name], [qualification], on 20 Nov 2026</li>
+        </ul>
+      </section>
+
+      <!-- Body -->
+      <section class="ap-body box">
+        <p>[Body text]</p>
+        <div class="img" role="img" aria-label="[alternative text]">Illustration</div>
+        <p>[Body text]</p>
+      </section>
+
+      <!-- References -->
+      <section class="ap-refs box">
+        <h2>References</h2>
+        <ol class="small">
+          <li>[Reference 1]</li>
+          <li>[Reference 2]</li>
+        </ol>
+      </section>
+
+      <!-- Rating -->
+      <section class="ap-rate box">
+        <h2>Rating <i class="n">4</i></h2>
+        <div data-when="ratings:some">
+          <p><span class="stars" aria-hidden="true">★★★★☆</span> <strong>4.2 out of 5</strong></p>
+          <p class="small muted">from 37 ratings</p>
+        </div>
+        <p class="muted" data-when="ratings:none">No rating yet.</p>
+
+        <p data-when="role:visitor" class="small"><a data-to="sign-in">Sign in to rate this article</a> <i class="n">5</i></p>
+
+        <div data-when="role:user role:rep role:staff">
+          <p class="small" data-when="mine:no"><strong>Your rating</strong> (1 to 5 stars)</p>
+          <p class="small" data-when="mine:yes"><strong>Your rating: 4 of 5</strong> — choose another to change it</p>
+          <div class="star-input" role="group" aria-label="Your rating">
+            <button type="button" aria-label="1 star" data-when="mine:no">☆</button><button type="button" aria-label="2 stars" data-when="mine:no">☆</button><button type="button" aria-label="3 stars" data-when="mine:no">☆</button><button type="button" aria-label="4 stars" data-when="mine:no">☆</button><button type="button" aria-label="5 stars" data-when="mine:no">☆</button>
+            <button type="button" aria-label="1 star" data-when="mine:yes" aria-pressed="true">★</button><button type="button" aria-label="2 stars" data-when="mine:yes" aria-pressed="true">★</button><button type="button" aria-label="3 stars" data-when="mine:yes" aria-pressed="true">★</button><button type="button" aria-label="4 stars" data-when="mine:yes" aria-pressed="true">★</button><button type="button" aria-label="5 stars" data-when="mine:yes">☆</button>
+          </div>
+          <i class="n">6</i>
+        </div>
+      </section>
+
+      <!-- Share -->
+      <section class="ap-share box">
+        <h2>Share <i class="n">7</i></h2>
+        <div class="share-row">
+          <button class="btn" type="button">Copy link</button>
+          <a class="btn" href="#">Facebook</a>
+          <a class="btn" href="#">Zalo</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Title, summary, body with illustrations (alternative text), type, related solution groups, credit, published and last-updated dates, references, and the label when applicable. Dates as day / month / year. Related groups are plain text (the filtered-map link is Later).</td><td><code>FR-HBK-003, FR-HBK-002, NFR-042, NFR-049, FR-MAP-024</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>A health-related article shows "Draft — not yet reviewed by experts" until an administrator records the expert review; then the expert's name, qualification and date are shown; any later edit brings the label back. In demonstrator mode, summaries of real sources carry the draft label and fictitious examples "Sample".</td><td><code>FR-HBK-013, FR-ADM-017, FR-HBK-014</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Credit: the school's name, "Editorial team" or the source organisation; a person's name only with consent noted by the editor. A school's article stays credited to the school. In demonstrator mode a school's article exists only in a live demonstration, shown to its test accounts and staff, labelled and deleted at the end; no fictitious content is credited to a real school outside it.</td><td><code>FR-HBK-009, FR-HBK-010, FR-HBK-014, FR-ADM-036, FR-HBK-019</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Average rating and number of ratings; individual ratings are never shown. <strong>Approved layout (DEC-187):</strong> "No rating yet" when there is none; the average also written as a number so the stars are not the only signal.</td><td><code>FR-HBK-020, NFR-042, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>A visitor must sign in to rate; continues in UF-08, then returns here.</td><td><code>FR-ACC-002, FR-HBK-020</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>A signed-in user rates 1 to 5 stars, once per article; choosing another star changes the rating; it cannot be removed. Each star is a labelled button, usable with a keyboard.</td><td><code>FR-HBK-020, DEC-184 (2), NFR-042</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Own shareable address; share by copying the link, to Facebook or to Zalo, as plain links with no third-party script. Sharing to Zalo without a third-party script is to be checked in development; if it is not possible, "Copy link" is the fallback.</td><td><code>FR-HBK-023, NFR-009, DEC-187</code></td></tr>
+      <tr><td>—</td><td>No comments section on articles.</td><td><code>FR-HBK-022</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>An unpublished article's address shows "This content is no longer available" with a link to the handbook, without a reason.</td><td><code>DEC-183 (4)</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> one column on phones (header → body → references → rating → share); from 768 px rating and share in a right column.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .field { display: block; margin: 0 0 12px; }
+  .field .lbl { display: block; font-weight: 600; margin-bottom: 2px; }
+  .field input[type=email], .field input[type=password], .field input[type=text] { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field:has(.err:not([hidden])) input { border-width: 3px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 12px; }
+  .err-summary h3 { margin: 0; }
+  .err-summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 12px; }
+
+  /* Layout of this screen: one column on phones; data on the left and the
+     change forms on the right from 768 px. */
+  .acc { display: grid; gap: 12px; }
+  @container dev (min-width: 768px) {
+    .acc { grid-template-columns: 1fr 1fr; align-items: start; }
+  }
+  dl.data { margin: 0; }
+  dl.data dt { font-weight: 600; margin-top: 8px; }
+  dl.data dd { margin: 0; }
+  .danger { border-width: 2px; }
+  .confirm { border: 2px dashed var(--ink); padding: 10px 12px; margin-top: 8px; }
+  ul.tight { margin: 4px 0 8px; padding-left: 18px; }
+  table.cons { border-collapse: collapse; width: 100%; margin: 4px 0 8px; }
+  table.cons th, table.cons td { text-align: left; vertical-align: top; border-top: 1px solid var(--soft); padding: 4px 6px 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>My account</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="general" data-shell="user">General user</option>
+        <option value="rep" data-shell="rep">School representative</option>
+        <option value="lastadmin" data-shell="staff">The last administrator</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="view">Viewing</option>
+        <option value="named">Display name saved</option>
+        <option value="pwerr">Password: errors</option>
+        <option value="pwdone">Password changed</option>
+        <option value="pending">Email: neutral answer after a change request</option>
+        <option value="delconfirm">Delete: confirmation step</option>
+        <option value="delerr">Delete: wrong password</option>
+        <option value="deleted" data-shell="visitor">Account deleted</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div data-when="st:view st:named st:pwerr st:pwdone st:pending st:delconfirm st:delerr">
+    <h1>My account <i class="n">1</i></h1>
+    <p data-when="mode:on"><span class="label">Test account</span> <i class="n">9</i></p>
+
+    <div class="acc">
+      <!-- All the data held -->
+      <section class="box">
+        <h2>Your data <i class="n">2</i></h2>
+        <dl class="data">
+          <dt>Email address</dt>
+          <dd>lan.nguyen@example.com</dd>
+          <dt>Display name</dt>
+          <dd>Lan</dd>
+          <dt>Age</dt>
+          <dd>You confirmed that you are 16 or older on 02/09/2026.</dd>
+          <dt>Linked school</dt>
+          <dd data-when="role:general"><a data-to="school-page">Trường Tiểu học Ví Dụ</a></dd>
+          <dd data-when="role:rep role:lastadmin">None</dd>
+          <dt>Roles</dt>
+          <dd data-when="role:general">General user</dd>
+          <dd data-when="role:rep">General user · School representative of Trường THCS Ví Dụ</dd>
+          <dd data-when="role:lastadmin">General user · Administrator</dd>
+        </dl>
+        <h3 style="margin-top:12px">Your consents <i class="n">11</i></h3>
+        <table class="cons small">
+          <thead><tr><th>Consent</th><th>Date</th><th>Version</th></tr></thead>
+          <tbody>
+            <tr><td>Privacy notice accepted</td><td>02/09/2026</td><td>[notice version n]</td></tr>
+            <tr data-when="role:general"><td>Air-quality alert emails: opted in</td><td>14/10/2026</td><td>[wording version n]</td></tr>
+            <tr data-when="role:rep"><td>Help request accepted</td><td>05/11/2026</td><td>[wording version n]</td></tr>
+          </tbody>
+        </table>
+        <h3 style="margin-top:12px">Your opinions and ratings <i class="n">12</i></h3>
+        <p class="small muted">Opinions on feedback reports</p>
+        <ul class="tight">
+          <li><a data-to="feedback-report-page">[Feedback report title]</a> — Support</li>
+          <li><a data-to="feedback-report-page">[Feedback report title]</a> — I have seen this too</li>
+        </ul>
+        <p class="small muted">Article ratings</p>
+        <ul class="tight">
+          <li><a data-to="article-page">Writing a pollution-level response scenario</a> — 4 of 5 stars</li>
+        </ul>
+        <h3 style="margin-top:12px">Your pages <i class="n">3</i></h3>
+        <ul class="tight">
+          <li><a data-to="my-reports">My reports</a></li>
+          <li data-when="role:rep"><a data-to="my-school">My school</a></li>
+          <li><a data-to="email-settings">Email settings</a></li>
+        </ul>
+        <p class="small">For technical records we keep about your account (for example sign-in records), a copy, a correction or a withdrawal, send a request through the <a data-to="contact-form">contact form</a> or write to [team contact address]. <i class="n">4</i></p>
+      </section>
+
+      <div class="stack">
+        <!-- Display name -->
+        <section class="box">
+          <h2>Display name <i class="n">5</i></h2>
+          <div class="ok" role="status" data-when="st:named">Your display name has been saved.</div>
+          <form onsubmit="return false">
+            <label class="field">
+              <span class="lbl">Display name</span>
+              <span class="hint">Shown only to you and to the platform's administrators.</span>
+              <input type="text" value="Lan">
+            </label>
+            <button class="btn" type="submit">Save name</button>
+          </form>
+        </section>
+
+        <!-- Password -->
+        <section class="box">
+          <h2>Password <i class="n">6</i></h2>
+          <div class="ok" role="status" data-when="st:pwdone">
+            <p>Your password has been changed. You have been signed out on your other devices.</p>
+            <p>We have sent you an email about the change.</p>
+          </div>
+          <div class="err-summary" role="alert" data-when="st:pwerr">
+            <h3>There is a problem</h3>
+            <ul>
+              <li><a href="#">Your current password is not correct</a></li>
+              <li><a href="#">Your new password must have at least 8 characters</a></li>
+            </ul>
+          </div>
+          <form onsubmit="return false">
+            <label class="field">
+              <span class="lbl">Current password</span>
+              <span class="err" data-when="st:pwerr">Your current password is not correct</span>
+              <input type="password" autocomplete="current-password">
+            </label>
+            <label class="field">
+              <span class="lbl">New password</span>
+              <span class="hint">At least 8 characters. Long passphrases are welcome. Common or leaked passwords are refused.</span>
+              <span class="err" data-when="st:pwerr">Your new password must have at least 8 characters</span>
+              <input type="password" autocomplete="new-password">
+            </label>
+            <button class="btn" type="submit">Change password</button>
+          </form>
+        </section>
+
+        <!-- Email address -->
+        <section class="box">
+          <h2>Email address <i class="n">7</i></h2>
+          <div class="ok" role="status" data-when="st:pending">
+            <p>If <strong>lan.new@example.com</strong> can be used, we've sent a confirmation link to it. Open it within 48 hours.</p>
+            <p>Until then, your email address stays lan.nguyen@example.com. If the link is not opened in time, nothing changes.</p>
+          </div>
+          <form onsubmit="return false" data-when="st:view st:named st:pwerr st:pwdone st:delconfirm st:delerr">
+            <label class="field">
+              <span class="lbl">New email address</span>
+              <span class="hint">We will send a link to the new address. Your address changes only when you open it.</span>
+              <input type="email" autocomplete="email">
+            </label>
+            <button class="btn" type="submit">Send confirmation link</button>
+          </form>
+        </section>
+
+        <!-- Delete the account -->
+        <section class="box danger">
+          <h2>Delete your account <i class="n">8</i></h2>
+          <div data-when="role:general role:rep">
+            <p>If you delete your account:</p>
+            <ul class="tight">
+              <li>your profile is erased;</li>
+              <li>your published feedback reports and opinions stay, shown as "Former user";</li>
+              <li>your ratings, flags and other contributions stay, without any link to you;</li>
+              <li>your pending connection requests, the contact messages you sent and your alert records are deleted;</li>
+              <li>we keep only an internal identifier in our records, and your email address in consent records for 1 year;</li>
+              <li data-when="role:rep">your school's submissions and other school content stay with the school;</li>
+              <li>we send you one last email, then nothing more.</li>
+            </ul>
+            <p data-when="st:view st:named st:pwerr st:pwdone st:pending"><button class="btn" type="button">Delete my account…</button></p>
+
+            <div class="confirm" data-when="st:delconfirm st:delerr">
+              <h3>Delete your account for good?</h3>
+              <p>This cannot be undone. Enter your password to confirm.</p>
+              <div class="err-summary" role="alert" data-when="st:delerr">
+                <h3>There is a problem</h3>
+                <ul><li><a href="#">Your password is not correct</a></li></ul>
+              </div>
+              <label class="field">
+                <span class="lbl">Password</span>
+                <span class="err" data-when="st:delerr">Your password is not correct</span>
+                <input type="password" autocomplete="current-password">
+              </label>
+              <p><button class="btn primary" type="button">Yes, delete my account</button> <button class="btn" type="button">Cancel</button></p>
+            </div>
+          </div>
+          <div data-when="role:lastadmin">
+            <p class="warn">You are the last administrator, so you cannot delete your account.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- After deletion: signed out -->
+  <div data-when="st:deleted" style="max-width:520px; margin:0 auto">
+    <h1>Your account has been deleted <i class="n">10</i></h1>
+    <p>We have sent a last email to lan.nguyen@example.com. We will send nothing more.</p>
+    <p>Your published feedback reports and opinions stay, shown as "Former user".</p>
+    <p><a class="btn" data-to="home">Go to the home page</a></p>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Reached from "My account" in the user menu; signed-in users only.</td><td><code>FR-ACC-034, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>The account data: email address, display name, the age-confirmation record (never the date of birth), the linked school if any, and the roles held. A pending new address is not listed, so that the screen is the same whether or not the requested address already has an account (see 7). All data is fictional.</td><td><code>FR-ACC-034, FR-ACC-009, FR-ACC-005, FR-ACC-010, FR-ACC-016, DEC-183 (4), DEC-187</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Links to the person's own pages: My reports, My school for a representative, Email settings.</td><td><code>DEC-183 (4), DEC-187, FR-DASH-002, FR-NOTIF-004</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Technical records are requested through the contact form; so are a copy, a correction or a withdrawal not offered here; a request can also be emailed to the address given in the privacy notice. Answered within 15 days.</td><td><code>DEC-183 (4), DEC-187, NFR-010</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Change the display name; it is shown only to the person and to administrators. <strong>Approved layout (DEC-187):</strong> each change has its own small form and its own confirmation.</td><td><code>FR-ACC-034, FR-ACC-011</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Change the password with the current one. Wrong current password or a new one that breaks the NFR-017 rules: not changed, errors in a summary and next to the fields. On success a "password changed" email is sent and every other session is refused at once. <strong>Approved layout (DEC-187):</strong> the wording.</td><td><code>FR-ACC-034, NFR-017, NFR-019, FR-NOTIF-011, NFR-041, NFR-042, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Change the email address: the same neutral answer is shown whether or not the new address already has an account. If it has one, nothing is sent and the address is not changed. Otherwise a link valid 48 hours is sent to it (then Email verification); if it is not opened in time, nothing changes. After the change, the former address receives an "email address changed" email.</td><td><code>FR-ACC-034, FR-ACC-007, FR-ACC-006, NFR-020, FR-NOTIF-011, DEC-183 (3), DEC-187</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Delete the account: the effects are stated before; deletion needs the password again and a confirmation. A representative's school content stays with the school. The last administrator cannot delete their own account. <strong>Approved layout (DEC-187):</strong> the confirmation opens in place, under the button.</td><td><code>FR-ACC-029, FR-ACC-031, NFR-059, NFR-015, FR-ACC-028, FR-ACC-020, FR-ACC-033, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Demonstrator mode: an account registered with an allow-listed address, or created by an administrator, is a labelled test account. Emails go only to addresses on the team's list.</td><td><code>FR-ACC-036, FR-ACC-032, NFR-031, DEC-183 (2)</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>After deletion an "account deleted" email is sent, then nothing more. <strong>Approved layout (DEC-187):</strong> a confirmation page, signed out.</td><td><code>FR-NOTIF-011, FR-NOTIF-015, NFR-059</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>The consents recorded for the account, each with its type, date and notice or wording version: privacy notice at registration, alert-email opt-in and withdrawal, help-request acceptance, Need / Support agreement.</td><td><code>NFR-006, FR-NOTIF-006, DEC-187</code></td></tr>
+      <tr><td><i class="n">12</i></td><td>The person's own opinions on feedback reports and article ratings, each linking to its page.</td><td><code>FR-FBK-015, FR-HBK-020, DEC-187</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> one column on phones (data first, then the forms); from 768 px, data on the left and the forms on the right.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

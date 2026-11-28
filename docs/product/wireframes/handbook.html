@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handbook — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .hb { display: grid; gap: 16px; }
+  .hb-jump { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+  .hb-section h2 { border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .acard { border: 1px solid var(--line); padding: 8px 10px; }
+  .acard + .acard { margin-top: 8px; }
+  .cards { display: grid; gap: 8px; }
+  .cards .acard + .acard { margin-top: 0; }
+  @container dev (min-width: 768px) {
+    .cards { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body data-nav="handbook">
+
+<div class="wf-bar">
+  <h1>Handbook</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="visitor" data-shell="visitor">Visitor</option>
+        <option value="user" data-shell="user">General user</option>
+        <option value="staff" data-shell="staff">Staff</option>
+      </select></label>
+    <label>Articles
+      <select data-key="arts">
+        <option value="all">Every type has articles</option>
+        <option value="gap">Some types have none yet</option>
+        <option value="none">Nothing published yet</option>
+      </select></label>
+    <label>Success stories
+      <select data-key="stories">
+        <option value="some">Approved stories</option>
+        <option value="none">None</option>
+      </select></label>
+    <label>Live demonstration (demonstrator mode)
+      <select data-key="live">
+        <option value="closed">No session open</option>
+        <option value="open">Session open</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <h1>Handbook</h1>
+  <p class="muted">Guidance for Hanoi schools, pupils, parents and school staff on reducing the effects of air pollution on children. <i class="n">1</i></p>
+
+  <div class="hb">
+    <nav class="hb-jump" aria-label="Sections">
+      <a href="#">Implementation guides</a><a href="#">Research summaries</a><a href="#">Policy summaries</a><a href="#">FAQ</a><a href="#">Checklists</a><a href="#">Success stories</a> <i class="n">2</i>
+    </nav>
+
+    <!-- Implementation guides -->
+    <section class="hb-section">
+      <h2>Implementation guides <i class="n">3</i></h2>
+      <div class="cards" data-when="arts:all arts:gap">
+        <article class="acard">
+          <h3><a data-to="article-page">Writing a pollution-level response scenario</a></h3>
+          <p class="small">[Summary]</p>
+          <p class="small muted">Editorial team · 25 Nov 2026</p>
+          <span class="label" data-when="mode:on">Sample</span>
+        </article>
+        <article class="acard">
+          <h3><a data-to="article-page">[Article title]</a></h3>
+          <p class="small">[Summary]</p>
+          <p class="small muted" data-when="mode:off">Trường Tiểu học Ví Dụ · 10 Nov 2026</p>
+          <p class="small muted" data-when="mode:on">Editorial team · 10 Nov 2026</p>
+          <span class="label" data-when="mode:on">Sample</span>
+        </article>
+      </div>
+      <p class="muted small" data-when="arts:none">No implementation guide has been published yet.</p>
+    </section>
+
+    <!-- Research summaries -->
+    <section class="hb-section">
+      <h2>Research summaries</h2>
+      <div class="cards" data-when="arts:all arts:gap">
+        <article class="acard">
+          <h3><a data-to="article-page">[Article title]</a></h3>
+          <p class="small">[Summary]</p>
+          <p class="small muted">[Source organisation] · 18 Nov 2026</p>
+          <span class="label">Draft — not yet reviewed by experts</span> <i class="n">4</i>
+        </article>
+      </div>
+      <p class="muted small" data-when="arts:none">No research summary has been published yet.</p>
+    </section>
+
+    <!-- Policy summaries -->
+    <section class="hb-section">
+      <h2>Policy summaries</h2>
+      <div class="cards" data-when="arts:all">
+        <article class="acard">
+          <h3><a data-to="article-page">[Article title]</a></h3>
+          <p class="small">[Summary]</p>
+          <p class="small muted">Editorial team · 5 Nov 2026</p>
+          <span class="label" data-when="mode:on">Draft — not yet reviewed by experts</span>
+        </article>
+      </div>
+      <p class="muted small" data-when="arts:gap arts:none">No policy summary has been published yet.</p>
+    </section>
+
+    <!-- FAQ -->
+    <section class="hb-section">
+      <h2>FAQ</h2>
+      <div class="cards" data-when="arts:all">
+        <article class="acard">
+          <h3><a data-to="article-page">[Question as title]</a></h3>
+          <p class="small">[Summary]</p>
+          <p class="small muted">Editorial team · 1 Nov 2026</p>
+        </article>
+      </div>
+      <p class="muted small" data-when="arts:gap arts:none">No FAQ has been published yet.</p>
+    </section>
+
+    <!-- Checklists -->
+    <section class="hb-section">
+      <h2>Checklists</h2>
+      <div class="cards" data-when="arts:all arts:gap">
+        <article class="acard">
+          <h3><a data-to="article-page">[Article title]</a></h3>
+          <p class="small">[Summary]</p>
+          <p class="small muted">Editorial team · 25 Nov 2026</p>
+          <span class="label" data-when="mode:on">Sample</span>
+        </article>
+      </div>
+      <p class="muted small" data-when="arts:none">No checklist has been published yet.</p>
+    </section>
+
+    <!-- Success stories -->
+    <section class="hb-section">
+      <h2>Success stories <i class="n">5</i></h2>
+      <!-- Real product -->
+      <div class="cards" data-when="mode:off stories:some">
+        <article class="acard">
+          <h3><a data-to="success-story-page">[Success story title]</a></h3>
+          <p class="small muted">Trường Tiểu học Ví Dụ · 1. Pollution-level response scenario</p>
+        </article>
+        <article class="acard">
+          <h3><a data-to="success-story-page">[Success story title]</a></h3>
+          <p class="small muted">Trường THPT Ví Dụ · 2. Adapted facilities</p>
+        </article>
+      </div>
+      <!-- Demonstrator: only during a live demonstration, for its test accounts and staff -->
+      <div class="cards" data-when="mode:on live:open role:user stories:some | mode:on live:open role:staff stories:some">
+        <article class="acard">
+          <h3><a data-to="success-story-page">[Success story title]</a></h3>
+          <p class="small muted">[Session school] · 1. Pollution-level response scenario</p>
+          <span class="label">Live demonstration — Sample</span> <i class="n">6</i>
+        </article>
+      </div>
+      <p class="muted small" data-when="stories:none | mode:on live:closed | mode:on role:visitor">No success story has been published yet.</p>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td><strong>Approved layout (DEC-187):</strong> one line saying who the handbook is for. No search or filter in the MVP (Later).</td><td><code>FR-HOME-010, FR-HBK-005</code></td></tr>
+      <tr><td><i class="n">2</i></td><td><strong>Approved layout (DEC-187):</strong> in-page links to the six sections, so phone users need not scroll through every type.</td><td><code>NFR-043</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>The published articles of the five fixed types, newest first, then the "Success stories" list. <strong>Approved layout (DEC-187):</strong> one section per type, in the order of FR-HBK-001, newest first inside each; a card shows title, summary, credit (school, "Editorial team" or source organisation) and published date. A type with no article shows a short message (<strong>wording approved, DEC-187</strong>).</td><td><code>FR-HBK-001, FR-HBK-003, FR-HBK-009, FR-ADM-031, DEC-183 (4), DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Labels on cards: "Draft — not yet reviewed by experts" for health-related articles not yet reviewed; in demonstrator mode, summaries of real sources carry the draft label and fictitious examples "Sample"; no fictitious content is credited to a real school. <strong>Approved layout (DEC-187):</strong> repeat the article's label on its card.</td><td><code>FR-HBK-013, FR-HBK-014, FR-ADM-038</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>"Success stories" list: approved stories while their group is current and verified at the school. <strong>Approved layout (DEC-187):</strong> a card shows title, school and solution group. Empty-state message when there is none.</td><td><code>FR-HBK-001, FR-HBK-018, FR-SUB-002, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Demonstrator mode: success stories exist only during a live demonstration, are shown only to the session's test accounts and to staff, labelled "Live demonstration — Sample", and are deleted at its end. Visitors see the empty list.</td><td><code>FR-HBK-019, FR-ADM-036, FR-ADM-034</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> cards in one column on phones, three columns from 768 px.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

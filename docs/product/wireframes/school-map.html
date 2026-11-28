@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School map — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Phones: notice, search, filters, map, list (all kept, NFR-043).
+     From 768 px: search, filters and list on the left, map and legend on the right. */
+  .sm { display: grid; gap: 12px; grid-template-areas: "notice" "search" "filters" "map" "list"; }
+  .sm-notice { grid-area: notice; } .sm-search { grid-area: search; } .sm-filters { grid-area: filters; }
+  .sm-map { grid-area: map; } .sm-list { grid-area: list; }
+  @container dev (min-width: 768px) {
+    .sm { grid-template-columns: 380px 1fr; grid-template-areas: "notice notice" "search map" "filters map" "list map"; align-items: start; }
+    .sm { grid-template-rows: auto auto auto 1fr; }
+    .sm-map .map { height: 560px; }
+  }
+  .map { height: 260px; position: relative; }
+  .map .attr { position: absolute; right: 4px; bottom: 2px; font-size: 10px; }
+  .mk { position: absolute; display: inline-block; min-width: 30px; padding: 1px 4px; border: 1px solid var(--ink); background: var(--paper); font-size: 10px; text-align: center; border-radius: 10px 10px 10px 0; }
+  .mk.none { border-style: dashed; }
+  .mk.mine { border-width: 3px; font-weight: 700; }
+  .field { display: block; width: 100%; font: inherit; padding: 6px; border: 1px solid var(--line); background: var(--paper); }
+  .filters-grid { display: grid; gap: 6px; }
+  .fgroup { border: 1px solid var(--soft); margin: 0; padding: 4px 8px; font-size: 13px; }
+  .fgroup legend { font-weight: 600; }
+  .fgroup label { display: inline-block; margin-right: 10px; font-size: 12px; white-space: nowrap; }
+  .card { border: 1px solid var(--line); padding: 8px 10px; }
+  .card + .card { margin-top: 8px; }
+  .card.mine { border-width: 3px; }
+  .legend-list { list-style: none; padding: 0; margin: 0; font-size: 12px; }
+  .legend-list li { margin: 3px 0; }
+</style>
+</head>
+<body data-nav="map">
+
+<div class="wf-bar">
+  <h1>School map</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="visitor" data-shell="visitor">Visitor</option>
+        <option value="linked" data-shell="user">General user with a linked school</option>
+        <option value="rep" data-shell="rep">School representative</option>
+        <option value="staff" data-shell="staff">Staff</option>
+      </select></label>
+    <label>List
+      <select data-key="list">
+        <option value="all">No search or filter</option>
+        <option value="filtered">Search "vi du" and a group filter</option>
+        <option value="none">No school matches</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <h1>School map</h1>
+  <div class="sm">
+    <p class="sm-notice warn">This map shows participating schools only. It is not a complete list of Hanoi schools. It is run by an independent platform. <i class="n">1</i></p>
+
+    <!-- Search -->
+    <section class="sm-search">
+      <label><strong>Search schools</strong> <i class="n">2</i>
+      <input class="field" type="search" placeholder="School name, address or ward / commune" value="" data-when="list:all">
+      <input class="field" type="search" value="vi du" data-when="list:filtered list:none"></label>
+      <p class="small muted">Diacritics are not needed: "vi du" finds "Ví Dụ".</p>
+    </section>
+
+    <!-- Filters -->
+    <details class="sm-filters box" open>
+      <summary><strong>Filter by solution group and status</strong> <span data-when="list:filtered list:none">(1 active)</span> <i class="n">3</i></summary>
+      <p class="small muted">A school must match every group you set. Within one group, any ticked status matches. No box ticked: any status.</p>
+      <div class="filters-grid">
+        <fieldset class="fgroup"><legend>1. Pollution-level response scenario</legend>
+          <label><input type="checkbox"> ✓ Implemented (verified)</label><label><input type="checkbox"> ○ Not yet implemented</label><label><input type="checkbox"> – Not reported</label>
+        </fieldset>
+        <fieldset class="fgroup"><legend>2. Adapted facilities</legend>
+          <label><input type="checkbox"> ✓ Implemented (verified)</label><label><input type="checkbox"> ○ Not yet implemented</label><label><input type="checkbox"> – Not reported</label>
+        </fieldset>
+        <fieldset class="fgroup"><legend>3. Air-quality monitoring</legend>
+          <label><input type="checkbox" data-when="list:filtered list:none" checked><input type="checkbox" data-when="list:all"> ✓ Implemented (verified)</label><label><input type="checkbox"> ○ Not yet implemented</label><label><input type="checkbox"> – Not reported</label>
+        </fieldset>
+        <fieldset class="fgroup"><legend>4. Periodic respiratory check-ups</legend>
+          <label><input type="checkbox"> ✓ Implemented (verified)</label><label><input type="checkbox"> ○ Not yet implemented</label><label><input type="checkbox"> – Not reported</label>
+        </fieldset>
+        <fieldset class="fgroup"><legend>5. Mask-use guidance</legend>
+          <label><input type="checkbox"> ✓ Implemented (verified)</label><label><input type="checkbox"> ○ Not yet implemented</label><label><input type="checkbox"> – Not reported</label>
+        </fieldset>
+        <fieldset class="fgroup"><legend>6. ENT-hygiene guidance</legend>
+          <label><input type="checkbox"> ✓ Implemented (verified)</label><label><input type="checkbox"> ○ Not yet implemented</label><label><input type="checkbox"> – Not reported</label>
+        </fieldset>
+      </div>
+    </details>
+
+    <!-- Map -->
+    <section class="sm-map">
+      <div class="map img" role="img" aria-label="Map of participating schools; the list below gives the same schools">
+        Map (OpenStreetMap tiles)
+        <span data-when="mode:off list:all | mode:off list:filtered | mode:on list:all">
+          <span class="mk" style="left:18%;top:22%" data-when="mode:off">50 %</span>
+          <span class="mk" style="left:55%;top:35%" data-when="mode:off list:all">83 %</span>
+          <span class="mk mine" style="left:38%;top:60%" data-when="mode:off role:linked">★ 33 %</span>
+          <span class="mk" style="left:38%;top:60%" data-when="mode:off role:visitor role:rep role:staff">33 %</span>
+          <span class="mk none" style="left:72%;top:68%" data-when="list:all | mode:on">–</span>
+          <span class="mk none" style="left:25%;top:75%" data-when="mode:on role:visitor role:rep role:staff">–</span>
+          <span class="mk none mine" style="left:25%;top:75%" data-when="mode:on role:linked">★ –</span>
+          <span class="mk none" style="left:62%;top:18%" data-when="mode:on list:all">–</span>
+        </span>
+        <span class="attr">© OpenStreetMap contributors</span>
+      </div>
+      <p class="small muted">Select a marker to open the school's page. <i class="n">4</i></p>
+      <!-- Legend -->
+      <section class="sm-legend box" style="margin-top:12px">
+        <h2>Legend <i class="n">5</i></h2>
+        <ul class="legend-list">
+            <li>Marker colour shows the completion score, and the marker also shows it as text: <span class="mk" style="position:static">1–33 %</span> <span class="mk" style="position:static">34–66 %</span> <span class="mk" style="position:static">67–99 %</span> <span class="mk" style="position:static">100 %</span> — [four colours to be set, distinct from pollution-level colours]</li>
+            <li><span class="mk none" style="position:static">–</span> No verified group yet</li>
+            <li data-when="role:linked"><span class="mk mine" style="position:static">★</span> Your linked school (shown only to you)</li>
+            <li><strong>Completion score:</strong> share of the school's solution groups whose status is "implemented (verified)". Not a grade or a ranking.</li>
+            <li><strong>Group status:</strong> ✓ Implemented (verified) · ○ Not yet implemented · – Not reported</li>
+            <li><strong>Verified</strong> means approved in the platform's review, not certified by an authority.</li>
+        </ul>
+      </section>
+    </section>
+
+
+    <!-- List -->
+    <section class="sm-list">
+      <h2>Schools <i class="n">6</i></h2>
+      <p class="small"><strong data-when="list:all mode:off">5 schools</strong><strong data-when="list:all mode:on">[42] schools</strong><strong data-when="list:filtered mode:off">2 schools</strong><strong data-when="list:filtered mode:on">0 schools</strong><strong data-when="list:none">0 schools</strong> · sorted by name (A→Z)</p>
+
+      <!-- Real product -->
+      <div data-when="mode:off list:all | mode:off list:filtered">
+        <article class="card" data-when="list:all"><h3><a data-to="school-page">Trường THCS An Ví Dụ</a></h3><p class="small">Phường Ví Dụ · Lower secondary · Public</p><p class="small"><strong>5 of 6 groups verified (83 %)</strong></p></article>
+        <article class="card" data-when="list:all"><h3><a data-to="school-page">Trường THCS Đông Ví Dụ</a></h3><p class="small">Xã Ví Dụ · Lower secondary · Private</p><p class="small"><strong>No verified group yet</strong></p></article>
+        <article class="card"><h3><a data-to="school-page">Trường Tiểu học Ví Dụ</a></h3><p class="small">Phường Ví Dụ · Primary · Public</p><p class="small"><strong>3 of 6 groups verified (50 %)</strong></p></article>
+        <article class="card" data-when="role:visitor role:rep role:staff"><h3><a data-to="school-page">Trường Tiểu học Ví Dụ 2</a></h3><p class="small">Phường Ví Dụ · Primary · Public</p><p class="small"><strong>2 of 6 groups verified (33 %)</strong></p></article>
+        <article class="card mine" data-when="role:linked"><h3><a data-to="school-page">Trường Tiểu học Ví Dụ 2</a></h3><p class="small">★ Your linked school</p><p class="small">Phường Ví Dụ · Primary · Public</p><p class="small"><strong>2 of 6 groups verified (33 %)</strong></p></article>
+        <article class="card" data-when="list:all"><h3><a data-to="school-page">Trường THPT Ví Dụ</a></h3><p class="small">Phường Ví Dụ · Upper secondary · Public</p><p class="small"><strong>No verified group yet</strong></p><p class="small muted">Not on the map — location not available <i class="n">7</i></p></article>
+      </div>
+
+      <!-- Demonstrator: real schools, public information only -->
+      <div data-when="mode:on list:all">
+        <article class="card"><h3><a data-to="school-page">Trường THCS An Ví Dụ</a></h3><p class="small">Phường Ví Dụ · Lower secondary · Public</p><p class="small"><strong>No verified group yet</strong></p><p><span class="label">Public information only — this school does not report on the platform</span> <i class="n">8</i></p></article>
+        <article class="card"><h3><a data-to="school-page">Trường Tiểu học Ví Dụ</a></h3><p class="small">Phường Ví Dụ · Primary · Public</p><p class="small"><strong>No verified group yet</strong></p><p><span class="label">Public information only — this school does not report on the platform</span></p></article>
+        <p class="small muted">… [about 30–60 schools of the selected wards / communes]</p>
+      </div>
+
+      <!-- No match -->
+      <div class="box" data-when="list:none | mode:on list:filtered">
+        <p><strong>No school matches your search and filters.</strong> <i class="n">9</i></p>
+        <p class="small">Check the spelling, or choose "Any status" for more groups. The map shows participating schools only.</p>
+      </div>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Notice: participating schools only, not a complete list of Hanoi schools, run by an independent platform.</td><td><code>FR-MAP-004</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Search by name, address or ward / commune, without Vietnamese diacritics; narrows the list and the markers. No place search.</td><td><code>FR-MAP-013, NFR-048, DEC-183 (1)</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Filter by solution group and group status, several groups at once; the list, its count and the markers update. A school must match every selected group; several statuses ticked for one group match any of them; a short help line says so. Folded on phones but kept on the page (approved layout, DEC-187). <strong>Layout following FR-MAP-016 (DEC-187):</strong> status checkboxes per group (replacing the one-select-per-group layout), so several statuses can be chosen for one group.</td><td><code>FR-MAP-015, FR-MAP-016, DEC-187, NFR-043</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Each participating school with a location is a marker; deactivated schools are not shown; OpenStreetMap attribution. Selecting a marker opens the school page (no popup in the MVP). The linked school is highlighted for its user only. <strong>Approved layout (DEC-187):</strong> each marker carries its score as text ("50 %", "–", "★" for the linked school) so colour is never the only signal.</td><td><code>FR-MAP-001, FR-MAP-002, FR-MAP-006, DEC-187, FR-MAP-019, FR-MAP-026, FR-SCH-009, NFR-042</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Legend: marker colours by completion score in four bands — 1–33 %, 34–66 %, 67–99 %, 100 % — in a palette clearly different from pollution-level colours (colours still to be set); the distinct "No verified group yet" marker; the three group statuses, the completion score and what "verified" means.</td><td><code>FR-MAP-006, DEC-187, FR-MAP-007, FR-MAP-008, FR-SUB-033, DEC-033</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>List next to the map: matching schools with the number of results, sorted by name A→Z in Vietnamese order; each card shows name, ward / commune, level, ownership type and completion score, and opens the school page. Never sorted by score. The list is the keyboard alternative to the map and stays on phones. <strong>Approved layout (DEC-187):</strong> the linked school's card also carries "★ Your linked school", so the highlight is not map-only.</td><td><code>FR-MAP-009, FR-MAP-011, FR-MAP-012, FR-MAP-020, NFR-042, NFR-043, NFR-048</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>A school without a location is listed but has no marker. <strong>Approved layout (DEC-187):</strong> its card says "Not on the map — location not available".</td><td><code>DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Demonstrator mode: the real schools of the selected wards / communes appear although they have no representative; every group is "not reported", so every marker is "No verified group yet"; each card carries the "Public information only" label. Live-demonstration data is not shown to visitors.</td><td><code>FR-SCH-024, FR-ADM-028, FR-SCH-023, FR-MAP-005, FR-ADM-036</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>No school matches: the count shows 0 and a short message (<strong>wording approved, DEC-187</strong>).</td><td><code>FR-MAP-009, DEC-183 (5)</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> on phones notice → search → filters → map → legend → list (legend under the map); from 768 px search, filters and list on the left, map and legend on the right.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

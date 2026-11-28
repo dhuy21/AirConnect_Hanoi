@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback board — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .fb-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .fb { display: grid; gap: 12px; }
+  @container dev (min-width: 768px) {
+    .fb { grid-template-columns: 280px 1fr; align-items: start; }
+  }
+  .filters label { display: block; font-size: 13px; margin-bottom: 8px; }
+  .filters select { display: block; width: 100%; font: inherit; margin-top: 2px; }
+  .rcard { border: 1px solid var(--line); padding: 8px 10px; }
+  .rcard + .rcard { margin-top: 8px; }
+  .rcard .tags { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
+</style>
+</head>
+<body data-nav="feedback">
+
+<div class="wf-bar">
+  <h1>Feedback board</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="visitor" data-shell="visitor">Visitor</option>
+        <option value="user" data-shell="user">General user</option>
+        <option value="rep" data-shell="rep">School representative</option>
+        <option value="staff" data-shell="staff">Staff</option>
+      </select></label>
+    <label>List
+      <select data-key="list">
+        <option value="all">No filter</option>
+        <option value="filtered">Filtered by ward / commune</option>
+        <option value="nomatch">No report matches the filters</option>
+        <option value="empty">Nothing published yet</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="fb-top">
+    <div>
+      <h1>Feedback board</h1>
+      <p class="muted small">Published reports about pollution causes around schools and difficulties in implementing solutions, and what is being done about them. <i class="n">1</i></p>
+    </div>
+    <a class="btn primary" data-to="feedback-report-form">Submit a report</a> <i class="n">2</i>
+  </div>
+
+  <div class="fb">
+    <details class="filters box" open>
+      <summary><strong>Filters</strong> <i class="n">3</i></summary>
+      <label>Category
+        <select><option>All categories</option><option>Pollution cause around a school</option><option>Difficulty in implementing a solution</option></select></label>
+      <label>Ward / commune
+        <select data-when="list:all list:empty"><option>All wards / communes</option></select>
+        <select data-when="list:filtered list:nomatch"><option>Phường Ví Dụ</option></select></label>
+      <label>Follow-up status
+        <select data-when="list:all list:filtered list:empty"><option>All statuses</option><option>○ Received</option><option>→ Forwarded</option><option>… In progress</option><option>✓ Resolved</option><option>✕ Cannot be resolved now</option></select>
+        <select data-when="list:nomatch"><option>✕ Cannot be resolved now</option></select></label>
+    </details>
+
+    <section>
+      <p class="small" data-when="list:all"><strong>[24] reports</strong> · newest first</p>
+      <p class="small" data-when="list:filtered"><strong>2 reports</strong> · newest first</p>
+      <p class="small" data-when="list:nomatch list:empty"><strong>0 reports</strong></p>
+
+      <div data-when="list:all list:filtered">
+        <article class="rcard">
+          <h3><a data-to="feedback-report-page">[Report title as written]</a> <i class="n">4</i></h3>
+          <p class="small">Pollution cause around a school — Waste burning · Phường Ví Dụ · published 27 Nov 2026</p>
+          <div class="tags"><span class="label" data-when="mode:on">Sample</span><span class="status">Unverified report</span><span class="status">○ Received</span></div>
+        </article>
+        <article class="rcard">
+          <h3><a data-to="feedback-report-page">[Report title as written]</a></h3>
+          <p class="small">Difficulty in implementing a solution · Phường Ví Dụ · published 20 Nov 2026</p>
+          <div class="tags"><span class="label" data-when="mode:on">Sample</span><span class="status">Facts checked by the platform team</span><span class="status">… In progress</span></div>
+        </article>
+        <article class="rcard" data-when="list:all">
+          <h3><a data-to="feedback-report-page">[Report title as written]</a></h3>
+          <p class="small">Pollution cause around a school — Construction site · Xã Ví Dụ · published 2 Nov 2026</p>
+          <div class="tags"><span class="label" data-when="mode:on">Sample</span><span class="status">Facts checked by the platform team</span><span class="status done">✓ Resolved</span></div>
+        </article>
+        <p class="small muted" data-when="list:all">[Pagination — not fixed by the documents]</p>
+      </div>
+
+      <div class="box" data-when="list:nomatch">
+        <p><strong>No report matches these filters.</strong> <i class="n">5</i></p>
+        <p class="small">Choose "All" in one of the filters to see more reports.</p>
+      </div>
+      <div class="box" data-when="list:empty">
+        <p><strong>No report has been published yet.</strong></p>
+        <p class="small">Reports appear here after a moderator has checked them.</p>
+      </div>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td><strong>Approved layout (DEC-187):</strong> one line explaining the board.</td><td><code>FR-FBK-002</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Anyone, with or without an account, can open the report form from the board. In demonstrator mode the form itself shows the test-account limit.</td><td><code>FR-FBK-001, FR-ACC-001, NFR-001</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Filters: category, ward / commune (the 126 fixed wards / communes), follow-up status. Folded on phones but kept on the page.</td><td><code>FR-FBK-011, FR-ADM-031, NFR-043</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Published reports, newest first; resolved reports stay listed. <strong>Approved layout (DEC-187):</strong> a card shows the title as written, category (and pollution-cause type), ward / commune, published date, label and follow-up status; statuses use a symbol and text — ○ received, → forwarded, … in progress, ✓ resolved, ✕ cannot be resolved now. No submitter information. In demonstrator mode every report is a fictitious sample labelled "Sample" that names no real school.</td><td><code>FR-FBK-011, FR-FBK-009, FR-FBK-020, FR-FBK-012, FR-FBK-031, NFR-042, NFR-049</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Empty states (<strong>wording approved, DEC-187</strong>): no report matches the filters; nothing published yet.</td><td><code>DEC-183 (5)</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> on phones filters above the list; from 768 px filters in a left column. Pagination is not fixed by the documents.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

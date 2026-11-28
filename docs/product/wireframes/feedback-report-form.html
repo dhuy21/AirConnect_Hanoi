@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback report form — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .frm { max-width: 640px; }
+  .fld { margin: 0 0 12px; }
+  .fld > label, .fld > legend { display: block; font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .fld .hint { font-size: 12px; color: var(--muted); margin: 2px 0; }
+  .fld input[type=text], .fld input[type=email], .fld input[type=date], .fld textarea, .fld select { display: block; width: 100%; font: inherit; padding: 6px; border: 1px solid var(--line); background: var(--paper); }
+  .fld textarea { height: 110px; }
+  fieldset.fld { border: 1px solid var(--line); padding: 8px 10px; }
+  fieldset.fld label { display: block; font-weight: normal; }
+  .err { border-left: 4px solid var(--ink); padding: 2px 8px; font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .fld.bad input, .fld.bad textarea { border: 2px solid var(--ink); }
+  .drop { border: 1px dashed var(--line); padding: 12px; text-align: center; font-size: 12px; color: var(--muted); }
+  .honeypot { display: none; }
+  .done { max-width: 640px; }
+</style>
+</head>
+<body data-nav="feedback">
+
+<div class="wf-bar">
+  <h1>Feedback report form</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="visitor" data-shell="visitor">Visitor</option>
+        <option value="user" data-shell="user">Signed-in user</option>
+      </select></label>
+    <label>Step
+      <select data-key="step">
+        <option value="form">Empty form</option>
+        <option value="invalid">Not sent: validation errors</option>
+        <option value="rate">Not sent: rate limit</option>
+        <option value="blocked">Not sent: not a test account (demonstrator)</option>
+        <option value="sent">Sent</option>
+        <option value="resend">Send again, prefilled (signed-in)</option>
+      </select></label>
+    <label>Category chosen
+      <select data-key="cat">
+        <option value="cause">Pollution cause around a school</option>
+        <option value="diff">Difficulty in implementing a solution</option>
+      </select></label>
+    <label>Visitor's email
+      <select data-key="email">
+        <option value="given">Given</option>
+        <option value="none">Left empty</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <p class="small"><a data-to="feedback-board">← Feedback board</a></p>
+
+  <!-- ===== Sent ===== -->
+  <section class="done box" data-when="step:sent">
+    <h1>✓ Your report has been sent <i class="n">9</i></h1>
+    <p>A moderator will check it before it is published on the feedback board.</p>
+    <p data-when="role:visitor email:given">We have sent an acknowledgment of receipt to the address you gave. We will email you when the report is published or if it cannot be published.</p>
+    <p data-when="role:visitor email:none">You left no email address: you can follow your report on the feedback board once it is published.</p>
+    <p data-when="role:user">You can follow it in <a data-to="my-reports">My reports</a>.</p>
+    <p><a class="btn" data-to="feedback-board">Back to the feedback board</a></p>
+  </section>
+
+  <!-- ===== Form ===== -->
+  <div class="frm" data-when="step:form step:invalid step:rate step:blocked step:resend">
+    <h1>Submit a feedback report <i class="n">1</i></h1>
+
+    <p class="warn" data-when="mode:on role:visitor">Demonstrator — forms are limited to test accounts. Without signing in, a report is accepted only with an email address on the team's list. <i class="n">10</i></p>
+
+    <div class="warn" data-when="step:resend role:user">
+      <p><strong>Prefilled from your rejected report "[title]".</strong> Reason: [moderator's reason]. Change what is needed, then send it as a new report. <i class="n">11</i></p>
+    </div>
+
+    <div class="warn" data-when="step:invalid" role="alert">
+      <p><strong>Your report was not sent.</strong> Please correct the 2 fields marked below.</p>
+    </div>
+    <div class="warn" data-when="step:rate" role="alert">
+      <p><strong>Your report was not sent.</strong> Too many reports have been sent from your network in the last hour. Please try again later.</p>
+    </div>
+    <div class="warn" data-when="step:blocked mode:on" role="alert">
+      <p><strong>Demonstrator — forms are limited to test accounts.</strong> This email address is not on the team's list.</p>
+    </div>
+
+    <p class="warn">Do not name individuals or include personal data (names, faces, phone numbers, licence plates). <i class="n">2</i></p>
+
+    <form>
+      <fieldset class="fld">
+        <legend>Category (required) <i class="n">3</i></legend>
+        <div data-when="cat:cause">
+          <label><input type="radio" checked> Pollution cause around a school</label>
+          <label><input type="radio"> Difficulty in implementing a solution</label>
+        </div>
+        <div data-when="cat:diff">
+          <label><input type="radio"> Pollution cause around a school</label>
+          <label><input type="radio" checked> Difficulty in implementing a solution</label>
+        </div>
+        <div data-when="cat:cause" style="margin-top:6px">
+          <label>Type of pollution cause (required)</label>
+          <select><option>Choose…</option><option>Construction site</option><option>Traffic</option><option>Waste burning</option><option>Industry</option><option>Other</option></select>
+        </div>
+      </fieldset>
+
+      <div class="fld" data-when="step:form step:rate step:blocked step:resend">
+        <label>Title (required)</label>
+        <input type="text" value="" placeholder="[max length]">
+      </div>
+      <div class="fld bad" data-when="step:invalid">
+        <label>Title (required)</label>
+        <input type="text" value="">
+        <p class="err">⚠ Enter a title.</p>
+      </div>
+
+      <div class="fld">
+        <label>Description (required)</label>
+        <p class="hint">Write in Vietnamese or English. Say what you saw, where and when. <i class="n">4</i></p>
+        <textarea placeholder="[max length]"></textarea>
+      </div>
+
+      <div class="fld">
+        <label>Ward / commune (required)</label>
+        <select><option>Choose a ward / commune…</option><option>Phường Ví Dụ</option><option>Xã Ví Dụ</option></select>
+      </div>
+
+      <div class="fld">
+        <label>Related school (optional)</label>
+        <select><option>None</option><option>[School records, searchable]</option></select>
+      </div>
+
+      <div class="fld">
+        <label>Date observed (optional)</label>
+        <input type="text" placeholder="dd/mm/yyyy">
+      </div>
+
+      <div class="fld" data-when="step:form step:rate step:blocked step:resend">
+        <label>Photos (optional, up to 3) <i class="n">5</i></label>
+        <p class="hint">JPEG, PNG or WebP, up to 5 MB each. Location and other hidden data are removed. Photos stay private until a moderator approves them.</p>
+        <div class="drop">Add photos</div>
+        <p class="small" data-when="step:resend">photo-1.jpg (2.1 MB) · <a href="#">Remove</a><br>photo-2.jpg (1.4 MB) · <a href="#">Remove</a></p>
+      </div>
+      <div class="fld bad" data-when="step:invalid">
+        <label>Photos (optional, up to 3)</label>
+        <p class="hint">JPEG, PNG or WebP, up to 5 MB each.</p>
+        <p class="small">photo-1.jpg (2.1 MB) · <a href="#">Remove</a></p>
+        <p class="err">⚠ photo-2.heic was not added: use a JPEG, PNG or WebP image of 5 MB or less.</p>
+      </div>
+
+      <!-- Visitor contact -->
+      <div class="fld" data-when="role:visitor">
+        <label><span data-when="mode:off">Your email address (optional)</span><span data-when="mode:on">Your email address (required in the demonstrator)</span> <i class="n">6</i></label>
+        <p class="hint">Only the platform's operators see it. It is used only for messages about this report and deleted when the report is closed.</p>
+        <p class="hint"><strong>Under 16?</strong> Ask a parent or teacher to send the report, or leave no contact.</p>
+        <input type="email" value="" placeholder="name@example.com">
+      </div>
+
+      <!-- Signed-in -->
+      <p class="small" data-when="role:user">This report will be linked to your account so you can follow it in My reports. Staff do not see who sent it. <i class="n">7</i></p>
+
+      <div class="honeypot" aria-hidden="true"><label>Leave this empty <input type="text" tabindex="-1"></label></div>
+
+      <p><button class="btn primary" type="button">Send report</button> <i class="n">8</i></p>
+    </form>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Anyone, with or without an account, can submit a report. Opened from the feedback board. No "pupil / teacher / admin" capacity is asked.</td><td><code>FR-FBK-001, FR-FBK-003, FR-ACC-001</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Reminder not to name individuals or include personal data. <strong>Approved layout (DEC-187):</strong> the examples in brackets, taken from the moderator's photo check.</td><td><code>FR-FBK-005, FR-FBK-006</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Two fixed categories; for a pollution cause, its type from the list managed by administrators (construction site, traffic, waste burning, industry, other).</td><td><code>FR-FBK-002, FR-ADM-031</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Title, description and ward / commune required; related school, date observed and photos optional. Written in Vietnamese or English and shown as written. Maximum lengths are not fixed by the documents. <strong>Approved layout (DEC-187):</strong> the hint "Say what you saw, where and when".</td><td><code>FR-FBK-003, FR-FBK-007</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Up to three photos: JPEG, PNG or WebP up to 5 MB; metadata including location removed; private until approved.</td><td><code>FR-FBK-003, NFR-023, NFR-008</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Visitors only: optional email, visible to operators only, deleted when the report is closed, used only for this report; advice for people under 16.</td><td><code>FR-FBK-004, FR-NOTIF-026</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Signed in: no email field; the report is linked to the account, which stays hidden from all staff.</td><td><code>FR-FBK-033, FR-FBK-024</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>On sending: server-side validation, a hidden honeypot field, rate limit of 5 reports per hour per network address; stored as pending. Errors (<strong>wording approved, DEC-187</strong>): missing required field or wrong photo type / size — not sent, the form stays filled; rate limit — not sent, the flow ends.</td><td><code>NFR-025, NFR-021, FR-FBK-023, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Confirmation on screen: the report will be checked before publication. A visitor who left an email receives an acknowledgment, then the publication notice (with a link to the report) or the rejection reason; without email the report is followed on the board only. An account holder follows it in "My reports".</td><td><code>DEC-183 (4), FR-NOTIF-025, FR-FBK-011, FR-FBK-024</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Demonstrator mode: usable by test accounts; without signing in, accepted only with an allow-listed email (so the email becomes required); anyone else sees "Demonstrator — forms are limited to test accounts". Emails go only to the team's addresses.</td><td><code>NFR-001, NFR-031, FR-NOTIF-046</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>After a rejection, the submitter may send the report again as a new report, which may be prefilled; the moderator never edits it. <strong>Approved layout (DEC-187):</strong> a signed-in submitter starts this from "My reports"; the reason is repeated above the form. The form is prefilled and the photos are kept; the submitter can remove any of them before sending.</td><td><code>FR-ADM-010, FR-FBK-010, DEC-185 (4), DEC-187</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

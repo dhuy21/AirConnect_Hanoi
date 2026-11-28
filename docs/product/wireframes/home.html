@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .home { display: flex; flex-direction: column; gap: 12px; }
+  .h-banner { border: 2px solid var(--ink); background: var(--fill); padding: 10px 12px; }
+  .aq-grid { display: grid; gap: 12px; }
+  .stations { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .stations th, .stations td { text-align: left; border-top: 1px solid var(--soft); padding: 4px 6px; vertical-align: top; }
+  .stations tr.stale td { color: var(--muted); }
+  .swatch { display: inline-block; border: 1px solid var(--ink); padding: 0 6px; font-size: 11px; }
+  .info-points { display: grid; gap: 10px; }
+  .info-points .img { height: 80px; }
+  .hl-cols { display: grid; gap: 12px; }
+  .hl-cols ul { list-style: none; margin: 0; padding: 0; }
+  .hl-cols li { border-top: 1px solid var(--soft); padding: 6px 0; }
+  .cta-row { display: grid; gap: 12px; }
+  @container dev (min-width: 768px) {
+    .aq-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+    .info-points, .hl-cols { grid-template-columns: repeat(3, 1fr); }
+    .cta-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body data-nav="home">
+
+<div class="wf-bar">
+  <h1>Home</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="visitor" data-shell="visitor">Visitor</option>
+        <option value="general" data-shell="user">General user</option>
+        <option value="rep" data-shell="rep">School representative</option>
+        <option value="staff" data-shell="staff">Staff</option>
+      </select></label>
+    <label>Air quality
+      <select data-key="aq">
+        <option value="high">Headline at 4th level or worse (banner)</option>
+        <option value="low">Headline below the 4th level</option>
+        <option value="stale">Highest station out of date</option>
+        <option value="nodata">No recent data</option>
+      </select></label>
+    <label>Infographic
+      <select data-key="info">
+        <option value="draft">Not yet reviewed</option>
+        <option value="reviewed">Expert review recorded</option>
+      </select></label>
+    <label>Highlights
+      <select data-key="hl">
+        <option value="items">Items to show</option>
+        <option value="empty">All sections empty</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="home">
+    <!-- Pollution banner: always on top -->
+    <section class="h-banner" data-when="aq:high" role="status">
+      <p><strong>⚠ Air quality is Unhealthy (4th of 6 levels) at [Station name]</strong> <i class="n">1</i></p>
+      <p>162 US AQI — AQICN · measured 14:00, 28 Nov 2026 (Hanoi time)</p>
+      <p class="small">"Some members of the general public may experience health effects; members of sensitive groups may experience more serious health effects." — US EPA</p>
+    </section>
+
+    <!-- City air quality -->
+    <section class="h-aq box">
+      <h2>Air quality in Hanoi today <i class="n">3</i></h2>
+
+      <p data-when="aq:nodata"><strong>No recent data</strong></p>
+      <p class="small muted" data-when="aq:nodata">No monitoring station has sent a value in the last 2 hours.</p>
+
+      <div class="aq-grid" data-when="aq:high aq:low aq:stale">
+        <div>
+          <p class="small">Highest up-to-date reading: <strong><span data-when="aq:high">[Station name A]</span><span data-when="aq:low aq:stale">[Station name B]</span></strong> · [station type]</p>
+          <div data-when="aq:high">
+            <p><span class="value">162</span> US AQI — AQICN</p>
+            <p><strong>Unhealthy</strong> <span class="small muted">(4th of 6 levels)</span> <span class="swatch">[level colour]</span></p>
+            <p class="small">Measured 14:00, 28 Nov 2026 (Hanoi time) · [averaging period, when known]</p>
+            <p class="small">"Some members of the general public may experience health effects; members of sensitive groups may experience more serious health effects." — US EPA</p>
+          </div>
+          <div data-when="aq:low aq:stale">
+            <p><span class="value">128</span> US AQI — AQICN</p>
+            <p><strong>Unhealthy for Sensitive Groups</strong> <span class="small muted">(3rd of 6 levels)</span> <span class="swatch">[level colour]</span></p>
+            <p class="small">Measured 14:00, 28 Nov 2026 (Hanoi time) · [averaging period, when known]</p>
+            <p class="small">"Members of sensitive groups may experience health effects. The general public is less likely to be affected." — US EPA</p>
+          </div>
+        </div>
+        <div>
+          <h3>All stations, highest to lowest <i class="n">4</i></h3>
+          <table class="stations">
+            <thead><tr><th>Station</th><th>US AQI</th><th>Level</th><th>Measured</th></tr></thead>
+            <tbody>
+              <tr data-when="aq:high"><td>[Station name A]</td><td>162</td><td>Unhealthy (4/6)</td><td>14:00</td></tr>
+              <tr class="stale" data-when="aq:stale"><td>[Station name A]</td><td>171</td><td>— out of date</td><td>09:00, 28 Nov 2026</td></tr>
+              <tr><td>[Station name B]</td><td>128</td><td>Unhealthy for Sensitive Groups (3/6)</td><td>14:00</td></tr>
+              <tr><td>[Station name C]</td><td>96</td><td>Moderate (2/6)</td><td>14:00</td></tr>
+              <tr class="stale"><td>[Station name D]</td><td>88</td><td>— out of date</td><td>06:00, 28 Nov 2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="small muted">Values are hourly readings at monitoring stations. US AQI — AQICN: interim source, not converted to VN_AQI. Data: World Air Quality Index project (aqicn.org) and [originating agency]. <i class="n">5</i></p>
+    </section>
+
+    <!-- Infographic -->
+    <section class="h-info box">
+      <h2>Why air pollution matters for children <i class="n">6</i></h2>
+      <p data-when="info:draft"><span class="label">Draft — not yet reviewed by experts</span></p>
+      <p class="small" data-when="info:reviewed">Reviewed by [expert name], [qualification], on [dd/mm/yyyy].</p>
+      <div class="info-points">
+        <div><div class="img" role="img" aria-label="[alt text]">Illustration</div><h3>1. How air pollution affects children's breathing</h3><p class="small">[Short text]</p></div>
+        <div><div class="img" role="img" aria-label="[alt text]">Illustration</div><h3>2. Why children are more sensitive than adults</h3><p class="small">[Short text]</p></div>
+        <div><div class="img" role="img" aria-label="[alt text]">Illustration</div><h3>3. Children who need special care</h3><p class="small">[Short text — e.g. asthma, allergic rhinitis]</p></div>
+      </div>
+      <p class="small muted">Sources: [source 1]; [source 2]</p>
+      <p><a data-to="handbook">Read more in the handbook →</a></p>
+    </section>
+
+    <!-- Highlights -->
+    <section class="h-hl">
+      <h2>What's new <i class="n">7</i></h2>
+      <div class="hl-cols">
+        <div class="box">
+          <h3>Newly verified at schools</h3>
+          <ul data-when="mode:off hl:items">
+            <li><a data-to="school-page">Trường Tiểu học Ví Dụ</a><br><span class="small">✓ Pollution-level response scenario · verified 20 Nov 2026</span></li>
+            <li><a data-to="school-page">Trường THCS Ví Dụ</a><br><span class="small">✓ Air-quality monitoring · verified 14 Nov 2026</span></li>
+            <li><a data-to="school-page">Trường THPT Ví Dụ</a><br><span class="small">✓ Adapted facilities · verified 3 Nov 2026</span></li>
+          </ul>
+          <p class="muted small" data-when="mode:on | hl:empty">No solution group has been newly verified in the last 30 days.</p>
+        </div>
+        <div class="box">
+          <h3>Latest handbook articles</h3>
+          <ul data-when="hl:items">
+            <li><a data-to="article-page">[Article title]</a> <span class="label" data-when="mode:on">Sample</span><br><span class="small">Checklist · 25 Nov 2026</span></li>
+            <li><a data-to="article-page">[Article title]</a> <span class="label">Draft — not yet reviewed by experts</span><br><span class="small">Research summary · 18 Nov 2026</span></li>
+            <li><a data-to="article-page">[Article title]</a><br><span class="small">Implementation guide · 2 Nov 2026</span></li>
+          </ul>
+          <p class="muted small" data-when="hl:empty">No article has been published yet.</p>
+        </div>
+        <div class="box">
+          <h3>Featured feedback reports</h3>
+          <ul data-when="hl:items">
+            <li><a data-to="feedback-report-page">[Report title]</a> <span class="label" data-when="mode:on">Sample</span><br><span class="small">Unverified report · … In progress · Phường Ví Dụ</span></li>
+            <li><a data-to="feedback-report-page">[Report title]</a> <span class="label" data-when="mode:on">Sample</span><br><span class="small">Facts checked by the platform team · → Forwarded · Phường Ví Dụ</span></li>
+          </ul>
+          <p class="muted small" data-when="hl:empty">No report is featured at the moment.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- About block -->
+    <section class="h-about box">
+      <h2>About AirConnect Hanoi <i class="n">2</i></h2>
+      <p>AirConnect Hanoi is an independent platform developed by a student team. It grew out of research on air pollution in Hanoi carried out in 2025.</p>
+      <p>[About text for Hanoi schools, pupils, parents and school staff — edited by administrators]</p>
+      <p data-when="mode:on"><span class="label">Demonstrator — some content is sample or draft</span></p>
+    </section>
+
+    <!-- Calls to action -->
+    <section class="h-cta">
+      <div class="cta-row">
+        <div class="box" data-when="role:visitor">
+          <h2>Join AirConnect Hanoi <i class="n">8</i></h2>
+          <p class="small">Follow a school, rate articles and react to reports. Accounts are for people aged 16 or older.</p>
+          <a class="btn primary" data-to="registration">Join</a>
+          <p class="small muted" data-when="mode:on">Demonstrator — forms are limited to test accounts</p>
+        </div>
+        <div class="box">
+          <h2>Your school wants to take part? <i class="n">9</i></h2>
+          <p class="small">Contact the team. An administrator may invite a representative of your school.</p>
+          <a class="btn" data-to="contact-form">Contact the team</a>
+          <p class="small muted" data-when="mode:on">Demonstrator — forms are limited to test accounts</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Banner at the very top, above all other content, only when the headline station is at the 4th level of its index or worse (VN_AQI ≥ 151, US AQI ≥ 151), with that index's health text. No banner on out-of-date data or without data. Level in words and by position with a warning symbol, not colour alone.</td><td><code>FR-HOME-014, FR-AQ-026, NFR-042</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>About block: independent platform, developed by a student team, grown out of research on air pollution in Hanoi in 2025; names no partner. Text addresses schools, pupils, parents and staff; never "live" or "real-time", no forums, marketplace or AI insights. Edited by administrators. In demonstrator mode it adds "Demonstrator — some content is sample or draft".</td><td><code>FR-HOME-007, FR-HOME-010, FR-ADM-018</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>City headline: the named station with the highest up-to-date value, its level (label, position and colour in its own index), source, index, time of measurement in Hanoi time and averaging period when known, and the health text. If the highest station is out of date, the headline is the highest up-to-date one. With no recent data: "No recent data", never sample values. The home is the same for everyone (except the "Join" call to action, see 8) and does not refresh by itself.</td><td><code>FR-HOME-001, FR-HOME-004, FR-HOME-011, FR-HOME-012, FR-HOME-013, FR-AQ-004, FR-AQ-012, FR-AQ-019, FR-AQ-021, FR-AQ-026, NFR-049, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>List of stations, highest to lowest; out-of-date values greyed with their time, without level or health text. A list, not a map of stations. <strong>Approved layout (DEC-187):</strong> a table (station, value, level, time); out-of-date rows show "— out of date" so greying is not the only signal.</td><td><code>FR-HOME-012, FR-HOME-015, FR-AQ-020, NFR-042</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Values from the interim source are labelled "US AQI — AQICN", never converted or combined, with WAQI and originating-agency attribution. Wording "hourly", not "live".</td><td><code>FR-AQ-002, FR-AQ-003, FR-AQ-005, FR-AQ-006, FR-HOME-010</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>One infographic block on three points, text with illustrations (alternative text), its sources and "read more" to the handbook. Labelled "Draft — not yet reviewed by experts" until an administrator records the expert review, then the expert's name, qualification and date.</td><td><code>FR-HOME-016, FR-HOME-017, FR-ADM-017, NFR-042</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Three highlights, up to three items each: groups newly verified in the last 30 days (newest first, linking to the school page), latest articles, reports featured by staff (open and share without sign-in; reacting needs sign-in, on the report page). Never selected or ordered by completion score. Each empty section shows a short message (<strong>wording approved, DEC-187</strong>, per DEC-183 (5)). In demonstrator mode the school highlights are always empty, articles carry their Sample or Draft label and reports are labelled "Sample".</td><td><code>FR-HOME-018, FR-HOME-019, FR-HOME-020, FR-HOME-021, FR-HOME-022, FR-HBK-014, FR-FBK-031, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>"Join" to registration, stating 16+, shown to visitors only. In demonstrator mode it says forms are limited to test accounts. <strong>Approved layout (DEC-187):</strong> the short lead-in sentence.</td><td><code>FR-HOME-008, FR-HOME-004, DEC-187, NFR-001</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>"Your school wants to take part?" to the contact form handled by administrators, shown to everyone. In demonstrator mode it says forms are limited to test accounts. <strong>Approved layout (DEC-187):</strong> the short lead-in sentence.</td><td><code>FR-HOME-009, DEC-187, NFR-001</code></td></tr>
+      <tr><td>—</td><td><strong>Section order</strong> (open question 17, decided): banner when needed → air quality → infographic → What's new → About → calls to action. The air-quality value is on the first phone screen; independence is also stated in every page footer and in the source labels.</td><td><code>FR-HOME-005, DEC-187, NFR-043, NFR-056</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> one column on phones; from 768 px the headline and station list side by side, and the three infographic points, three highlights and the calls to action in columns. No statistics are shown.</td><td><code>NFR-043, FR-HOME-024</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

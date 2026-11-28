@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign-in — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .narrow { max-width: 520px; }
+  @container dev (min-width: 768px) { .narrow { margin: 16px auto; } }
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl { display: block; font-weight: 600; margin-bottom: 2px; }
+  .field input[type=email], .field input[type=password], .field input[type=text] { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .err-summary h2 { font-size: 15px; margin: 0 0 4px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 2px; }
+  .info { border: 1px dashed var(--ink); padding: 8px 10px; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Sign-in</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Arrived from
+      <select data-key="from">
+        <option value="nav">"Sign in" in the navigation</option>
+        <option value="email">A link in a notification email</option>
+        <option value="action">An action that needs an account</option>
+        <option value="session">Session ended</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="form">Form</option>
+        <option value="wrong">Wrong email or password</option>
+        <option value="locked">Locked after 10 failures</option>
+        <option value="unverified">Unverified account — Verify your email</option>
+        <option value="resent">New verification link sent</option>
+        <option value="resendlimit">New link: limit reached (3 per hour)</option>
+        <option value="suspended">Suspended account</option>
+      </select></label>
+    <label>Remember me
+      <select data-key="rm">
+        <option value="off">Not ticked</option>
+        <option value="on">Ticked</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Sign-in form, with its messages -->
+  <div class="narrow" data-when="st:form st:wrong st:locked">
+    <h1>Sign in <i class="n">1</i></h1>
+
+    <p class="info" data-when="from:email st:form">Sign in to open this page. <i class="n">3</i></p>
+    <p class="info" data-when="from:action st:form">Sign in to continue. <i class="n">3</i></p>
+    <p class="info" data-when="from:session st:form">Your session has ended. Sign in again. <i class="n">3</i></p>
+
+    <div class="err-summary" role="alert" data-when="st:wrong">
+      <h2>The email address or password is not correct <i class="n">4</i></h2>
+      <p>Check them and try again, or <a data-to="password-reset-request">reset your password</a>.</p>
+    </div>
+
+    <div class="err-summary" role="alert" data-when="st:locked">
+      <h2>Too many attempts <i class="n">5</i></h2>
+      <p>Try again in 15 minutes or <a data-to="password-reset-request">reset your password</a>.</p>
+    </div>
+
+    <form onsubmit="return false">
+      <label class="field">
+        <span class="lbl">Email address</span>
+        <input type="email" autocomplete="email" data-when="st:form">
+        <input type="email" autocomplete="email" value="lan.nguyen@example.com" data-when="st:wrong st:locked">
+      </label>
+      <label class="field">
+        <span class="lbl">Password</span>
+        <input type="password" autocomplete="current-password">
+      </label>
+      <p class="small"><a data-to="password-reset-request">Forgot your password?</a></p>
+
+      <div class="field">
+        <label class="check"><input type="checkbox" data-when="rm:off"><input type="checkbox" checked data-when="rm:on"> Remember me <i class="n">2</i></label>
+        <span class="hint">Keeps you signed in on this device for up to 30 days. Does not apply to staff accounts.</span>
+      </div>
+
+      <p><button class="btn primary" type="submit">Sign in</button></p>
+    </form>
+    <p class="small">New here? <a data-to="registration">Join</a> <i class="n">9</i></p>
+  </div>
+
+  <!-- Unverified account -->
+  <div class="narrow" data-when="st:unverified st:resent st:resendlimit">
+    <h1>Verify your email <i class="n">6</i></h1>
+    <div class="ok" role="status" data-when="st:resent">
+      <p><strong>We have sent a new link to lan.nguyen@example.com.</strong></p>
+      <p>Earlier links no longer work.</p>
+    </div>
+    <div class="err-summary" role="alert" data-when="st:resendlimit">
+      <h2>You have asked for 3 new links in the last hour</h2>
+      <p>Use the newest link you received, or try again after [hh:mm].</p>
+    </div>
+    <p>Your email address <strong>lan.nguyen@example.com</strong> is not confirmed yet, so your account cannot be used.</p>
+    <p>Open the link we sent to it. A link works once, for 48 hours, and only the newest link works.</p>
+    <p data-when="st:unverified st:resent"><button class="btn primary" type="button">Send a new link</button></p>
+    <p class="small muted">You can ask for up to 3 new links per hour.</p>
+  </div>
+
+  <!-- Suspended account -->
+  <div class="narrow" data-when="st:suspended">
+    <h1>Your account is suspended <i class="n">7</i></h1>
+    <p>You cannot sign in while your account is suspended.</p>
+    <div class="box">
+      <p class="small muted">Reason</p>
+      <p>[Suspension reason written by an administrator]</p>
+    </div>
+    <p style="margin-top:12px">You can ask for your account to be deleted through the <a data-to="contact-form">contact form</a> (type "Request about my account or data") or by writing to [team contact address].</p>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>One sign-in with email and password for every role the person holds; no separate school or staff sign-in. "Forgot your password?" leads to the Password reset request. Credentials and permissions are checked on the server. After sign-in the person lands on the Personal dashboard, or on the item an email link pointed to.</td><td><code>FR-ACC-012, FR-ACC-014, FR-HOME-002, FR-DASH-001, FR-NOTIF-045, NFR-019</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>"Remember me": for a general user the session is renewed for up to 30 days; staff sessions last 12 hours and end after 2 hours of inactivity whatever is ticked. Nothing is kept in browser storage. <strong>Approved layout (DEC-187):</strong> not ticked by default, with a one-line hint.</td><td><code>NFR-018, FR-ACC-012</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Why the person is here: a link from a notification email asks them to sign in first, then opens the item; an action that needs an account (opinion, flag, rating) sends them here first; a session that ended (inactivity, end of lifetime, password change, role removal, suspension or deletion elsewhere) asks them to sign in again. <strong>Approved layout (DEC-187):</strong> the wording of the three lines.</td><td><code>FR-NOTIF-045, FR-ACC-002, NFR-018, NFR-019</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Wrong email or password: one neutral message that never says which of the two is wrong, so it never reveals whether the address has an account; no field is singled out. The failure is counted. <strong>Approved layout (DEC-187):</strong> the wording.</td><td><code>NFR-021, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>After 10 failed sign-ins in a row for an address, the same neutral message appears for any address, whether or not an account exists. Only a real account is locked for 15 minutes and receives the notice email; a password reset lifts the lock at once.</td><td><code>NFR-021, FR-NOTIF-011, DEC-166, DEC-183 (5), DEC-187</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Unverified account: it cannot be used; "Verify your email" with "Send a new link". At most 3 new links per hour per account; a link lasts 48 hours, works once and is replaced by a newer one. <strong>Approved layout (DEC-187):</strong> this screen appears only when the email and password are right, so it reveals nothing to someone who does not hold the password.</td><td><code>FR-ACC-006, NFR-020, NFR-021, DEC-183 (4), DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Suspended account: sign-in is refused with a message that states the reason kept on the account (the reason is not sent by email). The person may ask for deletion through the contact form or by writing to the team's contact address given in the privacy notice (UF-20). Shown, like 6, only when the email and password are right.</td><td><code>FR-ACC-035, FR-ADM-023, DEC-185 (4), NFR-010</code></td></tr>
+      <tr><td>—</td><td>Demonstrator mode: no difference on this screen. Every existing account can sign in, including team members' own accounts; there is no special message.</td><td><code>FR-ACC-032, DEC-187</code></td></tr>
+      <tr><td><i class="n">9</i></td><td><strong>Approved layout (DEC-187):</strong> a link to Registration ("Join") under the form.</td><td><code>FR-HOME-006</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> one column on phones; on desktop the same column, centred and at most 520 px wide.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

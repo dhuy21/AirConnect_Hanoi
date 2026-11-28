@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.5 | Product owner | 2026-11-28 |
+| Approved | 2.6 | Product owner | 2026-11-28 |
+
+**Changes in 2.6** (`DEC-187`, wireframes batch 1): FR-HOME-004 shows "Join" to visitors only; FR-HOME-005 new section order; FR-MAP-006 colour bands; FR-MAP-016 raised to Must.
 
 **Changes in 2.5** (`DEC-186`, findings of user flows batch 4): FR-DASH-024 shows an alert only when real data reaches a threshold.
 
@@ -405,7 +407,7 @@ product owner on 2026-11-24.**
 
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
-| FR-MAP-006 | A school's marker colour shall reflect its completion score. | Must | Agreed | BR-002 | `D3:L0066`; `DEC-035` | *Raised to Must by `DEC-173` (needed by Must rows).* |
+| FR-MAP-006 | A school's marker colour shall reflect its completion score in four bands (1–33 %, 34–66 %, 67–99 %, 100 %), and the marker also shows the percentage as text; a school with no verified group uses the marker of FR-MAP-007. | Must | Agreed | BR-002 | `D3:L0066`; `DEC-035` | *Raised to Must by `DEC-173` (needed by Must rows).* *Bands set by `DEC-187` (wireframes).* |
 | FR-MAP-007 | The marker palette shall be clearly different from the air-quality (pollution level) colours, and a school with no verified group shall use a distinct "No verified group yet" marker rather than the lowest-score colour. | Must | Agreed | — | New — proposed by Claude; `D1:L0044–L0047`; Vision & Scope risk 6 | *Raised to Must by `DEC-173` (needed by Must rows).* |
 | FR-MAP-008 | A legend shall explain the marker colours, the three group statuses, the completion score and what "verified" means. | Must | Agreed | BR-002 | New — proposed by Claude; FR-SUB-033 | — |
 
@@ -425,7 +427,7 @@ product owner on 2026-11-24.**
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
 | FR-MAP-015 | Users shall be able to filter schools by solution group and group status (*implemented (verified)*, *not yet implemented*, *not reported*), combining several groups. | Must | Agreed | BR-002 | `D1:L0079`; `DEC-008`, `DEC-030` | — |
-| FR-MAP-016 | When several groups are selected, a school matches only if it matches every selected group; several statuses selected for one group match any of them. | Should | Agreed | — | New — proposed by Claude | "Schools that completed one or more groups" (`D1:L0079`). |
+| FR-MAP-016 | When several groups are selected, a school matches only if it matches every selected group; several statuses selected for one group match any of them. | Must | Agreed | — | New — proposed by Claude | "Schools that completed one or more groups" (`D1:L0079`). *Raised to Must by `DEC-187` (needed by FR-MAP-015).* |
 | FR-MAP-017 | Users shall be able to filter by school level, ownership type and ward/commune. | Should | Agreed | BR-002 | `DEC-037`; `CON-003` | — |
 | FR-MAP-018 | Users shall be able to filter by completion score range. | Should | Agreed | BR-002 | `DEC-037` | — |
 
@@ -589,8 +591,8 @@ product owner on 2026-11-24.**
 | FR-HOME-001 | The public home shall be the site's entry page and fully usable without an account. | Must | Agreed | BR-001 | `D1:L0036–L0040`; FR-ACC-001 | — |
 | FR-HOME-002 | After signing in, a person shall land on their personal dashboard, which links to "My school" and staff tools according to their roles. | Must | Agreed | BR-006 | `D1:L0027`, `D1:L0134`; `DEC-052` | Dashboard → area `DASH`. |
 | FR-HOME-003 | A signed-in person shall still be able to open the public home from the navigation. | Must | Agreed | — | `DEC-052` | Replaces "home shown only when not signed in" (`D1:L0038`). |
-| FR-HOME-004 | The home shall be the same for everyone; personalised content is on the dashboard. | Must | Agreed | — | `D1:L0026`, `D1:L0049`; New — proposed by Claude, following `DEC-052` | Replaces the personalised home of `D2:L0297`. *Raised to Must by `DEC-178` (scope of M1 in Vision & Scope §4.1).* |
-| FR-HOME-005 | Home sections shall appear in this order: about, air quality, infographic, highlights, calls to action. | Should | Agreed | — | `D1:L0042–L0062`; New — proposed by Claude (about and calls to action) | — |
+| FR-HOME-004 | The home shall be the same for everyone, except that the "Join" call to action is shown to visitors only; personalised content is on the dashboard. | Must | Agreed | — | `D1:L0026`, `D1:L0049`; New — proposed by Claude, following `DEC-052` | Replaces the personalised home of `D2:L0297`. *Raised to Must by `DEC-178` (scope of M1 in Vision & Scope §4.1).* *Amended by `DEC-187` ("Join" for visitors only).* |
+| FR-HOME-005 | Home sections shall appear in this order: the pollution banner when shown, air quality, infographic, highlights, about, calls to action. | Should | Agreed | — | `D1:L0042–L0062`; New — proposed by Claude (about and calls to action) | — *Order amended by `DEC-187` (wireframes).* |
 | FR-HOME-006 | The main navigation shall offer Home, School map, Handbook and Feedback board, plus "Sign in" / "Join" for visitors, or "Dashboard" (with "My school" and staff tools according to roles) for signed-in people. | Must | Agreed | — | `D1:L0057–L0061`; New — proposed by Claude; glossary | — |
 
 ### 6.2 About and calls to action

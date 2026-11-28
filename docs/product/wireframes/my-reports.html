@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My reports — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .mr { max-width: 820px; }
+  .mcard { border: 1px solid var(--line); padding: 10px; }
+  .mcard + .mcard { margin-top: 10px; }
+  .mcard header { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; align-items: baseline; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 4px 0; }
+  .mcard .status { white-space: normal; }
+  .reply { border-left: 3px solid var(--line); background: var(--fill); padding: 6px 8px; margin-top: 6px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>My reports</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="user" data-shell="user">General user</option>
+        <option value="rep" data-shell="rep">School representative</option>
+        <option value="staff" data-shell="staff">Staff</option>
+        <option value="visitor" data-shell="visitor">Not signed in</option>
+      </select></label>
+    <label>Reports
+      <select data-key="list">
+        <option value="some">Reports in every state</option>
+        <option value="none">No report sent yet</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Not signed in -->
+  <div class="unavailable" data-when="role:visitor">
+    <h1>Sign in to see your reports</h1>
+    <p><a class="btn primary" data-to="sign-in">Sign in</a> <i class="n">8</i></p>
+  </div>
+
+  <div class="mr" data-when="role:user role:rep role:staff">
+    <p class="small"><a data-to="personal-dashboard">← Dashboard</a></p>
+    <h1>My reports <i class="n">1</i></h1>
+    <p class="muted small">Feedback reports you sent while signed in, newest first.</p>
+
+    <div data-when="list:none" class="box">
+      <p><strong>You have not sent any report yet.</strong> <i class="n">7</i></p>
+      <p><a class="btn" data-to="feedback-report-form">Submit a report</a></p>
+    </div>
+
+    <div data-when="list:some">
+      <!-- Pending -->
+      <article class="mcard">
+        <header><h2>[Report title]</h2><span class="small muted">Sent 27 Nov 2026, 16:40</span></header>
+        <div class="tags"><span class="status">⧗ Waiting for moderation</span></div>
+        <p class="small">It will be checked by a moderator before it is published. <i class="n">2</i></p>
+      </article>
+
+      <!-- Published, with a private reply -->
+      <article class="mcard">
+        <header><h2><a data-to="feedback-report-page">[Report title]</a></h2><span class="small muted">Sent 18 Nov 2026 · published 19 Nov 2026</span></header>
+        <div class="tags"><span class="label" data-when="mode:on">Sample</span><span class="status">Unverified report</span><span class="status">… In progress</span> <i class="n">3</i></div>
+        <div class="reply">
+          <p><strong>Private reply from the platform team</strong> · 22 Nov 2026, 09:15 <i class="n">4</i></p>
+          <p>[Operator's private reply]</p>
+        </div>
+        <p class="small muted">To write to the team, use the <a data-to="contact-form">contact form</a>.</p>
+      </article>
+
+      <!-- Rejected -->
+      <article class="mcard">
+        <header><h2>[Report title]</h2><span class="small muted">Sent 10 Nov 2026</span></header>
+        <div class="tags"><span class="status">✕ Not published — closed</span></div>
+        <p class="small"><strong>Reason:</strong> [moderator's reason, e.g. names an individual]</p>
+        <p><a class="btn" data-to="feedback-report-form">Send again as a new report</a> <i class="n">5</i></p>
+      </article>
+
+      <!-- Closed after follow-up -->
+      <article class="mcard">
+        <header><h2><a data-to="feedback-report-page">[Report title]</a></h2><span class="small muted">Sent 2 Oct 2026 · published 3 Oct 2026</span></header>
+        <div class="tags"><span class="label" data-when="mode:on">Sample</span><span class="status">Facts checked by the platform team</span><span class="status done">✓ Resolved</span></div>
+      </article>
+
+      <!-- Unpublished by a moderator -->
+      <article class="mcard">
+        <header><h2>[Report title]</h2><span class="small muted">Sent 20 Sep 2026 · published 21 Sep 2026</span></header>
+        <div class="tags"><span class="status">⊘ Unpublished</span> <i class="n">6</i></div>
+      </article>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>A signed-in user's own reports, their follow-up statuses and private replies; reached from the personal dashboard. <strong>Approved layout (DEC-187):</strong> newest first, one card per report with sent and published dates; a published report's title links to its public page.</td><td><code>FR-FBK-024, FR-DASH-002, FR-FBK-023, NFR-049</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Pending until a moderator publishes or rejects it. <strong>Approved layout (DEC-187):</strong> the wording "Waiting for moderation".</td><td><code>FR-FBK-008, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>A published report shows its label and follow-up status, as on the board (text and symbol). In demonstrator mode published reports are labelled "Sample".</td><td><code>FR-FBK-009, FR-FBK-020, FR-FBK-031, NFR-042</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Operators' private replies, read here; the person is also told in the notification list and by email (the email does not quote the reply). The submitter cannot answer a reply in the MVP; a hint points to the contact form.</td><td><code>DEC-187, FR-FBK-021, FR-NOTIF-027, FR-NOTIF-007</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>A rejected report is closed and shows its reason (the email links here). It can be sent again as a new report, which may be prefilled.</td><td><code>FR-FBK-010, FR-NOTIF-027, FR-ADM-010, FR-ADM-012</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>A report unpublished by a moderator is closed for good. It shows the status "Unpublished", without a reason, and the submitter gets no notification.</td><td><code>DEC-187, FR-ADM-053, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Empty state (<strong>wording approved, DEC-187</strong>) with a link to the report form.</td><td><code>DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Signed-in users only; a person who is not signed in is asked to sign in first. <strong>Approved layout (DEC-187):</strong> shown here as a sign-in prompt.</td><td><code>FR-FBK-024, FR-NOTIF-045</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

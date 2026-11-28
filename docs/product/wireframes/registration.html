@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registration — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .narrow { max-width: 520px; }
+  @container dev (min-width: 768px) { .narrow { margin: 16px auto; } }
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl, fieldset.field legend { display: block; font-weight: 600; margin-bottom: 2px; padding: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  .field input[type=email], .field input[type=password], .field input[type=text] { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field:has(.err:not([hidden])) input { border-width: 3px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .err-summary h2 { font-size: 15px; margin: 0; }
+  .err-summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 4px; }
+  .wf-hint { border: 1px dashed var(--note); color: var(--note); padding: 8px 10px; font-size: 12px; }
+  /* Date of birth: three short inputs, day / month / year. */
+  .dob { display: flex; gap: 10px; }
+  .dob label { font-size: 12px; }
+  .field .dob input { display: block; width: 56px; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); }
+  .field .dob .yr input { width: 80px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Registration</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>State
+      <select data-key="st">
+        <option value="form">Empty form</option>
+        <option value="errors">Validation errors</option>
+        <option value="pwd">Password common or breached</option>
+        <option value="under16">Under 16 — refused</option>
+        <option value="sent">Check your email (also: address already has an account)</option>
+        <option value="notlisted">Address not on the allow-list (demonstrator mode)</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Form, with or without errors -->
+  <div class="narrow" data-when="st:form st:errors st:pwd">
+    <h1>Join AirConnect Hanoi <i class="n">1</i></h1>
+    <p>Accounts are for people aged 16 or older.</p>
+    <p class="warn" data-when="mode:on">Demonstrator — forms are limited to test accounts <i class="n">8</i></p>
+
+    <div class="err-summary" role="alert" data-when="st:errors st:pwd">
+      <h2>There is a problem <i class="n">6</i></h2>
+      <ul data-when="st:errors">
+        <li><a href="#">Enter an email address in the correct format, like name@example.com</a></li>
+        <li><a href="#">Your password must have at least 8 characters</a></li>
+        <li><a href="#">Enter a real date of birth</a></li>
+        <li><a href="#">Accept the privacy notice to create an account</a></li>
+      </ul>
+      <ul data-when="st:pwd">
+        <li><a href="#">This password is too common or has appeared in a data breach. Choose a different one</a></li>
+      </ul>
+    </div>
+
+    <form onsubmit="return false">
+      <label class="field">
+        <span class="lbl">Email address <i class="n">2</i></span>
+        <span class="err" data-when="st:errors">Enter an email address in the correct format, like name@example.com</span>
+        <input type="email" autocomplete="email" data-when="st:form">
+        <input type="email" autocomplete="email" value="lan.nguyen@example" data-when="st:errors">
+        <input type="email" autocomplete="email" value="lan.nguyen@example.com" data-when="st:pwd">
+      </label>
+
+      <label class="field">
+        <span class="lbl">Password <i class="n">3</i></span>
+        <span class="hint">At least 8 characters. Long passphrases are welcome. Common or leaked passwords are refused.</span>
+        <span class="err" data-when="st:errors">Your password must have at least 8 characters</span>
+        <span class="err" data-when="st:pwd">This password is too common or has appeared in a data breach. Choose a different one</span>
+        <input type="password" autocomplete="new-password" data-when="st:form">
+        <input type="password" autocomplete="new-password" value="lan123" data-when="st:errors">
+        <input type="password" autocomplete="new-password" value="password1" data-when="st:pwd">
+      </label>
+
+      <label class="field">
+        <span class="lbl">Display name</span>
+        <span class="hint">Shown only to you and to the platform's administrators.</span>
+        <input type="text" autocomplete="nickname" data-when="st:form">
+        <input type="text" autocomplete="nickname" value="Lan" data-when="st:errors st:pwd">
+      </label>
+
+      <fieldset class="field">
+        <legend>Date of birth <i class="n">4</i></legend>
+        <span class="hint">We use it only to check that you are 16 or older. We do not keep it.</span>
+        <span class="err" data-when="st:errors">Enter a real date of birth</span>
+        <div class="dob">
+          <label>Day <input type="text" inputmode="numeric" data-when="st:form"><input type="text" inputmode="numeric" value="31" data-when="st:errors"><input type="text" inputmode="numeric" value="14" data-when="st:pwd"></label>
+          <label>Month <input type="text" inputmode="numeric" data-when="st:form"><input type="text" inputmode="numeric" value="02" data-when="st:errors"><input type="text" inputmode="numeric" value="03" data-when="st:pwd"></label>
+          <label class="yr">Year <input type="text" inputmode="numeric" data-when="st:form"><input type="text" inputmode="numeric" value="2004" data-when="st:errors"><input type="text" inputmode="numeric" value="1988" data-when="st:pwd"></label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <span class="err" data-when="st:errors">Accept the privacy notice to create an account</span>
+        <label class="check"><input type="checkbox" data-when="st:form st:errors"><input type="checkbox" checked data-when="st:pwd"> I have read and accept the privacy notice <i class="n">5</i></label>
+        <a class="small" data-to="legal-pages">Read the privacy notice</a>
+      </div>
+
+      <p><button class="btn primary" type="submit">Create account</button></p>
+    </form>
+    <p class="small">Already have an account? <a data-to="sign-in">Sign in</a> <i class="n">10</i></p>
+  </div>
+
+  <!-- Under 16 -->
+  <div class="narrow" data-when="st:under16">
+    <h1>You cannot create an account <i class="n">7</i></h1>
+    <p>Accounts are for people aged 16 or older. We have not kept the information you entered.</p>
+    <p>You can still use AirConnect Hanoi without an account.</p>
+    <p><a class="btn" data-to="home">Go to the home page</a></p>
+  </div>
+
+  <!-- Check your email: same screen whether or not the address already has an account -->
+  <div class="narrow" data-when="st:sent">
+    <h1>Check your email <i class="n">9</i></h1>
+    <p>If <strong>lan.nguyen@example.com</strong> can be used for a new account, we have sent a link to it.</p>
+    <p>Open the link within 48 hours to confirm your address. Then sign in.</p>
+    <p class="small" data-when="mode:off">If the address is not confirmed within 7 days, the registration is cancelled.</p>
+    <h2>No email?</h2>
+    <p>Check your spam folder. To get a new link, sign in with your email address and password and choose "Send a new link".</p>
+    <p><a class="btn" data-to="sign-in">Go to sign-in</a></p>
+  </div>
+
+  <!-- Demonstrator mode: address not on the allow-list -->
+  <div class="narrow" data-when="st:notlisted mode:on">
+    <h1>Demonstrator — forms are limited to test accounts <i class="n">8</i></h1>
+    <p>This online demonstrator accepts registration only from the team's test addresses.</p>
+    <p>You can still read everything on the platform without an account.</p>
+    <p><a class="btn" data-to="home">Go to the home page</a></p>
+  </div>
+  <p class="wf-hint" data-when="st:notlisted mode:off">Review note: this state exists only in demonstrator mode. Switch "Demonstrator mode" on.</p>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Reached from "Join" in the navigation and on the Home. States first that accounts are for people aged 16 or older. Self-registration gives the general-user role only. A person invited as a school representative who has no account uses this same form, then accepts the invitation (UF-13).</td><td><code>FR-HOME-008, FR-HOME-006, FR-ACC-003, FR-ACC-008, FR-ACC-022</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Four fields: email address, password, display name, date of birth; every field has a visible label. The display name hint says who can see it. A honeypot field against bots is present but hidden from people (not drawn).</td><td><code>FR-ACC-003, FR-ACC-004, FR-ACC-011, NFR-021, NFR-041</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Password rules exactly as stated: at least 8 characters, at least 64 allowed, no composition rules, common and known-breached passwords refused. The hint states nothing else. The maximum length shown to users is not fixed.</td><td><code>NFR-017, FR-ACC-015</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Date of birth in day / month / year order, used only to check the age; the system records only that the age condition was confirmed and the date of confirmation.</td><td><code>FR-ACC-004, FR-ACC-005, NFR-007, NFR-049</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Acceptance of the privacy notice, never pre-ticked; the notice can be read on the Legal pages. The acceptance is recorded as a consent with the date, the notice version and the channel.</td><td><code>NFR-006, NFR-057</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Errors: a summary at the top lists each problem and links to its field; the same text appears next to the field, prefixed "Error:" with a bar and a thicker input border, so colour is never the only signal. The account is not created. <strong>Approved layout (DEC-187):</strong> the wording of the messages.</td><td><code>NFR-017, NFR-041, NFR-042, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Under 16: a short refusal; nothing is stored, not even the date of birth. Visitors can use the platform without an account.</td><td><code>FR-ACC-004, FR-ACC-005, FR-ACC-001, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Demonstrator mode: registration accepts only addresses on the team's allow-list; any other address sees "Demonstrator — forms are limited to test accounts". An allow-listed registration becomes a labelled test account automatically (the label shows on My account). <strong>Approved layout (DEC-187):</strong> the same notice also stands above the form before sending.</td><td><code>NFR-001, FR-ACC-036, DEC-183 (2)</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>"Check your email" after sending. The same screen is shown when the address already has an account, and then nothing is sent, so the screen never reveals whether an address has an account. The link lasts 48 hours, works once and is replaced by a newer one; a new link is asked for at sign-in ("Verify your email"). Unverified accounts are deleted after 7 days; in demonstrator mode data is deleted on request and at the end instead, so that sentence is not shown.</td><td><code>FR-ACC-006, FR-ACC-007, NFR-020, NFR-012, DEC-183 (4), DEC-183 (5), DEC-184 (2), DEC-169</code></td></tr>
+      <tr><td><i class="n">10</i></td><td><strong>Approved layout (DEC-187):</strong> a link to Sign-in under the form.</td><td><code>FR-HOME-006</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> one column on phones; on desktop the same column, centred and at most 520 px wide.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email settings — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .narrow { max-width: 720px; }
+  @container dev (min-width: 768px) { .narrow { margin: 16px auto; } }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 12px; }
+  fieldset.groups { border: 0; padding: 0; margin: 0; min-width: 0; }
+  fieldset.groups legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--soft); }
+  .opt input { margin-top: 3px; }
+  .opt .what { display: block; font-size: 12px; color: var(--muted); }
+  .opt.off { color: var(--muted); }
+  ul.tight { margin: 4px 0 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Email settings</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="general" data-shell="user">General user</option>
+        <option value="rep" data-shell="rep">School representative</option>
+        <option value="staff" data-shell="staff">Staff</option>
+      </select></label>
+    <label>Linked school
+      <select data-key="school">
+        <option value="yes">Has a linked school</option>
+        <option value="no">No linked school</option>
+      </select></label>
+    <label>Alert email
+      <select data-key="alert">
+        <option value="off">Off (default)</option>
+        <option value="on">On (opted in)</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="view">Viewing</option>
+        <option value="saved">Settings saved</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="narrow">
+    <h1>Email settings <i class="n">1</i></h1>
+    <div class="ok" role="status" data-when="st:saved">Your email settings have been saved.</div>
+
+    <form onsubmit="return false" class="stack">
+      <!-- Workflow emails -->
+      <section class="box">
+        <h2>Emails about your activity <i class="n">2</i></h2>
+        <p class="small">Sent when you have something to do or receive something addressed to you. Switching a group off does not remove anything from your notification list.</p>
+        <fieldset class="groups">
+          <legend>Send me emails about:</legend>
+          <label class="opt"><input type="checkbox" checked><span>Reviews <span class="what">Review outcomes for your school's items and your handbook articles — for school representatives</span></span></label>
+          <label class="opt"><input type="checkbox" checked><span>Help <span class="what">Help requests between schools — for school representatives</span></span></label>
+          <label class="opt"><input type="checkbox" checked><span>Reports <span class="what">Your feedback reports, operators' private replies and connection requests</span></span></label>
+          <label class="opt"><input type="checkbox" checked><span>Staff <span class="what">New items in your staff work queues — for staff</span></span></label>
+        </fieldset>
+      </section>
+
+      <!-- Alert email -->
+      <section class="box">
+        <h2>Air-quality alert emails <i class="n">3</i></h2>
+        <div data-when="school:yes">
+          <label class="opt" style="border-top:0">
+            <input type="checkbox" data-when="alert:off"><input type="checkbox" checked data-when="alert:on">
+            <span>Email me when the monitoring station nearest to <strong>Trường Tiểu học Ví Dụ</strong> reaches the fourth level (151 or more) or the sixth level (301 or more) of its index.
+              <span class="what">At most one email per level per day, sent only between 06:00 and 18:00, Hanoi time. You can switch it off at any time. [Final consent wording, version n]</span></span>
+          </label>
+          <p class="small muted" data-when="alert:on">You agreed on 14/10/2026.</p>
+          <p class="small">Alerts also appear on your dashboard, whatever you choose here.</p>
+        </div>
+        <div data-when="school:no">
+          <label class="opt off" style="border-top:0">
+            <input type="checkbox" disabled>
+            <span>Email me when the air near my linked school reaches an alert level.
+              <span class="what">Not available: you have no linked school. If alert emails were on, they were switched off when your linked school was removed or deactivated.</span></span>
+          </label>
+          <p class="warn">Alerts follow the school you link. Link a school to receive them. <a data-to="school-map">Find a school on the school map</a> <i class="n">4</i></p>
+        </div>
+      </section>
+
+      <!-- Account and security emails -->
+      <section class="box">
+        <h2>Account and security emails <i class="n">5</i></h2>
+        <p class="small">Always sent; they cannot be switched off:</p>
+        <ul class="tight small">
+          <li>email address confirmation and change;</li>
+          <li>password reset and password changed;</li>
+          <li>temporary sign-in lock;</li>
+          <li>invitation to become a school representative;</li>
+          <li>account deleted.</li>
+        </ul>
+      </section>
+
+      <p><button class="btn primary" type="submit">Save settings</button> <i class="n">6</i></p>
+    </form>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Reached from "Email settings" in the user menu; signed-in users only.</td><td><code>FR-NOTIF-004, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>The four groups of workflow emails of FR-NOTIF-004 — reviews, help, reports, staff — each on by default and switchable. Switching is a setting, not a consent. Items stay in the notification list. The group descriptions follow the register's sections for reviews (FR-NOTIF-016, 017), help (FR-NOTIF-020 to 024), reports (FR-NOTIF-027, 029) and staff (FR-NOTIF-034). All four are shown to everyone, as UF-10 step 5 says.</td><td><code>FR-NOTIF-003, FR-NOTIF-004, FR-NOTIF-006, FR-NOTIF-016, FR-NOTIF-020, FR-NOTIF-027, FR-NOTIF-029, FR-NOTIF-034, DEC-166, DEC-187</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Alert email: off by default, sent only after opt-in. The opt-in and its withdrawal are recorded as consent with the date, the wording and the channel, so the checkbox text is the recorded wording (final text and version to be set). Thresholds, one email per threshold per day and the 06:00–18:00 window as stated. The dashboard banner and list item appear in every case.</td><td><code>FR-NOTIF-003, FR-NOTIF-006, NFR-006, FR-DASH-016, FR-DASH-017, FR-NOTIF-010, FR-NOTIF-031, NFR-049</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>No linked school: no alerts are sent, so the alert email cannot be switched on; the setting invites the person to link a school (continues in UF-11). When the linked school is removed or deactivated, an existing alert opt-in is switched off automatically, and the hint says so.</td><td><code>FR-DASH-006, FR-NOTIF-006, DEC-183 (4), DEC-187</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Account and security emails are always sent and carry no unsubscribe link. The list follows FR-NOTIF-011.</td><td><code>FR-NOTIF-003, FR-NOTIF-011</code></td></tr>
+      <tr><td><i class="n">6</i></td><td><strong>Approved layout (DEC-187):</strong> one "Save settings" button for the page, with an on-screen confirmation.</td><td><code>FR-NOTIF-004</code></td></tr>
+      <tr><td>—</td><td>Demonstrator mode: no difference on this screen; emails are really sent, only to addresses controlled by the team, and are marked "[Demonstrator]".</td><td><code>FR-NOTIF-046, NFR-031</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> one column, three boxes in the order workflow, alert, account and security; centred and at most 720 px wide on desktop.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

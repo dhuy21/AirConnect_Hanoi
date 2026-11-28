@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal pages — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Layout of this screen: the list of legal pages above the text on phones;
+     on the left of the text from 768 px. */
+  .lg { display: grid; gap: 16px; }
+  @container dev (min-width: 768px) {
+    .lg { grid-template-columns: 240px 1fr; align-items: start; }
+    .lg-text { max-width: 720px; }
+  }
+  .lg-nav ul { list-style: none; margin: 0; padding: 0; }
+  .lg-nav li { padding: 4px 0; border-top: 1px solid var(--soft); }
+  .lg-nav a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 3px; }
+  .lg-text section { margin-top: 16px; }
+  .lg-text h2 { font-size: 16px; }
+  .lines { height: 42px; background: repeating-linear-gradient(var(--soft) 0 8px, transparent 8px 14px); }
+  .lines.short { height: 22px; width: 70%; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Legal pages</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Page
+      <select data-key="p">
+        <option value="privacy">Privacy notice</option>
+        <option value="terms">Terms of use</option>
+        <option value="community">Community standards</option>
+        <option value="data">Data sources and attribution</option>
+        <option value="about">About and disclaimer</option>
+        <option value="a11y">Accessibility statement</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="lg">
+    <!-- List of the six legal pages -->
+    <nav class="lg-nav" aria-label="Legal pages">
+      <p class="small muted">Legal pages <i class="n">1</i></p>
+      <ul>
+        <li><a href="#" data-when="p:privacy" aria-current="page">Privacy notice</a><a href="#" data-when="p:terms p:community p:data p:about p:a11y">Privacy notice</a></li>
+        <li><a href="#" data-when="p:terms" aria-current="page">Terms of use</a><a href="#" data-when="p:privacy p:community p:data p:about p:a11y">Terms of use</a></li>
+        <li><a href="#" data-when="p:community" aria-current="page">Community standards</a><a href="#" data-when="p:privacy p:terms p:data p:about p:a11y">Community standards</a></li>
+        <li><a href="#" data-when="p:data" aria-current="page">Data sources and attribution</a><a href="#" data-when="p:privacy p:terms p:community p:about p:a11y">Data sources and attribution</a></li>
+        <li><a href="#" data-when="p:about" aria-current="page">About and disclaimer</a><a href="#" data-when="p:privacy p:terms p:community p:data p:a11y">About and disclaimer</a></li>
+        <li><a href="#" data-when="p:a11y" aria-current="page">Accessibility statement</a><a href="#" data-when="p:privacy p:terms p:community p:data p:about">Accessibility statement</a></li>
+      </ul>
+    </nav>
+
+    <article class="lg-text">
+      <!-- Privacy notice -->
+      <div data-when="p:privacy">
+        <h1>Privacy notice <i class="n">2</i></h1>
+        <p class="small muted">Version [n] · Last updated [dd/mm/yyyy]</p>
+        <section><h2>Who is responsible and how to contact us</h2><div class="lines"></div><p class="small">[Named team members · team contact address]</p></section>
+        <section><h2>What we use your data for</h2><div class="lines"></div></section>
+        <section><h2>What each form collects</h2><div class="lines"></div><p class="small">[Registration · feedback report · contact form · alert email · …]</p></section>
+        <section><h2>Your consent</h2><div class="lines"></div></section>
+        <section><h2>Who processes data for us</h2><div class="lines"></div><p class="small">[Hosting · email · map tiles]</p></section>
+        <section><h2>Storage and processing outside Vietnam</h2><div class="lines"></div></section>
+        <section><h2>How long we keep data</h2><div class="lines"></div>
+          <p class="small" data-when="mode:on">[Demonstrator: the processing that actually takes place — data deleted on request and when the demonstrator ends] <i class="n">3</i></p></section>
+        <section><h2>What we keep after you delete your account</h2><div class="lines short"></div></section>
+        <section><h2>Your rights and how to use them</h2><div class="lines"></div><p class="small">[Contact form or team contact address · answer within 15 days]</p></section>
+      </div>
+
+      <!-- Terms of use -->
+      <div data-when="p:terms">
+        <h1>Terms of use <i class="n">4</i></h1>
+        <p class="small muted">Last updated [dd/mm/yyyy]</p>
+        <section><h2>[Section heading]</h2><div class="lines"></div></section>
+        <section><h2>[Section heading]</h2><div class="lines"></div></section>
+        <section><h2>[Section heading]</h2><div class="lines"></div></section>
+      </div>
+
+      <!-- Community standards -->
+      <div data-when="p:community">
+        <h1>Community standards <i class="n">5</i></h1>
+        <p class="small muted">Last updated [dd/mm/yyyy]</p>
+        <section><div class="lines short"></div></section>
+        <section><h2>1. No personal data</h2><div class="lines short"></div></section>
+        <section><h2>2. No insults</h2><div class="lines short"></div></section>
+        <section><h2>3. No naming of individuals</h2><div class="lines short"></div></section>
+        <section><h2>4. No advertising</h2><div class="lines short"></div></section>
+        <section><h2>5. On topic</h2><div class="lines short"></div></section>
+        <section><h2>6. Not a duplicate</h2><div class="lines short"></div></section>
+      </div>
+
+      <!-- Data sources and attribution -->
+      <div data-when="p:data">
+        <h1>Data sources and attribution <i class="n">6</i></h1>
+        <p class="small muted">Last updated [dd/mm/yyyy]</p>
+        <section><h2>Map data</h2><div class="lines short"></div><p class="small">© OpenStreetMap contributors [linked attribution]</p></section>
+        <section><h2>Air-quality data</h2><div class="lines"></div><p class="small">[AQICN — World Air Quality Index project, and the originating agency · US AQI · official VN_AQI source when an agreement exists]</p></section>
+        <section><h2>Health texts</h2><div class="lines short"></div><p class="small">[US EPA · Ministry of Health advice (Dec 2025) and CV 5095/SGDĐT]</p></section>
+        <section><h2>School information</h2><div class="lines short"></div><p class="small">[Publicly available school information]</p></section>
+      </div>
+
+      <!-- About and disclaimer -->
+      <div data-when="p:about">
+        <h1>About and disclaimer <i class="n">7</i></h1>
+        <p class="small muted">Last updated [dd/mm/yyyy]</p>
+        <section><h2>About AirConnect Hanoi</h2><div class="lines"></div><p class="small">[Independent platform developed by a student team, from research on air pollution in Hanoi carried out in 2025]</p></section>
+        <section><h2>Not an official portal</h2><div class="lines short"></div></section>
+        <section><h2>Not medical advice</h2><div class="lines short"></div></section>
+      </div>
+
+      <!-- Accessibility statement -->
+      <div data-when="p:a11y">
+        <h1>Accessibility statement <i class="n">8</i></h1>
+        <p class="small muted">Last updated [dd/mm/yyyy]</p>
+        <section><h2>Our target</h2><div class="lines short"></div><p class="small">[WCAG 2.2 level AA]</p></section>
+        <section><h2>What you can expect</h2><div class="lines"></div><p class="small">[Keyboard use · information never by colour alone · school list as the alternative to the map · text alternatives for images]</p></section>
+        <section><h2>Browsers and devices</h2><div class="lines short"></div><p class="small">[Supported browsers · from 360 px wide]</p></section>
+        <section><h2>Known limits</h2><div class="lines short"></div><p class="small">[A full audit is planned for the pilot]</p></section>
+        <section><h2>Report a problem</h2><div class="lines short"></div><p class="small">[<a data-to="contact-form">Contact form</a>, type "Website problem"]</p></section>
+      </div>
+    </article>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>The six legal pages, in English, each reached from the footer of every page; the privacy notice is also linked from Registration. The texts are not written yet: only headings and section skeletons are drawn. No cookie banner (no non-essential cookies). <strong>Approved layout (DEC-187):</strong> a list of the six pages above the text on phones and on the left on desktop, the current page in bold (not colour alone); a "Last updated" date on each page.</td><td><code>NFR-057, NFR-056, NFR-045, NFR-042, NFR-049</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Privacy notice sections follow the contents the register requires: controllers and contact (the named team members, one shared contact address), purposes, data collected by each form, consent as legal basis, processors (hosting, email, map tiles), storage and processing outside Vietnam, retention periods including the host's backup retention, what is kept after an account is deleted, and people's rights with the request channels and the 15-day answer. The notice has a version, recorded with each consent.</td><td><code>NFR-005, NFR-004, NFR-010, NFR-006, DEC-159</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>In demonstrator mode the privacy notice describes the processing that actually takes place: data is deleted on request and when the demonstrator ends.</td><td><code>NFR-005, NFR-012, DEC-169</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Terms of use: the sections stay placeholders until the legal text is drafted.</td><td><code>NFR-057, NFR-037, DEC-187</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Community standards: the six rules a feedback report must respect to be published. A flag names one of them, so each rule is a numbered heading.</td><td><code>NFR-057, FR-FBK-008, FR-FBK-030, DEC-184 (2)</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Data sources and attribution: OpenStreetMap map data with linked attribution; interim air-quality data from AQICN in US AQI with the attribution required by WAQI and the originating agency; VN_AQI from the official source once an agreement exists; health texts citing US EPA and the Ministry of Health advice and CV 5095/SGDĐT; public school information.</td><td><code>NFR-057, FR-MAP-002, NFR-052, FR-AQ-001, FR-AQ-002, FR-AQ-003, FR-AQ-006, FR-AQ-025, FR-AQ-026, FR-SCH-021</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>About and disclaimer: an independent platform developed by a student team, without naming or implying any partner organisation; not official; not medical advice.</td><td><code>NFR-057, NFR-056, FR-HOME-007</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Accessibility statement: the WCAG 2.2 AA target with the full audit at the pilot; keyboard use, colour never the only signal, the school list as the alternative to the map, text alternatives; supported browsers from 360 px; problems reported through the contact form type "website problem".</td><td><code>NFR-057, NFR-041, NFR-042, NFR-043, FR-FBK-027</code></td></tr>
+      <tr><td>—</td><td>The demonstrator band (S1) and footer (S4) are as on every page; no other difference in demonstrator mode.</td><td><code>NFR-055, NFR-056</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

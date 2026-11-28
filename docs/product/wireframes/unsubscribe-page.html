@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsubscribe page — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .narrow { max-width: 520px; }
+  @container dev (min-width: 768px) { .narrow { margin: 16px auto; } }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Unsubscribe page</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Link from
+      <select data-key="g">
+        <option value="reviews">A "Reviews" email</option>
+        <option value="help">A "Help" email</option>
+        <option value="reports">A "Reports" email</option>
+        <option value="staff">A "Staff" email</option>
+        <option value="alert">An alert email</option>
+        <option value="invalid">Link not valid (account deleted)</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="narrow" data-when="g:reviews g:help g:reports g:staff g:alert">
+    <h1>You have unsubscribed <i class="n">1</i></h1>
+    <div class="ok" role="status">
+      <p data-when="g:reviews">You will no longer receive <strong>Reviews</strong> emails.</p>
+      <p data-when="g:help">You will no longer receive <strong>Help</strong> emails.</p>
+      <p data-when="g:reports">You will no longer receive <strong>Reports</strong> emails.</p>
+      <p data-when="g:staff">You will no longer receive <strong>Staff</strong> emails.</p>
+      <p data-when="g:alert">You will no longer receive <strong>air-quality alert</strong> emails. Your withdrawal has been recorded. <i class="n">2</i></p>
+    </div>
+    <p data-when="g:reviews g:help g:reports g:staff">These items still appear in your notification list on your dashboard.</p>
+    <p data-when="g:alert">Alerts still appear on your dashboard.</p>
+    <p>You will still receive account and security emails. <i class="n">3</i></p>
+    <p>To switch these emails on again, sign in and open Email settings.</p>
+    <p><a class="btn" data-to="sign-in">Sign in</a> <i class="n">4</i></p>
+  </div>
+
+  <div class="narrow" data-when="g:invalid">
+    <h1>This link is not valid <i class="n">5</i></h1>
+    <p>If you have an account, you can change your email settings after signing in.</p>
+    <p><a class="btn" data-to="sign-in">Sign in</a></p>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Result of the one-click unsubscribe link carried by every workflow and alert email: opening it switches off that email's group at once, without sign-in and without a further button. <strong>Approved layout (DEC-187):</strong> the page does not show the email address.</td><td><code>FR-NOTIF-005, FR-NOTIF-004</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>From an alert email the link withdraws the alert opt-in, recorded as a consent with the date, the wording and the channel. Dashboard alerts continue.</td><td><code>FR-NOTIF-006, NFR-006, FR-DASH-016</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Account and security emails cannot be switched off; switching a group off never removes items from the notification list.</td><td><code>FR-NOTIF-003, FR-NOTIF-004</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>To switch the emails on again, the person signs in and uses Email settings.</td><td><code>FR-NOTIF-004, FR-NOTIF-045</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Unsubscribe links do not expire; their tokens are kept until the account is deleted, so only a deleted account's link (or a damaged link) fails. <strong>Approved layout (DEC-187):</strong> this neutral message.</td><td><code>NFR-020, NFR-012</code></td></tr>
+      <tr><td>—</td><td>Demonstrator mode: no difference on this screen.</td><td><code>FR-NOTIF-046</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> one column on phones; on desktop the same column, centred and at most 520 px wide.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

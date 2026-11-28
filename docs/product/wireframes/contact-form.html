@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact form — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .frm { max-width: 640px; }
+  .fld { margin: 0 0 12px; }
+  .fld > label, .fld > legend { display: block; font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .fld .hint { font-size: 12px; color: var(--muted); margin: 2px 0; }
+  .fld input[type=text], .fld input[type=email], .fld textarea, .fld select { display: block; width: 100%; font: inherit; padding: 6px; border: 1px solid var(--line); background: var(--paper); }
+  .fld textarea { height: 120px; }
+  fieldset.fld { border: 1px solid var(--line); padding: 8px 10px; }
+  fieldset.fld label { display: block; font-weight: normal; }
+  .err { border-left: 4px solid var(--ink); padding: 2px 8px; font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .fld.bad textarea, .fld.bad input { border: 2px solid var(--ink); }
+  .honeypot { display: none; }
+  .done { max-width: 640px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Contact form</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="visitor" data-shell="visitor">Visitor</option>
+        <option value="user" data-shell="user">Signed-in user</option>
+        <option value="rep" data-shell="rep">School representative</option>
+      </select></label>
+    <label>Type chosen
+      <select data-key="type">
+        <option value="general">General question</option>
+        <option value="school">School wishing to take part</option>
+        <option value="data">Request about my account or data</option>
+      </select></label>
+    <label>Step
+      <select data-key="step">
+        <option value="form">Form</option>
+        <option value="invalid">Not sent: validation errors</option>
+        <option value="rate">Not sent: rate limit</option>
+        <option value="blocked">Not sent: not a test account (demonstrator)</option>
+        <option value="sent">Sent</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- ===== Sent ===== -->
+  <section class="done box" data-when="step:sent">
+    <h1>✓ Your message has been sent <i class="n">8</i></h1>
+    <p>The team will reply by email to the address you gave. No confirmation email is sent.</p>
+    <p data-when="type:data">Requests about your account or data are answered within 15 days.</p>
+    <p><a class="btn" data-to="home">Back to the home</a></p>
+  </section>
+
+  <div class="frm" data-when="step:form step:invalid step:rate step:blocked">
+    <h1>Contact the team <i class="n">1</i></h1>
+    <p class="muted small">A private message to the AirConnect Hanoi team. It is not published. To report pollution around a school, use the <a data-to="feedback-board">feedback board</a>.</p>
+
+    <p class="warn" data-when="mode:on role:visitor">Demonstrator — forms are limited to test accounts. Without signing in, a message is accepted only with an email address on the team's list. <i class="n">9</i></p>
+
+    <div class="warn" data-when="step:invalid" role="alert"><p><strong>Your message was not sent.</strong> Please correct the field marked below.</p></div>
+    <div class="warn" data-when="step:rate" role="alert"><p><strong>Your message was not sent.</strong> Too many messages have been sent from your network in the last hour. Please try again later.</p></div>
+    <div class="warn" data-when="step:blocked mode:on" role="alert">
+      <p><strong>Demonstrator — forms are limited to test accounts.</strong> This email address is not on the team's list.</p>
+      <p class="small">Requests about your personal data can still be sent by email to [team contact address given in the privacy notice].</p>
+    </div>
+
+    <form>
+      <fieldset class="fld">
+        <legend>What is your message about? (required) <i class="n">2</i></legend>
+        <label><input type="radio"> Website problem</label>
+        <label><input type="radio" data-when="type:school" checked><input type="radio" data-when="type:general type:data"> School wishing to take part</label>
+        <label><input type="radio" data-when="type:general" checked><input type="radio" data-when="type:school type:data"> General question</label>
+        <label><input type="radio" data-when="type:data" checked><input type="radio" data-when="type:general type:school"> Request about my account or data</label>
+        <label><input type="radio"> Other</label>
+      </fieldset>
+
+      <!-- School wishing to take part -->
+      <div data-when="type:school">
+        <div class="fld">
+          <label>School name (required) <i class="n">3</i></label>
+          <input type="text" placeholder="e.g. Trường Tiểu học Ví Dụ">
+        </div>
+        <div class="fld">
+          <label>Ward / commune (required)</label>
+          <select><option>Choose a ward / commune…</option><option>Phường Ví Dụ</option></select>
+        </div>
+      </div>
+
+      <!-- Request about my account or data -->
+      <p class="small box" data-when="type:data">Handled by the platform's administrators only and answered within 15 days. You can also write to [team contact address given in the privacy notice]. <i class="n">4</i></p>
+
+      <div class="fld" data-when="step:form step:rate step:blocked">
+        <label>Message (required)</label>
+        <textarea placeholder="[max length]"></textarea>
+      </div>
+      <div class="fld bad" data-when="step:invalid">
+        <label>Message (required)</label>
+        <textarea></textarea>
+        <p class="err">⚠ Write your message.</p>
+      </div>
+
+      <div class="fld">
+        <label>Email address for the reply (required) <i class="n">5</i></label>
+        <input type="email" value="" placeholder="name@example.com" data-when="role:visitor">
+        <input type="email" value="[account email]" data-when="role:user role:rep">
+        <p class="hint">Replies come from a no-reply address. To answer a reply, use this form again.</p>
+      </div>
+
+      <p class="small" data-when="role:user role:rep">Your message will be linked to your account. <i class="n">6</i></p>
+
+      <div class="honeypot" aria-hidden="true"><label>Leave this empty <input type="text" tabindex="-1"></label></div>
+
+      <p><button class="btn primary" type="button">Send message</button> <i class="n">7</i></p>
+    </form>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Private form, separate from the feedback board, open to anyone; reached from every page footer, the home call to action and visitors' report emails. Questions are not part of the handbook. <strong>Approved layout (DEC-187):</strong> the lead-in pointing reports to the board.</td><td><code>FR-FBK-027, NFR-056, FR-HOME-009, FR-HBK-026</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Five types: website problem, school wishing to take part, general question, request about my account or data, other. <strong>Approved layout (DEC-187):</strong> "Your school wants to take part?" on the home opens the form with that type already chosen.</td><td><code>FR-FBK-027, FR-HOME-009</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>For "school wishing to take part", also the school's name and ward / commune; an administrator may then invite a representative.</td><td><code>FR-FBK-028, FR-HOME-009, FR-ACC-021</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Requests about one's own account or data (access, correction, deletion, withdrawal, stepping down as representative, deletion of a suspended account) stay with administrators and are answered within 15 days; they can also be sent by email to the address in the privacy notice.</td><td><code>NFR-010, FR-ACC-035, FR-ACC-037, FR-ADM-015</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Type, message and an email address for the reply are required; a signed-in sender's address is prefilled. Each reply is emailed from the no-reply address; to answer, the sender uses the form again. Handlers never see the address.</td><td><code>FR-FBK-028, FR-ADM-015, FR-NOTIF-008, DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>A message sent while signed in is linked to the account.</td><td><code>FR-FBK-028</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Server-side validation, hidden honeypot field, rate limit of 3 messages per hour per network address; the message enters the administrators' queue as <em>new</em>. Errors (<strong>wording approved, DEC-187</strong>): missing field — not sent, form kept; rate limit — not sent, the flow ends.</td><td><code>NFR-025, NFR-021, FR-ADM-015, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>On-screen confirmation; no acknowledgment email.</td><td><code>DEC-183 (4)</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Demonstrator mode: open, but accepts only test accounts and allow-listed email addresses; anyone else sees "Demonstrator — forms are limited to test accounts". The email channel for data requests is not limited. Replies go only to the team's addresses.</td><td><code>NFR-001, NFR-010, NFR-031</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

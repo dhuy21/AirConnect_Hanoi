@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.5 | Product owner | 2026-11-28 |
+| Approved | 2.6 | Product owner | 2026-11-28 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -2096,6 +2096,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) The demonstration dashboard shows an alert only when real air-quality data reaches a threshold; otherwise the team explains the alert in the guided demonstration, since sample or fictitious air-quality values are not allowed (FR-AQ-021, FR-ADM-039); FR-DASH-024 amended (PC-47). (2) Behaviour fixed for the flows, within existing rows: an administrator records the outcome of an abuse case from a fixed list — no action, account suspended, account deleted (PC-45); a sample set is prepared from a template file, validated and previewed before loading, like the school import (PC-46); "End and delete" asks for a confirmation naming the schools and the number of items to be deleted (PC-48). (3) The user flows (`user-flows.md`, 33 flows, 53 screens) are approved as version 1.0.
 - **Rationale:** Points raised while writing user flows batch 4; each decided by the product owner.
 - **Consequences:** Register v2.5 (Changes in 2.5): FR-DASH-024. User flows v1.0 added to the product documents.
+
+### DEC-187 — Wireframes batches 0 and 1 (shell, school page, public and account screens)
+- **Date:** 2026-11-28
+- **Closes:** — (findings of the wireframes, batches 0 and 1)
+- **Decision:** (1) Wireframes are low-fidelity HTML pages in `docs/product/wireframes/`, drawn at 360 px and 1200 px in a shared shell (band, navigation, user menu, footer); the shell, the school page (including the small location map) and the 19 screens of batch 1 are approved, and every note marked as a layout proposal in them becomes an approved layout. (2) Home order: the pollution banner when shown, air quality, infographic, highlights, about, calls to action; FR-HOME-005 amended. (3) The "Join" call to action is shown to visitors only; FR-HOME-004 amended. (4) Marker colours use four bands of the completion score (1–33 %, 34–66 %, 67–99 %, 100 %), the marker also shows the percentage as text, and a school with no verified group keeps its distinct marker; FR-MAP-006 amended. (5) FR-MAP-016 (several groups: a school must match every selected group; several statuses of one group: any of them) is raised to Must, since FR-MAP-015 needs it. (6) Behaviour fixed within existing rows: a report unpublished by a moderator shows "Unpublished" in "My reports", without a reason or notification; the submitter cannot answer a private reply in the MVP and is pointed to the contact form; a hidden success story shows "This content is no longer available"; resending a rejected report prefills the form and keeps its photos; a hint next to Need and Support says that operators may offer to connect the user with another user; sharing to Zalo without third-party scripts is checked in development, with "Copy link" as the fallback (NFR-009). (7) Account messages stay neutral: after 10 failed sign-ins for an address, the same "too many attempts" message is shown whether or not an account exists, and only a real account receives the notice email; a password reset always gives the same answer, the limit included; changing the email to an address that has an account shows the same neutral answer and sends nothing (NFR-021, `DEC-183` (5)). (8) "My account" shows the account data, roles, linked school, consents (type, date, notice version), the person's own opinions and article ratings, and links to "My reports", "My school" and "Email settings" (FR-ACC-034). (9) When the linked school is removed or deactivated, the alert email opt-in is switched off. (10) In demonstrator mode every existing account can sign in, including team members' own accounts (FR-ACC-032). (11) The sections of the terms of use stay placeholders until the legal text is drafted.
+- **Rationale:** Points raised while drawing the wireframes; each decided by the product owner. PRD open question 17 is answered for the home.
+- **Consequences:** Register v2.6 (Changes in 2.6): FR-HOME-004, FR-HOME-005, FR-MAP-006, FR-MAP-016; 375 Must rows. PRD v1.3; user flows v1.1 (UF-01, UF-02). Wireframes batches 0 and 1 updated.
 
 ---
 

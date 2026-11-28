@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback report page — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .rp { display: grid; gap: 12px; grid-template-areas: "head" "follow" "body" "opin" "flag" "share"; }
+  .rp-head { grid-area: head; } .rp-body { grid-area: body; } .rp-follow { grid-area: follow; }
+  .rp-opin { grid-area: opin; } .rp-flag { grid-area: flag; } .rp-share { grid-area: share; }
+  @container dev (min-width: 768px) {
+    .rp { grid-template-columns: 2fr 1fr; grid-template-areas: "head follow" "body follow" "body opin" "body flag" "body share"; align-items: start; }
+  }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .photos .img { height: 90px; }
+  .meta { list-style: none; padding: 0; margin: 6px 0; font-size: 13px; }
+  .counts { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 13px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .opts button { font: inherit; font-size: 13px; border: 1px solid var(--ink); background: var(--paper); padding: 4px 8px; }
+  .opts button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .share-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  fieldset { border: 1px solid var(--line); margin: 6px 0; padding: 6px 10px; font-size: 13px; }
+  fieldset label { display: block; }
+</style>
+</head>
+<body data-nav="feedback">
+
+<div class="wf-bar">
+  <h1>Feedback report page</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="visitor" data-shell="visitor">Visitor</option>
+        <option value="user" data-shell="user">General user</option>
+        <option value="rep" data-shell="rep">School representative</option>
+        <option value="staff" data-shell="staff">Staff</option>
+      </select></label>
+    <label>Label
+      <select data-key="label">
+        <option value="unv">Unverified report</option>
+        <option value="checked">Facts checked</option>
+      </select></label>
+    <label>Follow-up status
+      <select data-key="st">
+        <option value="received">Received</option>
+        <option value="forwarded">Forwarded</option>
+        <option value="progress">In progress</option>
+        <option value="resolved">Resolved</option>
+        <option value="cannot">Cannot be resolved now</option>
+      </select></label>
+    <label>Signed-in viewer's opinion
+      <select data-key="op">
+        <option value="none">None yet</option>
+        <option value="need">Chose "Need"</option>
+      </select></label>
+    <label>Flag
+      <select data-key="flag">
+        <option value="closed">Not flagged</option>
+        <option value="open">Choosing a standard</option>
+        <option value="done">Already flagged</option>
+      </select></label>
+    <label>Page
+      <select data-key="page">
+        <option value="normal">Published</option>
+        <option value="gone">Unpublished</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="unavailable" data-when="page:gone">
+    <h1>This content is no longer available</h1>
+    <p><a data-to="feedback-board">Back to the feedback board</a> <i class="n">10</i></p>
+  </div>
+
+  <div data-when="page:normal">
+    <p class="small"><a data-to="feedback-board">← Feedback board</a></p>
+    <div class="rp">
+      <!-- Report as written -->
+      <section class="rp-head">
+        <p>
+          <span class="label" data-when="mode:on">Sample</span>
+          <span class="status" data-when="label:unv">Unverified report</span>
+          <span class="status done" data-when="label:checked">✓ Facts checked by the platform team</span>
+          <i class="n">2</i>
+        </p>
+        <h1>[Report title as written] <i class="n">1</i></h1>
+        <ul class="meta">
+          <li>Pollution cause around a school — Waste burning</li>
+          <li>Phường Ví Dụ<span data-when="mode:off"> · Related school: Trường Tiểu học Ví Dụ</span></li>
+          <li>Observed 24 Nov 2026 · Published 27 Nov 2026</li>
+        </ul>
+      </section>
+
+      <section class="rp-body box">
+        <p>[Description as written, in Vietnamese or English]</p>
+        <div class="photos">
+          <div class="img" role="img" aria-label="[alternative text]">Photo 1</div>
+          <div class="img" role="img" aria-label="[alternative text]">Photo 2</div>
+        </div>
+      </section>
+
+      <!-- Follow-up -->
+      <section class="rp-follow box">
+        <h2>Follow-up <i class="n">3</i></h2>
+        <p>Status:
+          <strong data-when="st:received">○ Received</strong>
+          <strong data-when="st:forwarded">→ Forwarded</strong>
+          <strong data-when="st:progress">… In progress</strong>
+          <strong data-when="st:resolved">✓ Resolved</strong>
+          <strong data-when="st:cannot">✕ Cannot be resolved now</strong></p>
+        <p class="muted small" data-when="st:received">No progress summary yet.</p>
+        <div data-when="st:forwarded st:progress st:resolved st:cannot">
+          <h3>Progress summary</h3>
+          <p class="small">[Operator's current progress summary]</p>
+          <p class="small"><strong>Forwarded to:</strong> [unit]</p>
+          <p class="small"><strong>Expected timing:</strong> [free text]</p>
+          <p class="small muted">"Forwarded" means the platform team sent the report to this unit; it does not mean the unit has accepted it. <i class="n">4</i></p>
+        </div>
+      </section>
+
+      <!-- Opinions -->
+      <section class="rp-opin box">
+        <h2>Opinions <i class="n">5</i></h2>
+        <ul class="counts">
+          <li>Support — I can help</li><li>3</li>
+          <li>Need — I have the same need</li><li data-when="op:none">5</li><li data-when="op:need">6</li>
+          <li>Innovate — I find the idea interesting</li><li>2</li>
+          <li>I have seen this too</li><li>11</li>
+        </ul>
+        <p class="small" data-when="role:visitor"><a data-to="sign-in">Sign in to give your opinion</a> <i class="n">6</i></p>
+        <div data-when="role:user role:rep role:staff">
+          <p class="small"><strong data-when="op:none">Give your opinion (one per report):</strong><strong data-when="op:need">Your opinion: Need</strong> <i class="n">7</i></p>
+          <div class="opts" role="group" aria-label="Your opinion">
+            <button type="button" aria-pressed="false">Support</button>
+            <button type="button" aria-pressed="false" data-when="op:none">Need</button>
+            <button type="button" aria-pressed="true" data-when="op:need">✓ Need</button>
+            <button type="button" aria-pressed="false">Innovate</button>
+            <button type="button" aria-pressed="false">I have seen this too</button>
+          </div>
+          <p class="small muted">Choosing Need or Support lets the operators offer to connect you with another user.</p>
+          <p class="small" data-when="op:need">Choose another option to change it · <a href="#">Remove my opinion</a></p>
+        </div>
+      </section>
+
+      <!-- Flag -->
+      <section class="rp-flag box">
+        <h2>Report a problem <i class="n">8</i></h2>
+        <p class="small" data-when="role:visitor"><a data-to="sign-in">Sign in to flag this report</a></p>
+        <div data-when="role:user role:rep role:staff">
+          <button class="btn" type="button" data-when="flag:closed">Flag this report</button>
+          <form data-when="flag:open">
+            <fieldset>
+              <legend>Which community standard does it break?</legend>
+              <label><input type="radio" name="std"> Contains personal data</label>
+              <label><input type="radio" name="std"> Insults</label>
+              <label><input type="radio" name="std"> Names an individual</label>
+              <label><input type="radio" name="std"> Advertising</label>
+              <label><input type="radio" name="std"> Off topic</label>
+              <label><input type="radio" name="std"> Duplicate</label>
+            </fieldset>
+            <button class="btn primary" type="button">Send flag</button> <button class="btn" type="button">Cancel</button>
+            <p class="small muted"><a data-to="legal-pages">Community standards</a></p>
+          </form>
+          <p class="small" data-when="flag:done"><strong>⚑ You have flagged this report.</strong></p>
+        </div>
+      </section>
+
+      <!-- Share -->
+      <section class="rp-share box">
+        <h2>Share <i class="n">9</i></h2>
+        <div class="share-row">
+          <button class="btn" type="button">Copy link</button>
+          <a class="btn" href="#">Facebook</a>
+          <a class="btn" href="#">Zalo</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>The report as written (Vietnamese or English): title, category and pollution-cause type, ward / commune, related school and date observed when given, description, and photos approved by the moderator (alternative text). No personal information about the submitter or about who reacted; no comments. In demonstrator mode reports are samples labelled "Sample" that name no real school.</td><td><code>FR-FBK-003, FR-FBK-007, FR-FBK-006, FR-FBK-012, FR-FBK-014, FR-FBK-031, NFR-042</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Label "Unverified report" until operators check the facts, then "Facts checked by the platform team"; never presented as official verification.</td><td><code>FR-FBK-009, FR-FBK-026</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Follow-up status (received at publication, forwarded, in progress, resolved, cannot be resolved now, in any order; text and symbol) and the operator's progress summary: one current text, with the unit forwarded to and the expected timing as separate fields. "No progress summary yet" (<strong>wording approved, DEC-187</strong>) before the first one.</td><td><code>FR-FBK-020, NFR-042, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Replies and summaries claim no official status; "forwarded to" is not the unit's acceptance. <strong>Approved layout (DEC-187):</strong> this one-line explanation under the summary.</td><td><code>FR-FBK-026</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Public count of each opinion; nobody who reacted is shown.</td><td><code>FR-FBK-016, FR-FBK-012</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>A visitor must sign in to give an opinion or flag; continues in UF-08, then returns here.</td><td><code>FR-ACC-002, FR-HOME-020</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>A signed-in user gives one opinion — Support, Need, Innovate or "I have seen this too" — and can change or remove it. Only operators see who chose Need or Support; removing or changing such an opinion cancels open connection requests based on it. A hint next to the options says: "Choosing Need or Support lets the operators offer to connect you with another user."</td><td><code>FR-FBK-015, FR-FBK-017, FR-FBK-018, FR-NOTIF-051, DEC-187</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>A signed-in user flags the report by naming one community standard from the list, without free text; one flag per person and report; flaggers are not shown to moderators and are not told the outcome. A second attempt shows "You have flagged this report". <strong>Approved layout (DEC-187):</strong> the flag opens an inline list with a link to the community standards.</td><td><code>FR-FBK-030, FR-FBK-008, FR-ADM-009, DEC-184 (2)</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Own shareable address; share by copying the link, to Facebook or to Zalo, as plain links. Sharing to Zalo without a third-party script is to be checked in development; if it is not possible, "Copy link" is the fallback.</td><td><code>FR-FBK-013, NFR-009, DEC-187</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>An unpublished report's address shows "This content is no longer available" with a link to the board, without a reason.</td><td><code>DEC-183 (4), FR-ADM-053</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> on phones header → follow-up → report → opinions → flag → share; from 768 px follow-up, opinions, flag and share in a right column.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

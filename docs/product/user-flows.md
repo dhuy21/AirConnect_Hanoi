@@ -2,23 +2,23 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.0 | Product owner | 2026-11-28 |
+| Approved | 1.1 | Product owner | 2026-11-28 |
 
 This document describes, step by step, how people use AirConnect Hanoi to
 reach their goals: 33 flows covering every MVP user story of the PRD. It turns the user stories of the [PRD](prd.md) (v1.1) into
 flows that design and development can follow. Sources: the PRD, the
-[requirements register](requirements-register.md) (v2.5), the
+[requirements register](requirements-register.md) (v2.6), the
 [roles and permissions](roles-and-permissions.md) matrix (v2.0) and the
 [domain model](domain-model.md) (v2.1). The register is the source of truth:
 every step cites the rows it follows, and a flow never adds behaviour that the
 register does not state, except behaviour fixed by the product owner in the
-[decision log](decision-log.md) (v2.5), cited as `DEC-nnn`. Where a flow needs
+[decision log](decision-log.md) (v2.6), cited as `DEC-nnn`. Where a flow needs
 something the documents leave open, it is listed under "Points to confirm".
 
 **Conventions**
 
 - Flows are numbered UF-01 to UF-33. They were written in four batches and
-  approved with `DEC-183` to `DEC-186`; UF-32 and UF-33 exist only in
+  approved with `DEC-183` to `DEC-186` (amended by `DEC-187`); UF-32 and UF-33 exist only in
   demonstrator mode.
 - The main path describes the real product, with demonstrator mode off
   (SC-6, FR-ACC-038). Steps that differ in demonstrator mode are listed
@@ -88,7 +88,7 @@ flow in this index.
 
 | # | Screen | Actor does | System does | Rows |
 |---|---|---|---|---|
-| 1 | **Home** | Opens the site. | Shows the home, the same for everyone, without sign-in. The navigation offers Home, School map, Handbook, Feedback board, "Sign in" and "Join". | FR-HOME-001, FR-HOME-004, FR-HOME-006 |
+| 1 | **Home** | Opens the site. | Shows the home, the same for everyone except that "Join" is shown to visitors only, without sign-in. The navigation offers Home, School map, Handbook, Feedback board, "Sign in" and "Join". Sections appear in this order: banner when shown, air quality, infographic, highlights, about, calls to action (the steps below follow the blocks, not their order). | FR-HOME-001, FR-HOME-004, FR-HOME-005, FR-HOME-006, DEC-187 |
 | 2 | **Home** | — | If the headline station is at the fourth level of its index or worse (VN_AQI ≥ 151, US AQI ≥ 151), shows a banner at the top of the home, above all other content, with that index's health text. | FR-HOME-014 |
 | 3 | **Home** | Reads the about block. | Presents an independent platform developed by a student team, grown out of research on air pollution in Hanoi in 2025, without naming any partner. | FR-HOME-007, FR-HOME-010 |
 | 4 | **Home** | Reads the air-quality block. | Shows as headline the named station with the highest up-to-date value, with its level (label and colour in its own index), source, index, time of measurement in Hanoi time and health text; then the list of stations, highest to lowest. | FR-AQ-019, FR-HOME-011, FR-HOME-012, FR-AQ-004, FR-AQ-012, FR-AQ-025, FR-AQ-026, NFR-049 |
@@ -167,7 +167,7 @@ flowchart TD
 | 1 | **School map** | Opens the school map. | Shows each participating school as a marker at its location (deactivated schools are not shown), the map attribution, the notice that the map shows participating schools only, is not a complete list and is run by an independent platform, and a legend. Next to the map, a list of the matching schools with the number of results, sorted by name (A→Z). | FR-MAP-001, FR-MAP-002, FR-MAP-004, FR-MAP-008, FR-MAP-009, FR-MAP-011, FR-SCH-009, DEC-183 |
 | 2 | **School map** | Reads the markers and the legend. | Colours each marker by completion score, with a distinct "No verified group yet" marker, in a palette clearly different from the pollution-level colours; colour is never the only signal. | FR-MAP-006, FR-MAP-007, FR-MAP-008, NFR-042 |
 | 3 | **School map** | Searches by name, address or ward / commune, with or without diacritics. | Narrows the list and the markers to the matching schools. | FR-MAP-013, NFR-048 |
-| 4 | **School map** | Filters by solution group and group status, possibly several groups. | Updates the list, its count and the markers. | FR-MAP-015 |
+| 4 | **School map** | Filters by solution group and group status, possibly several groups. | Updates the list, its count and the markers; with several groups, a school must match every selected group, and several statuses of one group match any of them. | FR-MAP-015, FR-MAP-016 |
 | 5 | **School page** | Selects a school in the list or on the map. | Opens the school's public page, which has its own shareable address. | FR-MAP-019 |
 | 6 | **School page** | Reads the school's information. | Shows name, address, ward / commune, level, ownership type, location and, when available, the school's general email and phone, and the completion score "x of y groups verified (z %)", or "No verified group yet" when x is 0. | FR-MAP-020, FR-SCH-021, FR-SCH-022 |
 | 7 | **School page** | Reads each solution group. | Shows, for each current group, its group status, the date of its last approved update and, for *implemented (verified)* groups, the approved note and attachments, with links to related handbook articles; shows only verified information. | FR-MAP-021, FR-SUB-015, FR-SUB-017, FR-HBK-002, FR-MAP-025 |
@@ -220,9 +220,9 @@ flowchart TD
 
 *Later:* sorting the list by distance from the shared location, once
 "locate me" is built (FR-MAP-011, FR-MAP-014); further filters,
-combined-group matching, marker clusters, popups,
+marker clusters, popups,
 card and marker highlighting, "locate me" and a group link that opens the
-filtered map (FR-MAP-003, FR-MAP-010, FR-MAP-014, FR-MAP-016 to FR-MAP-018,
+filtered map (FR-MAP-003, FR-MAP-010, FR-MAP-014, FR-MAP-017, FR-MAP-018,
 FR-MAP-023, FR-MAP-024).
 
 ```mermaid

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School page — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Layout of this screen: one column on phones; two columns from 768 px. */
+  .sp { display: grid; gap: 12px; grid-template-areas: "head" "actions" "score" "aq" "groups" "loc"; }
+  .sp-head { grid-area: head; } .sp-actions { grid-area: actions; } .sp-score { grid-area: score; }
+  .sp-aq { grid-area: aq; } .sp-groups { grid-area: groups; } .sp-loc { grid-area: loc; }
+  @container dev (min-width: 768px) {
+    .sp { grid-template-columns: 2fr 1fr; grid-template-areas: "head actions" "score aq" "groups aq" "groups loc"; align-items: start; }
+  }
+  .group { border: 1px solid var(--line); padding: 10px; }
+  .group + .group { margin-top: 8px; }
+  .group header { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; justify-content: space-between; }
+  .group ul { margin: 4px 0; padding-left: 18px; }
+  .offer { border-left: 3px solid var(--line); padding: 4px 8px; margin: 6px 0; background: var(--fill); }
+  .minimap { height: 160px; position: relative; }
+  .minimap .attr { position: absolute; right: 4px; bottom: 2px; font-size: 10px; }
+</style>
+</head>
+<body data-nav="map">
+
+<div class="wf-bar">
+  <h1>School page</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="visitor" data-shell="visitor">Visitor</option>
+        <option value="general" data-shell="user">General user</option>
+        <option value="ownrep" data-shell="rep">Representative of this school</option>
+        <option value="otherrep" data-shell="rep">Representative of another school</option>
+      </select></label>
+    <label>School progress
+      <select data-key="progress">
+        <option value="some">Some groups verified</option>
+        <option value="none">No verified group yet</option>
+      </select></label>
+    <label>Air quality
+      <select data-key="aq">
+        <option value="recent">Recent value</option>
+        <option value="far">Station more than 10 km away</option>
+        <option value="stale">Out of date (older than 2 h)</option>
+        <option value="nodata">No recent data</option>
+        <option value="noloc">School has no location</option>
+      </select></label>
+    <label>Page
+      <select data-key="page">
+        <option value="normal">Active school</option>
+        <option value="gone">Deactivated school</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="unavailable" data-when="page:gone">
+    <h1>This content is no longer available</h1>
+    <p><a data-to="school-map">Back to the school map</a> <i class="n">9</i></p>
+  </div>
+
+  <div data-when="page:normal">
+    <p class="small"><a data-to="school-map">← School map</a></p>
+    <p data-when="mode:on"><span class="label">Public information only — this school does not report on the platform</span> <i class="n">2</i></p>
+
+    <div class="sp">
+      <!-- 1. School information -->
+      <section class="sp-head box">
+        <h1>Trường Tiểu học Ví Dụ <i class="n">1</i></h1>
+        <p class="muted">Primary · Public · Phường Ví Dụ</p>
+        <p>12 Example Street, Phường Ví Dụ, Hà Nội</p>
+        <p class="small muted">[school general email] · [school phone] — shown only when recorded</p>
+      </section>
+
+      <!-- 3. Actions by role -->
+      <section class="sp-actions" data-when="role:general role:ownrep">
+        <button class="btn primary" type="button" data-when="role:general">Link this school</button>
+        <a class="btn primary" data-when="role:ownrep" data-to="my-school">Go to My school</a>
+        <i class="n">3</i>
+      </section>
+
+      <!-- 4. Completion score -->
+      <section class="sp-score box">
+        <h2>Progress <i class="n">4</i></h2>
+        <div data-when="mode:off progress:some">
+          <p><strong>3 of 6 groups verified (50 %)</strong></p>
+          <div class="bar" aria-hidden="true"><span style="width:50%"></span></div>
+          <p class="small muted">Share of solution groups whose status is "implemented (verified)". Not a grade or a ranking.</p>
+        </div>
+        <div data-when="mode:on | progress:none">
+          <p><strong>No verified group yet</strong></p>
+        </div>
+      </section>
+
+      <!-- 5. Air quality near the school -->
+      <section class="sp-aq box">
+        <h2>Air quality near the school <i class="n">5</i></h2>
+
+        <p data-when="aq:noloc" class="muted">Location not available — no nearest station can be shown.</p>
+
+        <div data-when="aq:recent aq:far aq:stale aq:nodata">
+          <p class="small">Nearest monitoring station: <strong>[Station name]</strong> · [station type] · <span data-when="aq:recent aq:stale aq:nodata">2.4 km</span><span data-when="aq:far">12.8 km</span></p>
+          <p class="warn" data-when="aq:far">This station is more than 10 km away and may not reflect conditions at the school.</p>
+
+          <div data-when="aq:recent aq:far">
+            <p><span class="value">162</span> US AQI — AQICN</p>
+            <p><strong>Unhealthy</strong> <span class="small muted">(4th of 6 levels)</span></p>
+            <p class="small">Measured 14:00, 28 Nov 2026 (Hanoi time) · [averaging period, when known]</p>
+            <p class="small">"Some members of the general public may experience health effects; members of sensitive groups may experience more serious health effects." — US EPA</p>
+          </div>
+
+          <div class="stale" data-when="aq:stale">
+            <p><span class="value">162</span> US AQI — AQICN</p>
+            <p class="small">Out of date — measured 09:00, 28 Nov 2026 (Hanoi time)</p>
+          </div>
+
+          <p data-when="aq:nodata"><strong>No recent data</strong></p>
+
+          <p class="small muted">Measured at the station, not at the school.</p>
+        </div>
+      </section>
+
+      <!-- 6–7. Solution groups -->
+      <section class="sp-groups">
+        <h2>Solution groups <i class="n">6</i></h2>
+
+        <!-- With verified groups -->
+        <div data-when="mode:off progress:some">
+          <article class="group">
+            <header>
+              <h3>1. Pollution-level response scenario</h3>
+              <span class="status done">✓ Implemented (verified)</span>
+            </header>
+            <p class="small muted">Last approved update: 12 Oct 2026</p>
+            <p>[Approved note from the school]</p>
+            <p class="small">Attachments: <a href="#">scenario.pdf</a> · <a href="#">photo-1.jpg</a></p>
+            <p class="small">Related articles: <a data-to="article-page">Writing a pollution-level response scenario</a></p>
+            <div class="offer">
+              <p class="small"><strong>Help offer</strong> <i class="n">7</i></p>
+              <p class="small">[Approved help offer, up to 500 characters]</p>
+            </div>
+            <p class="small">Success story: <a data-to="success-story-page">[Success story title]</a></p>
+            <p data-when="role:otherrep"><a class="btn" data-to="help-request-form">Ask for help</a></p>
+          </article>
+
+          <article class="group">
+            <header>
+              <h3>2. Adapted facilities</h3>
+              <span class="status done">✓ Implemented (verified)</span>
+            </header>
+            <p class="small muted">Last approved update: 3 Sep 2026</p>
+            <p>[Approved note from the school]</p>
+            <p data-when="role:otherrep"><a class="btn" data-to="help-request-form">Ask for help</a></p>
+          </article>
+
+          <article class="group">
+            <header>
+              <h3>3. Air-quality monitoring</h3>
+              <span class="status done">✓ Implemented (verified)</span>
+            </header>
+            <p class="small muted">Last approved update: 3 Sep 2026</p>
+            <p>[Approved note from the school]</p>
+            <p data-when="role:otherrep"><a class="btn" data-to="help-request-form">Ask for help</a></p>
+          </article>
+
+          <article class="group">
+            <header>
+              <h3>4. Periodic respiratory check-ups</h3>
+              <span class="status">○ Not yet implemented</span>
+            </header>
+            <p class="small muted">Last approved update: 3 Sep 2026</p>
+          </article>
+
+          <article class="group">
+            <header>
+              <h3>5. Mask-use guidance</h3>
+              <span class="status none">– Not reported</span>
+            </header>
+          </article>
+
+          <article class="group">
+            <header>
+              <h3>6. ENT-hygiene guidance</h3>
+              <span class="status none">– Not reported</span>
+            </header>
+          </article>
+        </div>
+
+        <!-- No verified group (always so in demonstrator mode) -->
+        <div data-when="mode:on | progress:none">
+          <article class="group"><header><h3>1. Pollution-level response scenario</h3><span class="status none">– Not reported</span></header></article>
+          <article class="group"><header><h3>2. Adapted facilities</h3><span class="status none">– Not reported</span></header></article>
+          <article class="group"><header><h3>3. Air-quality monitoring</h3><span class="status none">– Not reported</span></header></article>
+          <article class="group"><header><h3>4. Periodic respiratory check-ups</h3><span class="status none">– Not reported</span></header></article>
+          <article class="group"><header><h3>5. Mask-use guidance</h3><span class="status none">– Not reported</span></header></article>
+          <article class="group"><header><h3>6. ENT-hygiene guidance</h3><span class="status none">– Not reported</span></header></article>
+        </div>
+      </section>
+
+      <!-- 8. Location -->
+      <section class="sp-loc box">
+        <h2>Location <i class="n">8</i></h2>
+        <div class="minimap img" data-when="aq:recent aq:far aq:stale aq:nodata">Map — school location pin<span class="attr">© OpenStreetMap contributors</span></div>
+        <p class="muted" data-when="aq:noloc">Location not available</p>
+      </section>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Public school information: name (Vietnamese form kept), level, ownership type, ward / commune, address, location, and the general email and phone only when recorded. The page has its own stable address for sharing. All school data in this wireframe is fictional.</td><td><code>FR-MAP-019, FR-MAP-020, FR-SCH-021, FR-SCH-022</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>In demonstrator mode every real school carries this label, and every group shows "Not reported".</td><td><code>FR-MAP-005, FR-SCH-023</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Actions by role: a general user can link the school; the school's own representative gets a shortcut to "My school"; a representative of another school sees "Ask for help" on verified groups only (see 6). Visitors see no action.</td><td><code>FR-MAP-026, FR-MAP-027, FR-HELP-005</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Completion score "x of y groups verified (z %)", or "No verified group yet" when x is 0. Never a grade or a ranking.</td><td><code>FR-MAP-020, DEC-033</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Nearest station of any type (name, type, distance) and its latest hourly value with source, index and time, plus the US EPA health text. Warning beyond 10 km; an out-of-date value (older than 2 h) is greyed, without level or health text; "No recent data" when none; never presented as measured at the school. The level is written in words and by position, so colour is never the only signal.</td><td><code>FR-MAP-022, FR-AQ-002, FR-AQ-003, FR-AQ-012, FR-AQ-014, FR-AQ-015, FR-AQ-017, FR-AQ-020, FR-AQ-021, FR-AQ-026, NFR-042</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Each current group with its status (text and symbol, not colour alone) and the date of its last approved update. Verified groups show the approved note, attachments and related handbook articles. Only verified information is shown.</td><td><code>FR-MAP-021, FR-MAP-025, FR-SUB-015, FR-SUB-017, FR-HBK-002, NFR-042</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Approved help offer next to its group, and the school's approved success stories, while the group is current and verified.</td><td><code>FR-HELP-002, FR-HBK-018</code></td></tr>
+      <tr><td><i class="n">8</i></td><td><strong>Approved layout (DEC-187):</strong> the location is shown as a small map with the school's pin; "Location not available" when the school has none. No row requires a map on this page; the list stays the keyboard alternative.</td><td><code>FR-MAP-020, DEC-183 (4), NFR-042</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>A deactivated school's address shows "This content is no longer available" with a link to the list, without a reason.</td><td><code>DEC-183 (4)</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> on phones, one column in the order information → action → progress → air quality → groups → location; from 768 px, two columns with air quality and location on the right.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Success story page — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .ss { display: grid; gap: 12px; grid-template-areas: "head" "text" "media" "share"; }
+  .ss-head { grid-area: head; } .ss-text { grid-area: text; } .ss-media { grid-area: media; } .ss-share { grid-area: share; }
+  @container dev (min-width: 768px) {
+    .ss { grid-template-columns: 2fr 1fr; grid-template-areas: "head share" "text share" "media share"; align-items: start; }
+  }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .gallery .img { height: 100px; }
+  @container dev (min-width: 768px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
+  .share-row { display: flex; flex-wrap: wrap; gap: 6px; }
+</style>
+</head>
+<body data-nav="handbook">
+
+<div class="wf-bar">
+  <h1>Success story page</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="visitor" data-shell="visitor">Visitor</option>
+        <option value="user" data-shell="user">General user</option>
+        <option value="rep" data-shell="rep">School representative</option>
+        <option value="staff" data-shell="staff">Staff</option>
+      </select></label>
+    <label>Media
+      <select data-key="media">
+        <option value="full">Images and video links</option>
+        <option value="text">Text only</option>
+      </select></label>
+    <label>Page
+      <select data-key="page">
+        <option value="normal">Shown (group current and verified)</option>
+        <option value="gone">Hidden or school deactivated</option>
+      </select></label>
+    <label>Live demonstration (demonstrator mode)
+      <select data-key="live">
+        <option value="closed">No session open</option>
+        <option value="open">Session open</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="unavailable" data-when="page:gone | mode:on live:closed | mode:on role:visitor">
+    <h1>This content is no longer available</h1>
+    <p><a data-to="handbook">Back to the handbook</a> <i class="n">6</i></p>
+  </div>
+
+  <div data-when="mode:off page:normal | mode:on live:open page:normal role:user | mode:on live:open page:normal role:rep | mode:on live:open page:normal role:staff">
+    <p class="small"><a data-to="handbook">← Handbook</a></p>
+    <div class="ss">
+      <section class="ss-head">
+        <p data-when="mode:on"><span class="label">Live demonstration — Sample</span> <i class="n">5</i></p>
+        <p class="small muted">Success story</p>
+        <h1>[Success story title, up to 120 characters] <i class="n">1</i></h1>
+        <p class="small">
+          <a data-to="school-page" data-when="mode:off">Trường Tiểu học Ví Dụ</a><a data-to="school-page" data-when="mode:on">[Session school]</a>
+          · 1. Pollution-level response scenario <span class="status done">✓ Implemented (verified)</span> <i class="n">2</i></p>
+      </section>
+
+      <section class="ss-text box">
+        <p>[Story text, up to 5,000 characters]</p>
+        <p>[Story text]</p>
+      </section>
+
+      <section class="ss-media" data-when="media:full">
+        <h2>Images and videos <i class="n">3</i></h2>
+        <div class="gallery">
+          <div class="img" role="img" aria-label="[alternative text]">Image 1</div>
+          <div class="img" role="img" aria-label="[alternative text]">Image 2</div>
+          <div class="img" role="img" aria-label="[alternative text]">Image 3</div>
+        </div>
+        <ul class="small">
+          <li><a href="#">[Video title or link 1]</a> — opens on [video platform]</li>
+          <li><a href="#">[Video title or link 2]</a> — opens on [video platform]</li>
+        </ul>
+      </section>
+
+      <section class="ss-share box">
+        <h2>Share <i class="n">4</i></h2>
+        <div class="share-row">
+          <button class="btn" type="button">Copy link</button>
+          <a class="btn" href="#">Facebook</a>
+          <a class="btn" href="#">Zalo</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>One school's story: a title (up to 120 characters) and a text (up to 5,000), with its own shareable address. Credited to the school; no person's name.</td><td><code>FR-HBK-016, FR-HBK-023, FR-ACC-011</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Shown while its solution group is current and <em>implemented (verified)</em> at the school. <strong>Approved layout (DEC-187):</strong> the school name links to its school page, and the group is shown with its status (text and symbol).</td><td><code>FR-HBK-018, FR-HBK-017, NFR-042</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Up to 5 images (alternative text) and up to 2 video links; videos are links to a video platform, not uploads or embedded players. Section hidden when the story has none.</td><td><code>FR-HBK-016, NFR-023, NFR-009, NFR-042</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Share by copying the link, to Facebook or to Zalo, as plain links. Sharing to Zalo without a third-party script is to be checked in development; if it is not possible, "Copy link" is the fallback. No star rating and no comments.</td><td><code>FR-HBK-023, NFR-009, DEC-187, FR-HBK-021, FR-HBK-022</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Demonstrator mode: stories exist only during a live demonstration, shown only to the session's test accounts and staff, labelled, and deleted at its end. Anyone else, or after the session, gets the "no longer available" page.</td><td><code>FR-HBK-019, FR-ADM-036, FR-ADM-034</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>When the story is hidden (group retired or no longer verified) or the school is deactivated, its address shows "This content is no longer available" with a link to the handbook, without a reason, as in DEC-183 (4).</td><td><code>FR-HBK-018, FR-SUB-002, DEC-183 (4), DEC-187</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-187):</strong> one column on phones; from 768 px sharing in a right column.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>
