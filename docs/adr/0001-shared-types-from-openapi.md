@@ -1,7 +1,8 @@
 # ADR 0001 — Shared types generated from OpenAPI contract
 
 - Date: 2026-04-17
-- Status: Accepted
+- Status: Superseded by [ADR 0002](0002-application-architecture-and-repository-layout.md)
+  (2026-11-28): it describes the discarded NestJS and Next.js code (`DEC-170`).
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.9 | Product owner | 2026-11-28 |
+| Approved | 2.10 | Product owner | 2026-11-28 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -1644,6 +1644,7 @@ as a provisional name ("tạm gọi là").
 - **Rationale:** Existing code: 7-day token in `localStorage` and a non-HttpOnly cookie, carrying the role.
 - **Consequences:** —
   - *Amended by `DEC-180`: where the token version is stored is decided in the session ADR, instead of "cached in Redis".*
+  - *Amended by `DEC-191`: no Redis; the token version lives in PostgreSQL (ADR 0004); the session design is decided in ADR 0009.*
 
 ### DEC-125 — Link lifetimes and rate limits
 - **Date:** 2026-11-26
@@ -2125,6 +2126,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) The two screens of batch 4 (Demonstration session, Sample items) are approved; they exist only in demonstrator mode, and their layout proposals become approved layouts. (2) Sample recommendations are sample wordings, labelled "Sample", for the existing recommendation keys fixed in the software (FR-ADM-019); no key is added. (3) Removing sample items together removes every item labelled Sample, whether loaded as a set or created by staff (FR-ADM-038). (4) A test representative is not removed during a demonstration session; the role ends with the session (FR-ADM-034, FR-ADM-035). (5) The wireframes of the 53 screens (`docs/product/wireframes/`) are approved as version 1.0.
 - **Rationale:** Points raised while drawing the last batch; each decided by the product owner.
 - **Consequences:** Wireframes v1.0; README updated. No register change.
+
+### DEC-191 — Architecture decision records, batch A (foundations)
+- **Date:** 2026-11-28
+- **Closes:** — (architecture decision records, batch A)
+- **Decision:** (1) ADR 0002: one Spring Boot backend organised as a modular monolith, one package per functional area of the register; a monorepo with `backend/`, `frontend/`, `docs/` and `.github/`; a JSON API under `/api` whose OpenAPI description is generated from the backend, committed and checked for drift in CI, and from which the frontend client is generated. The code of the discarded implementation is not carried over to the rewrite branch; it stays in the git history. ADR 0001 is superseded. (2) ADR 0003: the Angular application is a single-page application served by the backend on the same origin as the API, in one container image; `X-Robots-Tag: noindex` follows demonstrator mode at runtime; shared-link previews are generic and carry the demonstrator label; server-side rendering is revisited at the pilot. (3) ADR 0004: PostgreSQL with Flyway migrations, no Redis; Vietnamese order through the ICU collation, diacritic-free search through normalised copies computed in Java, nearest station computed in Java without PostGIS, instants stored in UTC and shown in Hanoi time. (4) ADR 0006: scheduled jobs run inside the backend with a lock in PostgreSQL and a recorded run per execution; missed runs are not replayed; the host must keep the backend always on. (5) ADR 0005 (storage of uploaded files) stays proposed and is decided with the hosting ADR (0007), once the host's storage prices are known.
+- **Rationale:** Small team and a budget of about 5–10 USD a month: one service, one database, one backup; requirements NFR-023, NFR-033, NFR-048, FR-AQ-016, FR-ADM-048 and NFR-038 met without extra services.
+- **Consequences:** ADRs 0002, 0003, 0004 and 0006 accepted; `DEC-124` annotated (no Redis). No register change. Requirements for the hosting ADR: an always-on backend, a managed PostgreSQL with ICU collations, in the Singapore region.
 
 ---
 
