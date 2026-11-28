@@ -1,0 +1,14 @@
+title = "AirConnect Hanoi"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Paths that are not source (local leftovers, dependencies, git data)"
+paths = [
+  '''(^|/)\.git/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)target/''',
+  '''(^|/)\.angular/''',
+  '''\.docx$''',
+]

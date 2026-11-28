@@ -1,0 +1,32 @@
+# Local development only. Ports are bound to 127.0.0.1; the database accepts
+# local connections without a password, so no secret is stored here (NFR-026).
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: airconnect
+      POSTGRES_USER: airconnect
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+
+  mail:
+    image: axllent/mailpit:latest   # local mail catcher: web UI on http://localhost:8025
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  app:
+    build: .
+    profiles: [app]   # start with: docker compose --profile app up --build
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/airconnect
+      DATABASE_USERNAME: airconnect
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: [db]
+
+volumes:
+  db-data:

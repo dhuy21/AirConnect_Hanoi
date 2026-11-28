@@ -17,8 +17,6 @@ frontend/.angular/
 frontend/src/app/api/generated/
 frontend/coverage/
 
-# Root leftovers of the discarded code (not tracked)
-/node_modules/
 
 # Editors and OS
 .idea/
