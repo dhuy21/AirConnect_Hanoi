@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.0 | Product owner | 2026-11-27 |
+| Approved | 2.1 | Product owner | 2026-11-28 |
+
+**Changes in 2.1** (`DEC-185`): work-queue item type *abuse case*, routed to administrators (§4.20).
 
 **Changes in 2.0** (`DEC-181`): merged confirmation methods and note rule (E04); about block without partner organisation (E27); step-down and deletion requests received by email entered as contact messages (E35, §4.16); "in demonstrator mode" for switchable behaviour; backup retention set in the hosting ADR; the model is the basis of the rewrite (`DEC-170`).
 
@@ -1601,7 +1603,7 @@ FR-ADM-002, FR-ADM-003). One entity referencing the handled item (`DEC-157`).
 | Attribute | Type | Req. | Rules | Source |
 |---|---|---|---|---|
 | Item | ref → one of {Submission, School-record proposal, School-situation change, Success story, Help offer, Article, Feedback report, Difficulty report, Help request, Contact message} | Req | | FR-NOTIF-035, `DEC-111`, `DEC-117` |
-| Item type | enum{submission, school-record proposal, school-situation change, success story, help offer, representative's article, operator's draft, report to moderate, report to follow up, flagged report, difficulty report, escalated help request, contact message} | Req | Queue filter; decides when the item leaves the queue (§4.20). | FR-ADM-002, `DEC-157` |
+| Item type | enum{submission, school-record proposal, school-situation change, success story, help offer, representative's article, operator's draft, report to moderate, report to follow up, flagged report, difficulty report, escalated help request, contact message, abuse case} | Req | Queue filter; decides when the item leaves the queue (§4.20). | FR-ADM-002, `DEC-157` |
 | Queue role | enum{moderator, editor, operator, administrator} | Req | Per the routing of FR-NOTIF-035; for contact messages, the message's current queue. | FR-NOTIF-035, FR-ADM-015 |
 | School | ref → School | Opt | Filter and conflict-of-interest exclusion; for a report, its related school. | FR-ADM-002, FR-ADM-004, FR-ADM-052 |
 | Entered queue at | date-time | Req | Oldest first; overdue after 7 days. | FR-ADM-002, FR-ADM-007 |
@@ -2598,6 +2600,7 @@ stateDiagram-v2
 | Flagged report | the moderator decides on its open flags |
 | Difficulty report | it is closed |
 | Escalated help request | the operator records the escalation outcome |
+| Abuse case | the administrator records the outcome (`DEC-185`) |
 | Contact message | it is closed |
 
 ### 4.21 Demonstration session

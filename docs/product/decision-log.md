@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.0 | Product owner | 2026-11-27 |
+| Approved | 2.5 | Product owner | 2026-11-28 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -1988,6 +1988,7 @@ as a provisional name ("tạm gọi là").
 - **Consequences:** Register `ACC` amended (Changes in 2.0).
   - *Amended by `DEC-179`, `DEC-181`: one merged method list (FR-ADM-026); the note is required only for "other".*
   - *Amended by `DEC-181`: point (4) amends the roles and permissions matrix (rule 10, the stepping-down and suspended-account rows, Q-18, Q-20), contrary to point (7); requests received by email are entered by an administrator as contact messages.*
+  - *Amended by `DEC-182`: "when it is open" removed from FR-ACC-035 and FR-ACC-037.*
 
 ### DEC-172 — Baseline validation, round 3: school records, submission and review
 - **Date:** 2026-11-27
@@ -2059,6 +2060,42 @@ as a provisional name ("tạm gọi là").
   (14) The contact-message type "request about my data" becomes "request about my account or data": it also covers stepping down as representative and deletion requests of suspended accounts, and stays handled by administrators only (`DEC-144`). (15) The documents are approved as baseline 2.0 (glossary 3.0).
 - **Rationale:** Consistency review before baselining the documents as version 2.0 (findings V-01 to V-21); each finding decided by the product owner.
 - **Consequences:** Register, glossary, Vision & Scope, roles and permissions, domain model and README amended (Changes in 2.0 / 3.0); `DEC-058`, `DEC-113`, `DEC-120`, `DEC-124`, `DEC-131`, `DEC-149`, `DEC-151`, `DEC-169` and `DEC-171` annotated.
+  - *Amended by `DEC-182`: FR-FBK-022 raised to Must, contrary to point (2).*
+
+### DEC-182 — Errata to baseline 2.0 (found while updating the PRD)
+- **Date:** 2026-11-28
+- **Closes:** — (consistency findings of the PRD update)
+- **Decision:** (1) NFR-002 (the demonstrator asks search engines not to index it) is raised to Must, since FR-ACC-038 names it as part of demonstrator mode. (2) FR-FBK-022 (7-day target for a first reply) is raised to Must, since FR-ADM-007 cites it; this replaces the "stays Should" of `DEC-181` (2). (3) "When it is open" is removed from FR-ACC-035 and FR-ACC-037: the contact form has no separate switch (`DEC-181` (1)). (4) NFR-048 says that diacritics are ignored by school search (FR-MAP-013) and, once built, by article search (FR-HBK-005). (5) In demonstrator mode, sample items may be loaded as a set as well as created by staff; each is labelled Sample, none is attached to a real school (FR-ADM-039) and administrators remove them together (FR-ADM-038); with demonstrator mode off, production holds no fictitious data (NFR-036). (6) The PRD names UNDP Vietnam as the origin of the research, as Vision & Scope §1.1 does; `DEC-178` governs only the about block of the site. (7) The tag "Applies when demonstrator mode is on" shows that a row belongs to demonstrator mode, whatever its priority: NFR-034 and NFR-058 stay Should and apply in demonstrator mode once built (FR-ACC-038).
+- **Rationale:** While updating the PRD to baseline 2.0, five rows were found to contradict others or to make a Must row depend on a non-Must row; each correction decided by the product owner.
+- **Consequences:** Register v2.1 (Changes in 2.1): FR-ACC-038, NFR-002, FR-FBK-022, FR-ACC-035, FR-ACC-037, NFR-048, NFR-036, FR-ADM-038. Must rows: 374. `DEC-171` and `DEC-181` annotated.
+
+### DEC-183 — Findings of user flows batch 1 (UF-01 to UF-10)
+- **Date:** 2026-11-28
+- **Closes:** — (points to confirm PC-01 to PC-18 of the user flows, batch 1)
+- **Decision:** (1) The school list is sorted A→Z; distance sorting exists only once "locate me" (FR-MAP-014) is built, since no place search is used (CON-005); FR-MAP-011 amended (PC-03). (2) In demonstrator mode, registration accepts only addresses on the team's allow-list, and an account registered this way is a labelled test account; NFR-001 and FR-ACC-036 amended (PC-14). (3) When a user changes their email address, the former address receives an "email address changed" email; FR-NOTIF-011 amended (PC-16). (4) Behaviour fixed for the flows, within existing rows: the home does not refresh by itself and always shows the time of measurement (PC-01); the address of a deactivated school, unpublished article or report, or a notification whose item is gone, shows "This content is no longer available" with a link to the list, without a reason (PC-04, PC-17); a school without a location shows "Location not available", has no nearest station and is listed but not on the map (PC-05); handbook articles are listed newest first (PC-06); after sending a report, a visitor sees that it will be checked before publication, and the publication email links to the report (PC-08); the submitter is not told when a report is unpublished (PC-09); the contact form shows an on-screen confirmation, sends no acknowledgment email, and prefills a signed-in sender's email (PC-10); neither email verification nor password reset signs the person in (PC-11); a person under 16 sees a short refusal and nothing is stored (PC-12); signing in with an unverified account shows "Verify your email" with "Send a new link", within NFR-020 and NFR-021 (PC-13); "My account" is reached from the user menu and shows all the data of the account and its activity, and technical records are requested through the contact form (PC-15); deleting an account needs the password again and a confirmation (PC-16); opening a notification marks it read (PC-17); without a linked school, the alert email cannot be switched on and the setting invites the user to link a school (PC-18). (5) Wording of empty states, validation, rate-limit and sign-in errors is set with the wireframes; sign-in, registration and reset messages never reveal whether an address has an account (PC-02, PC-07).
+- **Rationale:** Points raised while writing user flows batch 1; each decided by the product owner.
+- **Consequences:** Register v2.2 (Changes in 2.2): FR-MAP-011, NFR-001, FR-ACC-036, FR-NOTIF-011. PRD v1.1 (M2 story 3, notifications story 2). User flows batch 1 updated.
+
+### DEC-184 — Findings of user flows batch 2 (UF-11 to UF-20)
+- **Date:** 2026-11-28
+- **Closes:** — (points to confirm PC-19 to PC-31 of the user flows, batch 2)
+- **Decision:** (1) Resending a pending representative invitation keeps the same invitation: a new link is issued, the previous one stops working, and no new confirmation is recorded; an expired invitation is not resent, and a new invitation needs a new confirmation (FR-ACC-024); FR-ADM-025 amended, in line with the domain model (E04, `DEC-165`) (PC-31). (2) Behaviour fixed for the flows, within existing rows: registering with an address that already has an account shows the same "check your email" screen and sends nothing (PC-19); linking another school replaces the linked school at once and shows which school is now linked (PC-20); a linked school that is deactivated or has no location is shown as no linked school, with a short note (PC-21); flagging a report again shows "You have flagged this report" (PC-22); an article rating can be changed, not removed (PC-23); a flag names one community standard from the list, without free text (PC-24); only the invited address can accept an invitation (PC-25); a group with a pending update cannot get another one, the pending one is edited (PC-26); a representative submitting an article fills the fields of FR-HBK-003 except credit and dates (PC-27); the requesting school sees a refusal reason in "My school" (PC-28); an administrator confirms an emailed request through the account's own email address before acting on it (PC-29); submissions have no drafts in the MVP (PC-30).
+- **Rationale:** Points raised while writing user flows batch 2; each decided by the product owner.
+- **Consequences:** Register v2.3 (Changes in 2.3): FR-ADM-025. User flows batch 2 updated.
+
+### DEC-185 — Findings of user flows batch 3 (UF-21 to UF-31)
+- **Date:** 2026-11-28
+- **Closes:** — (points to confirm PC-32 to PC-44 of the user flows, batch 3)
+- **Decision:** (1) A moderator raises an abuse case on a feedback report with a reason; it becomes an item in the administrators' queue, which leaves the queue when the administrator records the outcome; viewing the submitter account stays logged (FR-FBK-033); FR-NOTIF-035 and the domain model (§4.20) amended (PC-33). (2) FR-HOME-023 reworded: editors edit the infographic, administrators the about block, as FR-ADM-018 already said. (3) Deletion reason categories are those of `DEC-159` (PC-41). (4) Behaviour fixed for the flows, within existing rows: a moderator cannot remove a single photo, the report is rejected with a reason and resent without it (PC-32); a submission leaves the queue when every group update is decided, as in §4.20 (PC-34); the operator is notified in the notification list when a connection is declined or cancelled (PC-35) and when the school answers an escalation (PC-38); operators contact a school about a difficulty report outside the platform, through its public contacts (PC-36); resending a group update reopens a closed difficulty report (PC-37); "no response" has no fixed delay, the 7-day overdue mark guides it (PC-39); an editor does not edit a representative's article but requests changes (PC-40); a suspended person sees the reason in the sign-in message, not in the email (PC-42); duplicate rows in a spreadsheet import are skipped and listed (PC-43); the audit log is filtered by date, role, action and item, and analytics are shown by month (PC-44).
+- **Rationale:** Points raised while writing user flows batch 3; each decided by the product owner.
+- **Consequences:** Register v2.4 (Changes in 2.4): FR-HOME-023, FR-NOTIF-035, FR-FBK-033 note. Domain model v2.1. User flows batch 3 updated.
+
+### DEC-186 — Findings of user flows batch 4 (UF-32, UF-33) and approval of the user flows
+- **Date:** 2026-11-28
+- **Closes:** — (points to confirm PC-45 to PC-48 of the user flows, batch 4)
+- **Decision:** (1) The demonstration dashboard shows an alert only when real air-quality data reaches a threshold; otherwise the team explains the alert in the guided demonstration, since sample or fictitious air-quality values are not allowed (FR-AQ-021, FR-ADM-039); FR-DASH-024 amended (PC-47). (2) Behaviour fixed for the flows, within existing rows: an administrator records the outcome of an abuse case from a fixed list — no action, account suspended, account deleted (PC-45); a sample set is prepared from a template file, validated and previewed before loading, like the school import (PC-46); "End and delete" asks for a confirmation naming the schools and the number of items to be deleted (PC-48). (3) The user flows (`user-flows.md`, 33 flows, 53 screens) are approved as version 1.0.
+- **Rationale:** Points raised while writing user flows batch 4; each decided by the product owner.
+- **Consequences:** Register v2.5 (Changes in 2.5): FR-DASH-024. User flows v1.0 added to the product documents.
 
 ---
 
