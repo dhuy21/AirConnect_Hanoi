@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School record proposal form — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .narrow { max-width: 960px; }
+  @container dev (min-width: 768px) { .narrow { margin: 16px auto; } }
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl, fieldset.field > legend { display: block; font-weight: 600; margin-bottom: 2px; padding: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  .field input[type=text], .field input[type=email], .field input[type=tel], .field select { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field:has(.err:not([hidden])) input { border-width: 3px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .err-summary h2 { font-size: 15px; margin: 0; }
+  .err-summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; margin: 3px 0; }
+  .state { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  /* Layout of this screen: fields then map on phones; side by side from 768 px. */
+  .rp { display: grid; gap: 16px; }
+  @container dev (min-width: 768px) { .rp { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .pinmap { height: 260px; position: relative; }
+  .pinmap .pin { position: absolute; left: 60%; top: 25%; font-size: 22px; color: var(--ink); }
+  .pinmap .attr { position: absolute; right: 4px; bottom: 2px; font-size: 10px; }
+  .coords { display: flex; gap: 10px; }
+  .coords .field { flex: 1; }
+  table.diff { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.diff th, table.diff td { text-align: left; vertical-align: top; border-top: 1px solid var(--soft); padding: 4px 6px 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>School record proposal form</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="rep" data-shell="rep">Representative of this school</option>
+        <option value="repadmin" data-shell="staff">Representative who is also an administrator</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="form">Form (current record prefilled)</option>
+        <option value="errors">Validation errors</option>
+        <option value="pending">Pending review</option>
+        <option value="withdrawn">Withdrawn</option>
+        <option value="approved">Approved</option>
+        <option value="changes">Changes requested, with reason</option>
+        <option value="rejected">Rejected, with reason</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="narrow">
+    <p class="small"><a data-to="my-school">← My school</a></p>
+    <h1>Propose a change to the school record <i class="n">1</i></h1>
+    <p class="muted">Trường THCS Ví Dụ</p>
+    <p data-when="mode:on"><span class="label">Live demonstration — Sample</span> <i class="n">10</i></p>
+    <p class="small" data-when="role:repadmin st:form st:errors">As your school's representative, your changes go to moderator review like any proposal. <i class="n">9</i></p>
+
+    <!-- Pending: read-only, withdraw -->
+    <div class="state" data-when="st:pending">
+      <p><span class="status">Pending review</span> sent 20/11/2026 <i class="n">6</i></p>
+      <p>Your school can have only one pending proposal. Withdraw it to propose something else.</p>
+      <p><button class="btn" type="button">Withdraw proposal</button></p>
+    </div>
+    <section class="box" data-when="st:pending">
+      <h2>Proposed changes</h2>
+      <table class="diff">
+        <thead><tr><th>Field</th><th>Current</th><th>Proposed</th></tr></thead>
+        <tbody>
+          <tr><td>Address</td><td>8 Example Lane, Phường Ví Dụ, Hà Nội</td><td>10 Example Lane, Phường Ví Dụ, Hà Nội</td></tr>
+          <tr><td>General phone</td><td>—</td><td>[school phone]</td></tr>
+          <tr><td>Location</td><td>21.0301, 105.8402</td><td>21.0307, 105.8410 (pin moved)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="ok" role="status" data-when="st:withdrawn">
+      <p><strong>Your proposal has been withdrawn.</strong> The school record has not changed. <i class="n">6</i></p>
+      <p><a class="btn" data-to="my-school">Back to My school</a></p>
+    </div>
+
+    <div class="ok" role="status" data-when="st:approved">
+      <p><strong>Your proposal was approved on 24/11/2026.</strong> <i class="n">7</i></p>
+      <p data-when="mode:off">The school page shows the new information. The location changed, so the nearest monitoring station has been recomputed.</p>
+      <p data-when="mode:on">The new values are shown only within this live demonstration; the public record is unchanged.</p>
+      <p><a class="btn" data-to="school-page">View the school page</a></p>
+    </div>
+
+    <div class="state" data-when="st:changes st:rejected">
+      <p data-when="st:changes"><span class="status">Changes requested</span> by Moderator · 22/11/2026 <i class="n">8</i></p>
+      <p data-when="st:rejected"><span class="status">Rejected</span> by Moderator · 22/11/2026 <i class="n">8</i></p>
+      <p class="small muted">Reason</p>
+      <p>[Reason written by the moderator]</p>
+      <p data-when="st:rejected">You can edit and resend it until 22/12/2026. After that it is deleted.</p>
+    </div>
+
+    <div class="err-summary" role="alert" data-when="st:errors">
+      <h2>There is a problem <i class="n">5</i></h2>
+      <ul>
+        <li><a href="#">Enter the school's official name</a></li>
+        <li><a href="#">Enter the school's general email in the correct format, like info@school.example.edu.vn</a></li>
+      </ul>
+    </div>
+
+    <form onsubmit="return false" data-when="st:form st:errors st:changes st:rejected">
+      <p class="small">Changes become public only after a moderator approves them. The proposal is reviewed as a whole.</p>
+      <div class="rp">
+        <div>
+          <label class="field">
+            <span class="lbl">Official name <i class="n">2</i></span>
+            <span class="hint">In its Vietnamese form.</span>
+            <span class="err" data-when="st:errors">Enter the school's official name</span>
+            <input type="text" value="Trường THCS Ví Dụ" data-when="st:form st:changes st:rejected">
+            <input type="text" data-when="st:errors">
+          </label>
+          <label class="field">
+            <span class="lbl">Full address</span>
+            <input type="text" value="8 Example Lane, Phường Ví Dụ, Hà Nội">
+          </label>
+          <label class="field">
+            <span class="lbl">Ward / commune</span>
+            <select><option>Phường Ví Dụ</option><option>[one of Hanoi's 126 wards and communes]</option></select>
+          </label>
+          <fieldset class="field">
+            <legend>School level</legend>
+            <label class="choice"><input type="radio"> Primary (tiểu học)</label>
+            <label class="choice"><input type="radio" checked> Lower-secondary (THCS)</label>
+            <label class="choice"><input type="radio"> Upper-secondary (THPT)</label>
+          </fieldset>
+          <fieldset class="field">
+            <legend>Ownership type</legend>
+            <label class="choice"><input type="radio" checked> Public (công lập)</label>
+            <label class="choice"><input type="radio"> Private (tư thục)</label>
+            <label class="choice"><input type="radio"> International (quốc tế)</label>
+          </fieldset>
+          <label class="field">
+            <span class="lbl">School's general email (optional) <i class="n">3</i></span>
+            <span class="hint">The school's own address, never a person's.</span>
+            <span class="err" data-when="st:errors">Enter the school's general email in the correct format, like info@school.example.edu.vn</span>
+            <input type="email" data-when="st:form st:changes st:rejected">
+            <input type="email" value="info@school" data-when="st:errors">
+          </label>
+          <label class="field">
+            <span class="lbl">School's general phone (optional)</span>
+            <span class="hint">The school's own number, never a person's.</span>
+            <input type="tel">
+          </label>
+        </div>
+
+        <div>
+          <div class="field">
+            <span class="lbl">Location <i class="n">4</i></span>
+            <span class="hint">Click or tap the map to place the pin on the school.</span>
+            <div class="pinmap img">Map — drag or place the pin<span class="pin" aria-hidden="true">▼</span><span class="attr">© OpenStreetMap contributors</span></div>
+          </div>
+          <div class="coords">
+            <label class="field"><span class="lbl">Latitude</span><input type="text" value="21.0301"></label>
+            <label class="field"><span class="lbl">Longitude</span><input type="text" value="105.8402"></label>
+          </div>
+        </div>
+      </div>
+      <p>
+        <button class="btn primary" type="submit" data-when="st:form st:errors">Send proposal for review</button>
+        <button class="btn primary" type="submit" data-when="st:changes st:rejected">Resend for review</button>
+      </p>
+    </form>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Reached from "My school", which shows the current record. The representative proposes changes to the record; a change becomes public only after a moderator approves it; the proposal is one item reviewed as a whole, in the moderators' queue. All data is fictional.</td><td><code>FR-SCH-013, FR-MAP-027, FR-SUB-028, FR-NOTIF-035, DEC-165</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>The record fields: official name, full address, ward / commune (one of Hanoi's 126 units, no district), school level (primary, lower-secondary, upper-secondary), ownership type (public, private, international), and optionally the school's general email and phone. Names keep their Vietnamese form. The optional school code is not offered (Should row).</td><td><code>FR-SCH-001, FR-SCH-002, FR-SCH-003, FR-SCH-004, FR-SCH-005, FR-SCH-021</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>The general email and phone are the school's own contacts, never a named person's.</td><td><code>FR-SCH-022</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Location: the representative places a pin on the map; no geocoding service is used, so there is no address search on the map. OpenStreetMap attribution. <strong>Approved layout (DEC-188):</strong> latitude and longitude fields as the keyboard alternative to the pin.</td><td><code>FR-SCH-015, FR-SCH-001, FR-MAP-002, NFR-052, NFR-042</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Validation, in a summary and next to the field, prefixed "Error:". <strong>Approved layout (DEC-188):</strong> the wording.</td><td><code>NFR-025, NFR-041, NFR-042</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Pending: at most one pending proposal per school, so no second one can be sent; the representative may withdraw it. <strong>Approved layout (DEC-188):</strong> the pending proposal is shown read-only as a table of current and proposed values.</td><td><code>FR-SCH-013, DEC-165</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Approved: the values are applied to the public record and, when the location changed, the nearest station is recomputed; the representative is told in the notification list.</td><td><code>FR-SCH-013, FR-AQ-016, FR-NOTIF-016</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Changes requested or rejected: the reason is shown with the reviewer as "Moderator"; the same proposal is edited and resent, back to pending; a rejected proposal can be resent only within 30 days, then it is deleted. Also notified in the list and by email.</td><td><code>FR-SUB-024, FR-SUB-026, FR-ADM-043, FR-NOTIF-016, NFR-012, DEC-160, DEC-168</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>A representative who is also an administrator cannot edit their school's record directly: the change goes to moderator review like any proposal.</td><td><code>FR-ADM-052</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Demonstrator mode: proposals exist only inside a live demonstration; approved values are shown only within the session, labelled "Live demonstration — Sample", and the public record is unchanged.</td><td><code>FR-ADM-033, FR-ADM-036, FR-SCH-026</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-188):</strong> on phones, the fields then the map; from 768 px, fields on the left and the map on the right.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

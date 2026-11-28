@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submission form — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .narrow { max-width: 760px; }
+  @container dev (min-width: 768px) { .narrow { margin: 16px auto; } }
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl, fieldset.field > legend { display: block; font-weight: 600; margin-bottom: 2px; padding: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  .field textarea { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); min-height: 80px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .err-summary h2 { font-size: 15px; margin: 0; }
+  .err-summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; margin: 3px 0; }
+  .choice .what { display: block; font-size: 12px; color: var(--muted); }
+  .rowc { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .state { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .internal { border: 1px dashed var(--ink); padding: 6px 10px; font-size: 13px; }
+  .wf-hint { border: 1px dashed var(--note); color: var(--note); padding: 8px 10px; font-size: 12px; }
+  /* One box per group update. */
+  .gu { border: 1px solid var(--ink); padding: 12px; margin: 0 0 14px; }
+  .gu > h2 { margin-bottom: 10px; }
+  .files { list-style: none; margin: 4px 0; padding: 0; }
+  .files li { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--soft); padding: 4px 0; font-size: 13px; }
+  .drop { border: 1px dashed var(--line); padding: 10px; text-align: center; font-size: 13px; }
+  .diff { border-left: 4px solid var(--line); padding: 8px 10px; background: var(--fill); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Submission form</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="rep" data-shell="rep">Representative of this school</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="form">New submission</option>
+        <option value="errors">Validation errors (incl. file refused)</option>
+        <option value="blocked">No school situation pending or approved</option>
+        <option value="sent">Sent</option>
+        <option value="pendingedit">Editing a pending group update</option>
+        <option value="changes">Changes requested — edit and resend</option>
+        <option value="rejected">Rejected — edit and resend within 30 days</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="narrow">
+    <p class="small"><a data-to="my-school">← My school</a></p>
+    <h1 data-when="st:form st:errors st:blocked st:sent">New progress submission <i class="n">1</i></h1>
+    <h1 data-when="st:pendingedit st:changes st:rejected">Edit group update <i class="n">8</i></h1>
+    <p class="muted">Trường THCS Ví Dụ</p>
+    <p data-when="mode:on"><span class="label">Live demonstration — Sample</span> <i class="n">11</i></p>
+
+    <!-- E1: no school-situation change pending or approved -->
+    <div class="state" data-when="st:blocked">
+      <h2>Complete the school situation first <i class="n">2</i></h2>
+      <p>Your school's first submission can be sent once a school-situation change is pending review or approved.</p>
+      <p><a class="btn primary" data-to="school-situation-form">Complete the school situation</a></p>
+    </div>
+
+    <!-- Sent -->
+    <div class="ok" role="status" data-when="st:sent">
+      <p><strong>Submission sent on 28/11/2026.</strong> Each group update is pending review by a moderator. <i class="n">7</i></p>
+      <p>Difficulty reports have gone to the platform's operators.</p>
+      <p>Public statuses change only when a moderator approves an update.</p>
+      <p><a class="btn" data-to="my-school">Back to My school</a></p>
+    </div>
+
+    <!-- Review state of the group update being edited -->
+    <div class="state" data-when="st:pendingedit">
+      <p><span class="status">Pending review</span> sent 20/11/2026</p>
+      <p>This group already has an update pending review, so it cannot get another one. Edit this one instead.</p>
+    </div>
+    <div class="state" data-when="st:changes st:rejected">
+      <p data-when="st:changes"><span class="status">Changes requested</span> by Moderator · 22/11/2026</p>
+      <p data-when="st:rejected"><span class="status">Rejected</span> by Moderator · 22/11/2026</p>
+      <p class="small muted">Reason</p>
+      <p>[Reason written by the moderator]</p>
+      <p data-when="st:rejected">You can edit and resend it until 22/12/2026. After that it is deleted and can no longer be resent.</p>
+      <p class="small">Until a new update is approved, the group's last verified status stays public.</p>
+    </div>
+
+    <div class="err-summary" role="alert" data-when="st:errors">
+      <h2>There is a problem <i class="n">9</i></h2>
+      <ul>
+        <li><a href="#">4. Periodic respiratory check-ups: choose Implemented or Not yet implemented</a></li>
+        <li><a href="#">photo-3.heic: use a JPEG, PNG or WebP image, or a PDF document</a></li>
+        <li><a href="#">scenario-full.pdf: a PDF document can be up to 10 MB</a></li>
+      </ul>
+    </div>
+
+    <form onsubmit="return false" data-when="st:form st:errors st:pendingedit st:changes st:rejected">
+      <p class="small" data-when="st:form st:errors">Send the submission in one go: there are no drafts. <i class="n">3</i></p>
+
+      <!-- Choice of groups (new submission only) -->
+      <fieldset class="field" data-when="st:form st:errors">
+        <legend>Solution groups to update <i class="n">4</i></legend>
+        <span class="hint">Choose one or more.</span>
+        <label class="choice"><input type="checkbox" checked> 1. Pollution-level response scenario</label>
+        <label class="choice"><input type="checkbox" disabled><span>2. Adapted facilities <span class="what">An update is pending review. <a href="#">Edit the pending update</a></span></span></label>
+        <label class="choice"><input type="checkbox" disabled><span>3. Air-quality monitoring <span class="what">An update has changes requested. <a href="#">Edit that update</a></span></span></label>
+        <label class="choice"><input type="checkbox" checked> 4. Periodic respiratory check-ups</label>
+        <label class="choice"><input type="checkbox"> 5. Mask-use guidance</label>
+        <label class="choice"><input type="checkbox"> 6. ENT-hygiene guidance</label>
+      </fieldset>
+
+      <!-- Group update: implemented -->
+      <section class="gu" data-when="st:form st:errors st:pendingedit st:changes st:rejected">
+        <h2>1. Pollution-level response scenario <i class="n">5</i></h2>
+        <fieldset class="field">
+          <legend>Status at your school</legend>
+          <div class="rowc">
+            <label class="choice"><input type="radio" checked> Implemented</label>
+            <label class="choice"><input type="radio"> Not yet implemented</label>
+          </div>
+        </fieldset>
+        <label class="field">
+          <span class="lbl">Note (optional)</span>
+          <span class="hint">Advice or lessons learned. If approved, it is public with an implemented group.</span>
+          <textarea>[Note written by the school]</textarea>
+        </label>
+        <div class="field">
+          <span class="lbl">Attachments (optional) <i class="n">6</i></span>
+          <span class="hint">JPEG, PNG or WebP images up to 5 MB; PDF documents up to 10 MB. Location data is removed from images. Files stay private until approved.</span>
+          <span class="err" data-when="st:errors">photo-3.heic: use a JPEG, PNG or WebP image, or a PDF document</span>
+          <span class="err" data-when="st:errors">scenario-full.pdf: a PDF document can be up to 10 MB</span>
+          <ul class="files">
+            <li><span>scenario.pdf · 1.2 MB</span><button class="btn" type="button">Remove</button></li>
+            <li><span>photo-1.jpg · 2.4 MB</span><button class="btn" type="button">Remove</button></li>
+          </ul>
+          <div class="drop"><button class="btn" type="button">Add files</button></div>
+        </div>
+      </section>
+
+      <!-- Group update: not yet implemented, with a difficulty report -->
+      <section class="gu" data-when="st:form st:errors">
+        <h2>4. Periodic respiratory check-ups</h2>
+        <fieldset class="field">
+          <legend>Status at your school</legend>
+          <span class="err" data-when="st:errors">Choose Implemented or Not yet implemented</span>
+          <div class="rowc">
+            <label class="choice"><input type="radio"> Implemented</label>
+            <label class="choice"><input type="radio" data-when="st:form" checked><input type="radio" data-when="st:errors"> Not yet implemented</label>
+          </div>
+        </fieldset>
+        <label class="field">
+          <span class="lbl">Note (optional)</span>
+          <span class="hint">If approved, a note on a group not yet implemented is seen only by moderators and your school.</span>
+          <textarea></textarea>
+        </label>
+        <div class="field">
+          <span class="lbl">Attachments (optional)</span>
+          <div class="drop"><button class="btn" type="button">Add files</button></div>
+        </div>
+
+        <div class="diff" data-when="st:form">
+          <h3>Difficulty report (optional) <i class="n">10</i></h3>
+          <p class="internal">Sent to the platform's operators as soon as you send the submission, whatever the review. Never public.</p>
+          <fieldset class="field" style="margin-top:8px">
+            <legend>What makes it difficult?</legend>
+            <span class="hint">Choose one or more.</span>
+            <div class="rowc">
+              <label class="choice"><input type="checkbox"> Staffing</label>
+              <label class="choice"><input type="checkbox"> Information</label>
+              <label class="choice"><input type="checkbox"> Time</label>
+              <label class="choice"><input type="checkbox"> Facilities</label>
+              <label class="choice"><input type="checkbox"> Permits</label>
+              <label class="choice"><input type="checkbox" checked> Finance</label>
+            </div>
+          </fieldset>
+          <label class="field">
+            <span class="lbl">Description (optional)</span>
+            <textarea>[Description written by the school]</textarea>
+          </label>
+        </div>
+      </section>
+
+      <p>
+        <button class="btn primary" type="submit" data-when="st:form st:errors">Send submission</button>
+        <button class="btn primary" type="submit" data-when="st:pendingedit">Save changes</button>
+        <button class="btn primary" type="submit" data-when="st:changes st:rejected">Resend for review</button>
+      </p>
+    </form>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Reached from "My school" by the school's representative, for their own active school. A submission covers one or more current solution groups; the date and the submitting account are recorded. All data is fictional.</td><td><code>FR-SUB-004, FR-SUB-011, FR-ACC-027, FR-ACC-028, FR-MAP-027, FR-SCH-011</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>The first submission is possible only once a school-situation change is pending or approved; none sent, or only a rejected one, blocks it (UF-14 E1).</td><td><code>FR-SCH-017, FR-SUB-008, DEC-165</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Submissions have no drafts: the form is sent in one go. <strong>Approved layout (DEC-188):</strong> the form says so.</td><td><code>DEC-184 (2)</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Current solution groups only (a retired group is not offered), each at most once. A group with an update pending or with changes requested cannot get another one: it is shown disabled with a link to edit that update. <strong>Approved layout (DEC-188):</strong> disabled rows with the reason in text.</td><td><code>FR-SUB-002, FR-SUB-004, FR-SUB-005, DEC-158, DEC-184 (2), NFR-042</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>One box per group update: <em>implemented</em> or <em>not yet implemented</em> (required) and an optional note (advice, lessons learned). If approved, the note of an implemented group is public with its status; the note of a group not yet implemented is seen only by moderators and the school. Every declaration becomes public only after approval.</td><td><code>FR-SUB-005, FR-SUB-015, FR-SUB-027, FR-SCH-019</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Attachments per group: JPEG, PNG and WebP images up to 5 MB and PDF documents up to 10 MB (PDF only on group updates); image metadata, including location, is removed; files are private until approved. The number of files per group is not fixed. Moderators check that notes and attachments contain no personal data; this check covers the MVP, and a reminder on the form is Later (FR-SUB-023, Should), so none is drawn.</td><td><code>FR-SUB-007, NFR-023, NFR-008, FR-SUB-030, DEC-168, DEC-188</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Sent: each group update is pending; moderators who do not represent the school are notified; difficulty reports go to the operators at once. While an update is not approved, the group's last verified status stays public. Then the representative follows the review in "My school" (UF-15).</td><td><code>FR-SUB-025, FR-NOTIF-035, FR-NOTIF-036, FR-SUB-022, FR-SUB-014, FR-SUB-009</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Editing one group update: a pending one is edited instead of adding another (DEC-184); after <em>changes requested</em> or <em>rejected</em>, the reason is shown with the reviewer as "Moderator", and the same update is edited and resent, back to pending, with a new review that keeps the earlier ones. A rejected update can be resent only within 30 days; then it is deleted (it stays in the history without its attachments). Resending also updates its difficulty report. Editing a pending update keeps its place in the review queue, since it is the same item.</td><td><code>DEC-157, DEC-188, FR-SUB-024, FR-SUB-026, FR-ADM-043, FR-SUB-018, FR-SUB-022, NFR-012, DEC-160, DEC-168, DEC-184 (2)</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Validation: a group without a status, or a file of the wrong type or size, is refused; errors in a summary linking to each problem and next to the field, prefixed "Error:" (not colour alone). <strong>Approved layout (DEC-188):</strong> the wording.</td><td><code>NFR-023, NFR-025, NFR-041, NFR-042</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Difficulty report, only on a group not yet implemented: one or more categories (initial list, managed by administrators) and an optional description. It reaches operators when the submission is sent and stays with them whatever the review; seen only by operators, moderators and the school's representatives; never public.</td><td><code>FR-SUB-006, FR-SUB-019, FR-SUB-020, FR-SUB-022, DEC-165</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>Demonstrator mode: submissions exist only in a live demonstration, sent by a test representative, labelled "Live demonstration — Sample" and deleted with everything they created at the end.</td><td><code>FR-SUB-034, FR-SCH-023, FR-SCH-026, FR-ADM-036</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-188):</strong> one column, at most 760 px wide on desktop; the chosen groups follow the group list, one box each.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

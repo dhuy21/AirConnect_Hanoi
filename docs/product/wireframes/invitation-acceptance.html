@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitation acceptance — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .inv { max-width: 560px; margin: 0 auto; }
+  .inv ul { padding-left: 18px; margin: 4px 0 10px; font-size: 13px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Invitation acceptance</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Case
+      <select data-key="case">
+        <option value="ok" data-shell="user">Signed in with the invited address</option>
+        <option value="done" data-shell="rep">Accepted</option>
+        <option value="out" data-shell="visitor">Not signed in (with or without an account)</option>
+        <option value="wrong" data-shell="user">Signed in with another account</option>
+        <option value="already" data-shell="rep">Already represents another school</option>
+        <option value="expired" data-shell="visitor">Link expired</option>
+        <option value="replaced" data-shell="visitor">Link replaced by a newer one</option>
+        <option value="invalid" data-shell="visitor">Invitation revoked or link already used</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="inv">
+    <!-- Valid invitation, right account -->
+    <section class="box" data-when="case:ok">
+      <h1>Invitation to represent a school <i class="n">1</i></h1>
+      <p>You are invited to represent <strong>Trường Tiểu học Ví Dụ</strong> (Phường Ví Dụ) on AirConnect Hanoi.</p>
+      <p class="small">As the school's representative you will be able to: <i class="n">2</i></p>
+      <ul>
+        <li>complete the school situation and send the school's progress for review;</li>
+        <li>propose changes to the school's public record;</li>
+        <li>submit handbook articles and success stories;</li>
+        <li>offer help to other schools and answer their requests.</li>
+      </ul>
+      <p class="small">A person can represent only one school, and a school has one representative at a time.</p>
+      <div class="actions"><button class="btn primary" type="button">Accept the invitation</button></div>
+      <p class="small muted">If you do not want this role, you can ignore the invitation. <i class="n">3</i></p>
+    </section>
+
+    <!-- Accepted -->
+    <section class="box" data-when="case:done">
+      <h1>✓ You now represent Trường Tiểu học Ví Dụ <i class="n">4</i></h1>
+      <p>You can start in "My school": first complete the school situation, then send the school's progress.</p>
+      <div class="actions"><a class="btn primary" data-to="my-school">Go to My school</a></div>
+    </section>
+
+    <!-- Not signed in -->
+    <section class="box" data-when="case:out">
+      <h1>Invitation to represent a school <i class="n">5</i></h1>
+      <p>To accept, sign in with the email address this invitation was sent to.</p>
+      <p>No account yet? Create one with that address (you must be 16 or older), confirm it from the email we send, then open this invitation link again.</p>
+      <div class="actions"><a class="btn primary" data-to="sign-in">Sign in</a> <a class="btn" data-to="registration">Create an account</a></div>
+    </section>
+
+    <!-- Wrong account -->
+    <section class="box" data-when="case:wrong" role="alert">
+      <h1>This invitation is for another email address <i class="n">6</i></h1>
+      <p>Only the address the invitation was sent to can accept it. Sign out, then sign in with that address.</p>
+      <div class="actions"><a class="btn" data-to="sign-in">Sign out and sign in again</a></div>
+    </section>
+
+    <!-- Already a representative -->
+    <section class="box" data-when="case:already" role="alert">
+      <h1>You already represent a school <i class="n">7</i></h1>
+      <p>A person can represent only one school. To change school, ask the team to end your current role through the <a data-to="contact-form">contact form</a> (request about my account or data).</p>
+    </section>
+
+    <!-- Link no longer usable -->
+    <section class="box" data-when="case:expired">
+      <h1>This invitation has expired <i class="n">8</i></h1>
+      <p>Invitation links last 14 days. To be invited again, contact the team through the <a data-to="contact-form">contact form</a>.</p>
+    </section>
+    <section class="box" data-when="case:replaced">
+      <h1>This invitation link has been replaced</h1>
+      <p>A newer link was sent for the same invitation. Use the most recent invitation email.</p>
+    </section>
+    <section class="box" data-when="case:invalid">
+      <h1>This invitation link is no longer valid</h1>
+      <p>If you think this is a mistake, contact the team through the <a data-to="contact-form">contact form</a>.</p>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Opened from the invitation email link (valid 14 days, works once). The invited person, signed in with the invited address, accepts the role for the named school. Nobody can ask for the role or give it to themselves.</td><td><code>FR-ACC-021, FR-ACC-022, FR-ACC-023, NFR-020</code></td></tr>
+      <tr><td><i class="n">2</i></td><td><strong>Approved layout (DEC-188):</strong> a short list of what the role allows, taken from the rows, and the one-school rule.</td><td><code>FR-MAP-027, FR-HBK-007, FR-HBK-016, FR-HELP-001, FR-HELP-008, FR-ACC-025</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>There is no "decline": a person who does not want the role ignores the email; the invitation then expires. <strong>Approved layout (DEC-188):</strong> this sentence.</td><td><code>FR-ADM-025</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>On acceptance: the representative role for this school, the assignment with its start date, the invitation <em>accepted</em>, the school participating if it was not; the person is notified (list and email) and reaches "My school" from the dashboard or the school page.</td><td><code>FR-ACC-022, FR-SCH-009, FR-NOTIF-012, FR-MAP-027, FR-DASH-002</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Not signed in: sign in with the invited address, or create an account first (16+, verified email), then open the link again. The page does not say whether the address has an account.</td><td><code>FR-ACC-022, FR-ACC-003, FR-ACC-006, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Signed in with an account whose address is not the invited one: refused; only the invited address can accept. The invited address is not shown.</td><td><code>DEC-184 (2)</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>The person already represents a school: refused, and the invitation stays pending. Stepping down goes through the contact form or the team's contact address.</td><td><code>FR-ACC-025, FR-ACC-037</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Link expired (14 days after the last sending), replaced by a resent link, used, or invitation revoked (by an administrator, or because the school was deactivated): the link no longer works. An expired invitation is never resent; a new one needs a new confirmation. Messages: <strong>wording approved, DEC-188</strong>.</td><td><code>NFR-020, FR-ADM-025, FR-ACC-024, FR-SCH-011, DEC-184 (1), DEC-183 (5)</code></td></tr>
+      <tr><td>—</td><td>Demonstrator mode: real accounts still obtain the role only by invitation; test representatives get it directly inside a demonstration session, without this page. Invitation emails go only to the team's list.</td><td><code>FR-ADM-035, NFR-031</code></td></tr>
+      <tr><td>—</td><td><strong>Layout proposal:</strong> one centred box, the same at every width.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

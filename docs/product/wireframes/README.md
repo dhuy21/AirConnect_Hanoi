@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.2 | Product owner | 2026-11-28 |
+| Draft | 0.3 | Product owner | 2026-11-28 |
 
 Low-fidelity wireframes of the screens listed in the
 [user flows](../user-flows.md) (§35, screen inventory). They fix layout, order
@@ -39,6 +39,6 @@ frame. The bar at the top switches:
 |---|---|---|
 | 0 | Shared shell and the **School page** as the sample screen | Approved (`DEC-187`) |
 | 1 | Public and account screens (UF-01 to UF-10), 19 screens | Approved (`DEC-187`) |
-| 2 | General user and school representative (UF-11 to UF-20), 10 screens | To draw |
+| 2 | General user and school representative (UF-11 to UF-20), 10 screens | Approved (`DEC-188`) |
 | 3 | Staff (UF-21 to UF-31), 21 screens | To draw |
 | 4 | Demonstrator mode only (UF-32, UF-33), 2 screens | To draw |

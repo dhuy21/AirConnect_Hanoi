@@ -71,7 +71,7 @@
     </section>
 
     <!-- Filters -->
-    <details class="sm-filters box" open>
+    <details class="sm-filters box">
       <summary><strong>Filter by solution group and status</strong> <span data-when="list:filtered list:none">(1 active)</span> <i class="n">3</i></summary>
       <p class="small muted">A school must match every group you set. Within one group, any ticked status matches. No box ticked: any status.</p>
       <div class="filters-grid">
@@ -166,7 +166,7 @@
     <tbody>
       <tr><td><i class="n">1</i></td><td>Notice: participating schools only, not a complete list of Hanoi schools, run by an independent platform.</td><td><code>FR-MAP-004</code></td></tr>
       <tr><td><i class="n">2</i></td><td>Search by name, address or ward / commune, without Vietnamese diacritics; narrows the list and the markers. No place search.</td><td><code>FR-MAP-013, NFR-048, DEC-183 (1)</code></td></tr>
-      <tr><td><i class="n">3</i></td><td>Filter by solution group and group status, several groups at once; the list, its count and the markers update. A school must match every selected group; several statuses ticked for one group match any of them; a short help line says so. Folded on phones but kept on the page (approved layout, DEC-187). <strong>Layout following FR-MAP-016 (DEC-187):</strong> status checkboxes per group (replacing the one-select-per-group layout), so several statuses can be chosen for one group.</td><td><code>FR-MAP-015, FR-MAP-016, DEC-187, NFR-043</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Filter by solution group and group status, several groups at once; the list, its count and the markers update. A school must match every selected group; several statuses ticked for one group match any of them; a short help line says so. On phones the filter block is collapsed by default and kept on the page; on desktop it is open (DEC-188). <strong>Layout following FR-MAP-016 (DEC-187):</strong> status checkboxes per group (replacing the one-select-per-group layout), so several statuses can be chosen for one group.</td><td><code>FR-MAP-015, FR-MAP-016, DEC-187, DEC-188, NFR-043</code></td></tr>
       <tr><td><i class="n">4</i></td><td>Each participating school with a location is a marker; deactivated schools are not shown; OpenStreetMap attribution. Selecting a marker opens the school page (no popup in the MVP). The linked school is highlighted for its user only. <strong>Approved layout (DEC-187):</strong> each marker carries its score as text ("50 %", "–", "★" for the linked school) so colour is never the only signal.</td><td><code>FR-MAP-001, FR-MAP-002, FR-MAP-006, DEC-187, FR-MAP-019, FR-MAP-026, FR-SCH-009, NFR-042</code></td></tr>
       <tr><td><i class="n">5</i></td><td>Legend: marker colours by completion score in four bands — 1–33 %, 34–66 %, 67–99 %, 100 % — in a palette clearly different from pollution-level colours (colours still to be set); the distinct "No verified group yet" marker; the three group statuses, the completion score and what "verified" means.</td><td><code>FR-MAP-006, DEC-187, FR-MAP-007, FR-MAP-008, FR-SUB-033, DEC-033</code></td></tr>
       <tr><td><i class="n">6</i></td><td>List next to the map: matching schools with the number of results, sorted by name A→Z in Vietnamese order; each card shows name, ward / commune, level, ownership type and completion score, and opens the school page. Never sorted by score. The list is the keyboard alternative to the map and stays on phones. <strong>Approved layout (DEC-187):</strong> the linked school's card also carries "★ Your linked school", so the highlight is not map-only.</td><td><code>FR-MAP-009, FR-MAP-011, FR-MAP-012, FR-MAP-020, NFR-042, NFR-043, NFR-048</code></td></tr>
@@ -179,5 +179,7 @@
 </section>
 
 <script src="wireframe.js"></script>
+<script>/* Filters: collapsed on phones, open on desktop (DEC-188). */
+document.querySelectorAll('.wf-frame.desktop details.sm-filters').forEach(function (d) { d.open = true; });</script>
 </body>
 </html>

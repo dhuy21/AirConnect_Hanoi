@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School situation form — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .narrow { max-width: 720px; }
+  @container dev (min-width: 768px) { .narrow { margin: 16px auto; } }
+  .field { display: block; margin: 0 0 16px; }
+  .field .lbl, fieldset.field > legend { display: block; font-weight: 600; margin-bottom: 2px; padding: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+  .field input[type=text], .field input[type=number], .field textarea { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field input[type=number] { width: 120px; }
+  .field textarea { min-height: 96px; }
+  .field:has(.err:not([hidden])) :is(input[type=number], textarea) { border-width: 3px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .err-summary h2 { font-size: 15px; margin: 0; }
+  .err-summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; margin: 2px 0; }
+  .rowc { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .state { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .internal { border: 1px dashed var(--ink); padding: 6px 10px; font-size: 13px; margin: 0 0 14px; }
+  .wf-hint { border: 1px dashed var(--note); color: var(--note); padding: 8px 10px; font-size: 12px; }
+  dl.vals { margin: 0; }
+  dl.vals dt { font-weight: 600; margin-top: 8px; }
+  dl.vals dd { margin: 0; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>School situation form</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="rep" data-shell="rep">Representative of this school</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="first">First completion (none sent yet)</option>
+        <option value="errors">Validation errors</option>
+        <option value="sent">Sent for review</option>
+        <option value="pending">A change is pending review</option>
+        <option value="change">Approved — sending a new change</option>
+        <option value="changes">Changes requested, with reason</option>
+        <option value="rejected">Rejected, with reason</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="narrow">
+    <p class="small"><a data-to="my-school">← My school</a></p>
+    <h1>School situation <i class="n">1</i></h1>
+    <p class="muted">Trường THCS Ví Dụ</p>
+    <p data-when="mode:on"><span class="label">Live demonstration — Sample</span> <i class="n">10</i></p>
+    <p class="internal">Internal — never public. Seen only by moderators, operators and your school's representatives. <i class="n">2</i></p>
+
+    <!-- State banners -->
+    <p data-when="st:first st:errors">Complete the school situation before your school's first progress submission. A moderator reviews it before it is used. <i class="n">3</i></p>
+
+    <div class="ok" role="status" data-when="st:sent">
+      <p><strong>Your school situation has been sent for review.</strong> A moderator will check it.</p>
+      <p>You can now send your school's first progress submission.</p>
+      <p><a class="btn" data-to="submission-form">Start a submission</a> <a class="btn" data-to="my-school">Back to My school</a></p>
+    </div>
+
+    <div class="state" data-when="st:pending">
+      <p><span class="status">Pending review</span> sent 20/11/2026 <i class="n">6</i></p>
+      <p>You cannot send another change while this one is pending. You can edit it.</p>
+      <p><button class="btn" type="button">Edit this change</button></p>
+    </div>
+
+    <div class="state" data-when="st:change">
+      <p><span class="status done">Approved</span> 03/09/2026 <i class="n">7</i></p>
+      <p>You can send a new change at any time. It is used only once a moderator approves it; until then the approved situation stays in use.</p>
+    </div>
+
+    <div class="state" data-when="st:changes st:rejected">
+      <p data-when="st:changes"><span class="status">Changes requested</span> by Moderator · 22/11/2026 <i class="n">8</i></p>
+      <p data-when="st:rejected"><span class="status">Rejected</span> by Moderator · 22/11/2026 <i class="n">8</i></p>
+      <p class="small muted">Reason</p>
+      <p>[Reason written by the moderator]</p>
+      <p data-when="st:changes">Edit the change below and resend it.</p>
+      <p data-when="st:rejected">You can edit and resend it until 22/12/2026. After that it is deleted.</p>
+      <p data-when="st:rejected" class="small">Until a change is pending or approved, your school cannot send its first progress submission.</p>
+    </div>
+
+    <div class="err-summary" role="alert" data-when="st:errors">
+      <h2>There is a problem <i class="n">9</i></h2>
+      <ul>
+        <li><a href="#">Enter the number of classrooms with an air purifier, as a whole number</a></li>
+        <li><a href="#">Choose how the school monitors air quality</a></li>
+        <li><a href="#">Choose yes or no for a written air-quality policy</a></li>
+      </ul>
+    </div>
+
+    <!-- Read-only values of a pending change -->
+    <section class="box" data-when="st:pending">
+      <h2>Values sent</h2>
+      <dl class="vals">
+        <dt>Classrooms with an air purifier</dt><dd>4</dd>
+        <dt>Air-quality monitoring method</dt><dd>Online</dd>
+        <dt>Indoor exercise facilities</dt><dd>Yes</dd>
+        <dt>Written air-quality policy</dt><dd>No</dd>
+        <dt>Pupils sensitive to air pollution (total)</dt><dd>12</dd>
+        <dt>Difficulties and support needs</dt><dd>[Text written by the school]</dd>
+      </dl>
+    </section>
+
+    <!-- The six items -->
+    <form onsubmit="return false" data-when="st:first st:errors st:change st:changes st:rejected">
+      <p class="small muted">All six items are sent together. <i class="n">4</i></p>
+
+      <label class="field">
+        <span class="lbl">Number of classrooms with an air purifier</span>
+        <span class="err" data-when="st:errors">Enter the number of classrooms with an air purifier, as a whole number</span>
+        <input type="number" min="0" step="1" data-when="st:first">
+        <input type="text" value="four" data-when="st:errors">
+        <input type="number" value="4" data-when="st:change st:changes st:rejected">
+      </label>
+
+      <fieldset class="field">
+        <legend>Air-quality monitoring method</legend>
+        <span class="hint">Choose on-site, online or both — or choose None on its own.</span>
+        <span class="err" data-when="st:errors">Choose how the school monitors air quality</span>
+        <div class="rowc">
+          <label class="choice"><input type="checkbox"> On-site</label>
+          <label class="choice"><input type="checkbox" data-when="st:first st:errors"><input type="checkbox" checked data-when="st:change st:changes st:rejected"> Online</label>
+          <label class="choice"><input type="checkbox"> None <span class="small muted">(clears the other two)</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Indoor exercise facilities</legend>
+        <div class="rowc">
+          <label class="choice"><input type="radio" data-when="st:first"><input type="radio" checked data-when="st:errors st:change st:changes st:rejected"> Yes</label>
+          <label class="choice"><input type="radio"> No</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Written air-quality policy</legend>
+        <span class="err" data-when="st:errors">Choose yes or no for a written air-quality policy</span>
+        <div class="rowc">
+          <label class="choice"><input type="radio"> Yes</label>
+          <label class="choice"><input type="radio" data-when="st:first st:errors"><input type="radio" checked data-when="st:change st:changes st:rejected"> No</label>
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span class="lbl">Number of pupils sensitive to air pollution <i class="n">5</i></span>
+        <span class="hint">One anonymous total for the whole school. Do not name pupils or give details about any of them.</span>
+        <input type="number" min="0" step="1" data-when="st:first">
+        <input type="number" value="12" data-when="st:errors st:change st:changes st:rejected">
+      </label>
+
+      <label class="field">
+        <span class="lbl">Difficulties and support needs</span>
+        <textarea data-when="st:first"></textarea>
+        <textarea data-when="st:errors st:change st:changes st:rejected">[Text written by the school]</textarea>
+      </label>
+
+      <p>
+        <button class="btn primary" type="submit" data-when="st:first st:errors st:change">Send for review</button>
+        <button class="btn primary" type="submit" data-when="st:changes st:rejected">Resend for review</button>
+      </p>
+    </form>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Reached from "My school" by the school's representative, while the school is active (a deactivated school blocks "My school"). Every item of the school situation is separate from the school record and from submissions. All data is fictional.</td><td><code>FR-MAP-027, FR-SCH-016, FR-SCH-018, FR-SCH-011, DEC-157</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Who can see it: moderators, operators and the school's own representatives; used for daily recommendations; never public. Notifications about it go only to them.</td><td><code>FR-SCH-019, FR-NOTIF-042</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>First completion: required before the school's first progress submission, and reviewed like any change. Once it is pending or approved, the first submission can be sent; a rejected one does not unlock it.</td><td><code>FR-SCH-017, FR-SCH-018, FR-SUB-008, DEC-165</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>The six items with their exact types: classrooms with an air purifier (number); monitoring method (multiple choice: on-site, online, none); indoor exercise facilities (yes / no); written policy (yes / no); pupils sensitive to air pollution (aggregate number); difficulties and support needs (long text). All six are sent together as one school-situation change, which goes to the moderators' queue. The monitoring method allows several choices (on-site, online); "None" excludes the other two, and choosing it clears them (FR-SCH-016 being amended). <strong>Approved layout (DEC-188):</strong> all six are required, since a change holds all six items.</td><td><code>FR-SCH-016, FR-SCH-018, FR-SUB-028, FR-NOTIF-035, DEC-165, DEC-188</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Pupil figures are anonymous aggregate numbers only; the form asks for nothing else about pupils. <strong>Approved layout (DEC-188):</strong> the hint wording.</td><td><code>FR-SCH-020, NFR-007</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Pending: no other change can be sent; the representative edits the pending one. The values sent are shown read-only until "Edit this change". Editing keeps the change's place in the review queue, since it is the same item.</td><td><code>FR-SCH-018, FR-SUB-025, DEC-184 (2), DEC-157, DEC-188</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Approved: a new change can be sent at any time and is used only once approved; the form is prefilled with the approved values. <strong>Approved layout (DEC-188):</strong> the prefill.</td><td><code>FR-SCH-018</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Changes requested or rejected: the reason is shown, with the reviewer as "Moderator", not by name. The representative edits and resends the same change; it returns to pending and the next decision is a new review. A rejected item can be resent only within 30 days; then it is deleted. The outcome also arrives in the notification list and by email.</td><td><code>FR-SUB-024, FR-SUB-026, FR-ADM-043, NFR-012, FR-NOTIF-016, DEC-160, DEC-168</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Validation: a summary at the top linking to each field, and the error next to the field, prefixed "Error:" (not colour alone). <strong>Approved layout (DEC-188):</strong> the wording.</td><td><code>NFR-025, NFR-041, NFR-042</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Demonstrator mode: no school situation is attached to a real school outside a live demonstration; during a session a test representative sends it, it is labelled "Live demonstration — Sample" and deleted at the end.</td><td><code>FR-SCH-023, FR-SCH-025, FR-SCH-026, FR-ADM-033, FR-ADM-036</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-188):</strong> one column, at most 720 px wide on desktop; the visibility notice always stands above the form.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

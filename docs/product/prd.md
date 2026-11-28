@@ -2,18 +2,18 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.3 | Product owner | 2026-11-28 |
+| Approved | 1.4 | Product owner | 2026-11-28 |
 
 This document explains what AirConnect Hanoi is, who it serves and what its
 first release contains. It is written for partners (for example UNDP Vietnam
 staff) and for the development team. It adds nothing to the approved product
-documents of baseline 2.0 and their errata (register v2.6); it summarises
-them. The [requirements register](requirements-register.md) (v2.6) is the source of
+documents of baseline 2.0 and their errata (register v2.7); it summarises
+them. The [requirements register](requirements-register.md) (v2.7) is the source of
 truth for every requirement. Each statement here cites the register IDs it
 summarises, in parentheses, for example (FR-MAP-020). Objectives (`BR-`),
 success criteria (`SC-`), constraints (`CON-`) and assumptions (`ASM-`) come
 from [vision and scope](vision-and-scope.md) (v2.0). Decisions (`DEC-`) come
-from the [decision log](decision-log.md) (v2.6, up to DEC-187). Terms
+from the [decision log](decision-log.md) (v2.7, up to DEC-188). Terms
 are used exactly as defined in the [glossary](glossary.md) (v3.0). Roles come
 from [roles and permissions](roles-and-permissions.md) (v2.0). Entities and
 lifecycles are in the [domain model](domain-model.md) (v2.0). If this PRD and
@@ -276,7 +276,7 @@ user class of V&S §3.1.
 ## 3. Modules
 
 The seven modules of the first release (DEC-004, confirmed by DEC-170). The
-number of Must rows per module comes from the register v2.6.
+number of Must rows per module comes from the register v2.7.
 
 ### M1 — Public home (`HOME`, 22 Must rows)
 
@@ -579,7 +579,7 @@ dashboard (DEC-013). Editors write the guidance texts it shows.
   threshold per day; a late one is dropped (FR-NOTIF-010, FR-NOTIF-031,
   FR-NOTIF-033).
 - The linked school is not shown to other users or to schools (FR-ACC-011).
-- The order of the dashboard blocks (FR-DASH-003) is Later.
+- The order of the dashboard blocks is set by DEC-188 (FR-DASH-003, Should).
 
 **Not in this release**
 
@@ -869,7 +869,7 @@ their order will be set in a new roadmap, written after the architecture.
 shared capabilities at the Must level of the register: every *Must* /
 *Agreed* row, **375 rows**, is implemented and verified. The MVP matches the
 scope of M1–M7 in vision and scope (register "Changes in 2.0" to "Changes in
-2.6", DEC-170 to DEC-187). The few remaining references from Must rows to
+2.7", DEC-170 to DEC-188). The few remaining references from Must rows to
 non-Must rows are conditional ("once built", "only when …"): FR-HELP-010 →
 FR-HELP-012, FR-NOTIF-035 → FR-NOTIF-038, FR-ADM-008 → FR-SUB-032,
 FR-ADM-016 → FR-HBK-012, FR-MAP-011 → FR-MAP-014, NFR-004 → NFR-003 and
@@ -983,13 +983,13 @@ The documents leave these points undecided. This PRD does not resolve them.
 | 14 | Should a "difficulty in implementing a solution" feedback report link to a solution group or difficulty category? To revisit at the pilot. | DEC-163 (1) |
 | 15 | Should editors or staff change the rules that select daily recommendations? They stay fixed in every mode, to revisit at the pilot. | FR-ADM-019, DEC-176 (2) |
 | 16 | Will the interface stay English-only for a pilot? Most end users read Vietnamese; revisiting needs a new decision. | V&S §7 risk 1, DEC-012 |
-| 17 | In which order do the dashboard blocks appear? To be settled in the wireframes (the home order is set by DEC-187). | FR-HOME-005, FR-DASH-003, DEC-176, DEC-178 |
+| 17 | In which order do the home sections and the dashboard blocks appear? Settled in the wireframes: home by DEC-187, dashboard by DEC-188. | FR-HOME-005, FR-DASH-003, DEC-176, DEC-178 |
 
 ### 8.1 Points where the documents seem to disagree
 
 The points found while updating this PRD to baseline 2.0 were resolved by
 DEC-182 (register v2.1); those found while writing the user flows by
-DEC-183 to DEC-186 (register v2.6). No disagreement is known at this version.
+DEC-183 to DEC-186 (register v2.7). No disagreement is known at this version.
 
 ---
 

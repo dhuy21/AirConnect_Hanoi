@@ -30,16 +30,16 @@ const SCREENS = [
   { file: 'email-settings.html', name: 'Email settings', batch: 1, flows: 'UF-10, 11' , drawn: true },
   { file: 'unsubscribe-page.html', name: 'Unsubscribe page', batch: 1, flows: 'UF-10' , drawn: true },
   // Batch 2 — general user and school representative (UF-11 to UF-20)
-  { file: 'personal-dashboard.html', name: 'Personal dashboard', batch: 2, flows: 'UF-04, 08 to 11, 13 to 15, 19, 20, 24, 26, 30 to 33' },
-  { file: 'invitation-acceptance.html', name: 'Invitation acceptance', batch: 2, flows: 'UF-13' },
-  { file: 'my-school.html', name: 'My school', batch: 2, flows: 'UF-13 to 20, 26, 33' },
-  { file: 'school-situation-form.html', name: 'School situation form', batch: 2, flows: 'UF-14' },
-  { file: 'submission-form.html', name: 'Submission form', batch: 2, flows: 'UF-14, 15' },
-  { file: 'school-record-proposal-form.html', name: 'School record proposal form', batch: 2, flows: 'UF-16' },
-  { file: 'article-submission-form.html', name: 'Article submission form', batch: 2, flows: 'UF-17' },
-  { file: 'success-story-form.html', name: 'Success story form', batch: 2, flows: 'UF-17' },
-  { file: 'help-offer-form.html', name: 'Help offer form', batch: 2, flows: 'UF-18, 33' },
-  { file: 'help-request-form.html', name: 'Help request form', batch: 2, flows: 'UF-19, 33' },
+  { file: 'personal-dashboard.html', name: 'Personal dashboard', batch: 2, flows: 'UF-04, 08 to 11, 13 to 15, 19, 20, 24, 26, 30 to 33' , drawn: true },
+  { file: 'invitation-acceptance.html', name: 'Invitation acceptance', batch: 2, flows: 'UF-13' , drawn: true },
+  { file: 'my-school.html', name: 'My school', batch: 2, flows: 'UF-13 to 20, 26, 33' , drawn: true },
+  { file: 'school-situation-form.html', name: 'School situation form', batch: 2, flows: 'UF-14' , drawn: true },
+  { file: 'submission-form.html', name: 'Submission form', batch: 2, flows: 'UF-14, 15' , drawn: true },
+  { file: 'school-record-proposal-form.html', name: 'School record proposal form', batch: 2, flows: 'UF-16' , drawn: true },
+  { file: 'article-submission-form.html', name: 'Article submission form', batch: 2, flows: 'UF-17' , drawn: true },
+  { file: 'success-story-form.html', name: 'Success story form', batch: 2, flows: 'UF-17' , drawn: true },
+  { file: 'help-offer-form.html', name: 'Help offer form', batch: 2, flows: 'UF-18, 33' , drawn: true },
+  { file: 'help-request-form.html', name: 'Help request form', batch: 2, flows: 'UF-19, 33' , drawn: true },
   // Batch 3 — staff (UF-21 to UF-31)
   { file: 'staff-area.html', name: 'Staff area', batch: 3, flows: 'UF-27 to 33' },
   { file: 'work-queue.html', name: 'Work queue', batch: 3, flows: 'UF-21 to 23, 25 to 28, 31' },
@@ -95,6 +95,7 @@ const SHELL_TOP = `
     <a data-to="sign-in" data-when="shell:visitor">Sign in</a>
     <a class="btn primary" data-to="registration" data-when="shell:visitor">Join</a>
     <a data-to="personal-dashboard" data-when="shell:user shell:rep shell:staff">Dashboard</a>
+    <a data-to="personal-dashboard" data-when="shell:user shell:rep shell:staff" aria-label="Notifications, 3 unread">🔔 3</a>
     <a data-to="my-school" data-when="shell:rep">My school</a>
     <a data-to="staff-area" data-when="shell:staff">Staff area</a>
     <details class="s-user" data-when="shell:user shell:rep shell:staff">
@@ -127,7 +128,7 @@ const SHELL_BOTTOM = `
 const SHELL_NOTES = [
   ['S1', 'Demonstrator band on every page, only in demonstrator mode.', 'NFR-055, FR-ACC-038'],
   ['S2', 'Main navigation: Home, School map, Handbook, Feedback board. On phones it folds behind "Menu". The current page is marked in bold, not only by colour.', 'FR-HOME-006, NFR-042, NFR-043'],
-  ['S3', 'Visitors: "Sign in" and "Join". Signed-in people: "Dashboard", plus "My school" for a representative and "Staff area" for staff; the user menu holds "My account", "Email settings" and "Sign out".', 'FR-HOME-003, FR-HOME-006, FR-HOME-008, DEC-183 (4)'],
+  ['S3', 'Visitors: "Sign in" and "Join". Signed-in people: "Dashboard" and the notification bell with the unread count (it opens the notification list on the dashboard), plus "My school" for a representative and "Staff area" for staff; the user menu holds "My account", "Email settings" and "Sign out".', 'FR-HOME-003, FR-HOME-006, FR-HOME-008, FR-NOTIF-045, DEC-183 (4)'],
   ['S4', 'Footer on every page: the six legal pages, the contact form, "Independent platform — not an official portal", map and air-quality attributions.', 'NFR-056, NFR-057'],
 ];
 

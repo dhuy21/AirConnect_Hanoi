@@ -2,23 +2,23 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.1 | Product owner | 2026-11-28 |
+| Approved | 1.2 | Product owner | 2026-11-28 |
 
 This document describes, step by step, how people use AirConnect Hanoi to
 reach their goals: 33 flows covering every MVP user story of the PRD. It turns the user stories of the [PRD](prd.md) (v1.1) into
 flows that design and development can follow. Sources: the PRD, the
-[requirements register](requirements-register.md) (v2.6), the
+[requirements register](requirements-register.md) (v2.7), the
 [roles and permissions](roles-and-permissions.md) matrix (v2.0) and the
 [domain model](domain-model.md) (v2.1). The register is the source of truth:
 every step cites the rows it follows, and a flow never adds behaviour that the
 register does not state, except behaviour fixed by the product owner in the
-[decision log](decision-log.md) (v2.6), cited as `DEC-nnn`. Where a flow needs
+[decision log](decision-log.md) (v2.7), cited as `DEC-nnn`. Where a flow needs
 something the documents leave open, it is listed under "Points to confirm".
 
 **Conventions**
 
 - Flows are numbered UF-01 to UF-33. They were written in four batches and
-  approved with `DEC-183` to `DEC-186` (amended by `DEC-187`); UF-32 and UF-33 exist only in
+  approved with `DEC-183` to `DEC-186` (amended by `DEC-187` and `DEC-188`); UF-32 and UF-33 exist only in
   demonstrator mode.
 - The main path describes the real product, with demonstrator mode off
   (SC-6, FR-ACC-038). Steps that differ in demonstrator mode are listed
@@ -823,7 +823,8 @@ flowchart TD
 - A school is linked and followed on the dashboard, with or without alert
   emails; or the link is removed.
 
-*Later:* the order of the dashboard blocks (FR-DASH-003); a list notice when
+*Order:* the dashboard blocks follow FR-DASH-003 as amended by DEC-188.
+*Later:* a list notice when
 the linked school is deactivated (FR-NOTIF-043).
 
 ```mermaid

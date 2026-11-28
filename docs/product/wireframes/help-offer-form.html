@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help offer form — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .frm { max-width: 640px; }
+  .fld { margin: 0 0 12px; }
+  .fld > label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .fld .hint { font-size: 12px; color: var(--muted); margin: 2px 0; }
+  .fld textarea { display: block; width: 100%; height: 120px; font: inherit; padding: 6px; border: 1px solid var(--line); }
+  .fld.bad textarea { border: 2px solid var(--ink); }
+  .count { font-size: 12px; text-align: right; }
+  .err { border-left: 4px solid var(--ink); padding: 2px 8px; font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .note-q { border-left: 3px solid var(--line); background: var(--fill); padding: 4px 8px; margin: 4px 0; font-size: 13px; }
+  .act { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Help offer form</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="rep" data-shell="rep">School representative</option>
+      </select></label>
+    <label>Step
+      <select data-key="step">
+        <option value="new">New offer</option>
+        <option value="empty">Not sent: empty</option>
+        <option value="long">Not sent: over 500 characters</option>
+        <option value="sent">Sent, pending moderation</option>
+        <option value="editok">Edit an offer shown on the school page</option>
+        <option value="editpending">Edit a pending offer</option>
+        <option value="changes">Changes requested or rejected</option>
+        <option value="confirm">Withdraw: confirmation</option>
+        <option value="withdrawn">Withdrawn</option>
+        <option value="na">Not available for this group</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <p class="small"><a data-to="my-school">← My school</a></p>
+
+  <!-- Not available -->
+  <section class="box frm" data-when="step:na">
+    <h1>Offer help is not available for this group <i class="n">2</i></h1>
+    <p>An offer can be written only on a group that is implemented (verified) at your school, and a group has at most one active offer. If this group already has one, edit it from My school.</p>
+    <a class="btn" data-to="my-school">Back to My school</a>
+  </section>
+
+  <!-- Sent -->
+  <section class="box frm" data-when="step:sent">
+    <h1>✓ Your offer has been sent for review <i class="n">5</i></h1>
+    <p>It will appear next to the group on your school page once a moderator approves it. You can follow it in My school.</p>
+    <a class="btn" data-to="my-school">Back to My school</a>
+  </section>
+
+  <!-- Withdrawn -->
+  <section class="box frm" data-when="step:withdrawn">
+    <h1>Offer withdrawn <i class="n">7</i></h1>
+    <p>It is no longer shown on your school page. You can write a new offer on this group at any time.</p>
+    <a class="btn" data-to="my-school">Back to My school</a>
+  </section>
+
+  <!-- Form -->
+  <div class="frm" data-when="step:new step:empty step:long step:editok step:editpending step:changes step:confirm">
+    <h1 data-when="step:new step:empty step:long">Offer help <i class="n">1</i></h1>
+    <h1 data-when="step:editok step:editpending step:changes step:confirm">Edit your help offer</h1>
+    <p data-when="mode:on"><span class="label">Live demonstration — Sample</span> <i class="n">8</i></p>
+
+    <p class="small"><strong>1. Pollution-level response scenario</strong> <span class="status done">✓ Implemented (verified)</span> at Trường Tiểu học Ví Dụ</p>
+
+    <p class="small" data-when="step:editok step:editpending step:changes step:confirm">State:
+      <span class="status done" data-when="step:editok step:confirm">✓ Shown on the school page</span>
+      <span class="status" data-when="step:editpending">⧗ Pending review</span>
+      <span class="status" data-when="step:changes">✎ Changes requested</span></p>
+    <p class="note-q" data-when="step:changes">Reason from Moderator: [moderator's reason]</p>
+    <p class="warn" data-when="step:editok">If you change the offer, it is hidden from your school page until a moderator approves it again. <i class="n">6</i></p>
+
+    <div class="warn" data-when="step:empty step:long" role="alert"><p><strong>Your offer was not sent.</strong> Please correct the field below.</p></div>
+
+    <div class="warn" data-when="step:confirm" role="alert">
+      <p><strong>Withdraw this offer?</strong> It will no longer be shown on your school page.</p>
+      <div class="act"><button class="btn primary" type="button">Withdraw</button> <button class="btn" type="button">Cancel</button></div>
+    </div>
+
+    <form>
+      <div class="fld" data-when="step:new step:editok step:editpending step:changes step:confirm">
+        <label>What help can your school give other schools on this group? (required) <i class="n">3</i></label>
+        <p class="hint">No advertising and no personal data (names, phone numbers, personal emails): a moderator checks every offer. Other schools reach you through help requests.</p>
+        <textarea placeholder="e.g. We can share our response scenario and explain how we wrote it." data-when="step:new"></textarea>
+        <textarea data-when="step:editok step:editpending step:changes step:confirm">[Current offer text]</textarea>
+        <p class="count"><span data-when="step:new">0</span><span data-when="step:editok step:editpending step:changes step:confirm">[n]</span> / 500 characters</p>
+      </div>
+      <div class="fld bad" data-when="step:empty">
+        <label>What help can your school give other schools on this group? (required)</label>
+        <textarea></textarea>
+        <p class="count">0 / 500 characters</p>
+        <p class="err">⚠ Write your offer.</p>
+      </div>
+      <div class="fld bad" data-when="step:long">
+        <label>What help can your school give other schools on this group? (required)</label>
+        <textarea>[Offer text]</textarea>
+        <p class="count"><strong>523 / 500 characters</strong></p>
+        <p class="err">⚠ Shorten your offer to 500 characters or fewer.</p>
+      </div>
+
+      <div class="act" data-when="step:new step:empty step:long">
+        <button class="btn primary" type="button">Send for review</button> <i class="n">4</i>
+      </div>
+      <div class="act" data-when="step:editok step:editpending step:changes">
+        <button class="btn primary" type="button"><span data-when="step:changes">Edit and resend</span><span data-when="step:editok step:editpending">Save and send for review</span></button>
+        <button class="btn" type="button" data-when="step:editok step:editpending">Withdraw this offer</button>
+      </div>
+    </form>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Opened from "Offer help" on a verified group in My school; the group is fixed and shown with its status.</td><td><code>FR-HELP-001</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Only <em>implemented (verified)</em> groups with no active offer are eligible; otherwise the action is not offered (this page covers an address opened directly; <strong>wording approved, DEC-188</strong>).</td><td><code>FR-HELP-001, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Offer text up to 500 characters, with a live count. The moderator checks for advertising and personal data. <strong>Approved layout (DEC-188):</strong> the hint, the example placeholder and the count.</td><td><code>FR-HELP-001, FR-HELP-002</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Sending sets the offer <em>pending</em> in the moderators' queue. Errors (<strong>wording approved, DEC-188</strong>): empty text; over 500 characters. Validation on the server.</td><td><code>FR-HELP-001, FR-NOTIF-035, NFR-025, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Shown on the school page next to its group only after approval, while the group is current and verified; the representative is notified of the outcome (approved: list; changes requested or rejected: list and email with the reason).</td><td><code>FR-HELP-002, FR-NOTIF-016</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Edit or withdraw: an edited offer goes back to <em>pending</em> and is hidden until approved again; after changes requested or rejection it is edited and resent; a withdrawn offer is no longer shown. If the group is retired or stops being verified, the offer is hidden and a pending one is withdrawn by the system. <strong>Approved layout (DEC-188):</strong> a confirmation before withdrawing.</td><td><code>FR-HELP-003, FR-SUB-026, FR-HELP-002, FR-SUB-002</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>A withdrawn offer is deleted 30 days after the decision. The offer belongs to the school and passes to the next representative.</td><td><code>NFR-012, FR-HELP-013</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Demonstrator mode: offers exist only in a live demonstration session, on a verified group, labelled and deleted at the end.</td><td><code>FR-HELP-018, FR-SCH-026</code></td></tr>
+      <tr><td>—</td><td><strong>Layout proposal:</strong> one column, at most 640 px wide.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article submission form — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .narrow { max-width: 760px; }
+  @container dev (min-width: 768px) { .narrow { margin: 16px auto; } }
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl, fieldset.field > legend { display: block; font-weight: 600; margin-bottom: 2px; padding: 0; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  .field input[type=text], .field input[type=url], .field textarea { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field textarea { min-height: 72px; }
+  .field:has(.err:not([hidden])) :is(input[type=text], textarea) { border-width: 3px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .err-summary h2 { font-size: 15px; margin: 0; }
+  .err-summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .choice { display: flex; gap: 8px; align-items: flex-start; margin: 3px 0; }
+  .rowc { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .state { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  /* Body editor: a toolbar above a text area. */
+  .editor { border: 1px solid var(--ink); }
+  .editor .tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-bottom: 1px solid var(--line); background: var(--fill); }
+  .editor .area { min-height: 160px; padding: 8px; }
+  .editor .ill { height: 70px; margin: 8px 0; }
+  .refs { list-style: none; margin: 0 0 6px; padding: 0; }
+  .refs li { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .refs input { flex: 1; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Article submission form</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="rep" data-shell="rep">Representative of this school</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="form">New article</option>
+        <option value="errors">Validation errors</option>
+        <option value="pending">Sent — pending editor review</option>
+        <option value="changes">Changes requested, with reason</option>
+        <option value="rejected">Rejected, with reason</option>
+        <option value="published">Published</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="narrow">
+    <p class="small"><a data-to="my-school">← My school</a></p>
+    <h1>Submit an article <i class="n">1</i></h1>
+    <p class="muted">For the handbook · credited to Trường THCS Ví Dụ <i class="n">6</i></p>
+    <p data-when="mode:on"><span class="label">Live demonstration — Sample</span> <i class="n">10</i></p>
+
+    <div class="state" data-when="st:pending">
+      <p><span class="status">Pending review</span> sent 20/11/2026 <i class="n">7</i></p>
+      <p>An editor will review your article. Approval publishes it.</p>
+    </div>
+    <div class="state" data-when="st:changes st:rejected">
+      <p data-when="st:changes"><span class="status">Changes requested</span> by Editor · 22/11/2026 <i class="n">8</i></p>
+      <p data-when="st:rejected"><span class="status">Rejected</span> by Editor · 22/11/2026 <i class="n">8</i></p>
+      <p class="small muted">Reason</p>
+      <p>[Reason written by the editor]</p>
+      <p data-when="st:rejected">You can edit and resend it until 22/12/2026. After that it is deleted.</p>
+    </div>
+    <div class="ok" role="status" data-when="st:published">
+      <p><strong>Your article was published on 24/11/2026.</strong> It is credited to Trường THCS Ví Dụ. <i class="n">9</i></p>
+      <p><a class="btn" data-to="article-page">View the article</a></p>
+    </div>
+
+    <div class="err-summary" role="alert" data-when="st:errors">
+      <h2>There is a problem <i class="n">5</i></h2>
+      <ul>
+        <li><a href="#">Enter a title</a></li>
+        <li><a href="#">Choose the type of article</a></li>
+        <li><a href="#">classroom.heic: use a JPEG, PNG or WebP image up to 5 MB</a></li>
+      </ul>
+    </div>
+
+    <!-- Read-only view of a sent or published article -->
+    <section class="box" data-when="st:pending st:published">
+      <h2>Checking indoor air before morning exercise</h2>
+      <p class="small muted">Checklist · Related groups: 3. Air-quality monitoring</p>
+      <p>[Summary]</p>
+      <div class="img" style="height:60px">Body text with illustrations</div>
+    </section>
+
+    <form onsubmit="return false" data-when="st:form st:errors st:changes st:rejected">
+      <label class="field">
+        <span class="lbl">Title <i class="n">2</i></span>
+        <span class="err" data-when="st:errors">Enter a title</span>
+        <input type="text" data-when="st:form st:errors">
+        <input type="text" value="Checking indoor air before morning exercise" data-when="st:changes st:rejected">
+      </label>
+
+      <label class="field">
+        <span class="lbl">Summary</span>
+        <span class="hint">A few sentences shown above the article.</span>
+        <textarea data-when="st:form"></textarea>
+        <textarea data-when="st:errors st:changes st:rejected">[Summary]</textarea>
+      </label>
+
+      <fieldset class="field">
+        <legend>Type of article</legend>
+        <span class="err" data-when="st:errors">Choose the type of article</span>
+        <div class="rowc">
+          <label class="choice"><input type="radio"> Implementation guide</label>
+          <label class="choice"><input type="radio"> Research summary</label>
+          <label class="choice"><input type="radio"> Policy summary</label>
+          <label class="choice"><input type="radio"> FAQ</label>
+          <label class="choice"><input type="radio" data-when="st:form st:errors"><input type="radio" checked data-when="st:changes st:rejected"> Checklist</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Related solution groups (optional)</legend>
+        <span class="hint">Choose one or more.</span>
+        <div class="rowc">
+          <label class="choice"><input type="checkbox"> 1. Pollution-level response scenario</label>
+          <label class="choice"><input type="checkbox"> 2. Adapted facilities</label>
+          <label class="choice"><input type="checkbox" data-when="st:form st:errors"><input type="checkbox" checked data-when="st:changes st:rejected"> 3. Air-quality monitoring</label>
+          <label class="choice"><input type="checkbox"> 4. Periodic respiratory check-ups</label>
+          <label class="choice"><input type="checkbox"> 5. Mask-use guidance</label>
+          <label class="choice"><input type="checkbox"> 6. ENT-hygiene guidance</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <span class="lbl">Body <i class="n">3</i></span>
+        <span class="hint">Text with illustrations. Images: JPEG, PNG or WebP up to 5 MB; location data is removed.</span>
+        <span class="err" data-when="st:errors">classroom.heic: use a JPEG, PNG or WebP image up to 5 MB</span>
+        <div class="editor">
+          <div class="tools"><button class="btn" type="button">Heading</button><button class="btn" type="button">List</button><button class="btn" type="button">Link</button><button class="btn" type="button">Add image</button></div>
+          <div class="area" role="textbox" aria-multiline="true" tabindex="0">
+            <p class="muted" data-when="st:form st:errors">[Article text]</p>
+            <div data-when="st:changes st:rejected"><p>[Article text]</p><div class="ill img">Illustration — with its description</div><p>[Article text]</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">References</span>
+        <span class="hint">Sources the article relies on, one per line.</span>
+        <ul class="refs">
+          <li><input type="text" aria-label="Reference 1" value="[Reference]"><button class="btn" type="button">Remove</button></li>
+        </ul>
+        <button class="btn" type="button">Add a reference</button>
+      </div>
+
+      <p class="small muted">An editor decides whether the article is health-related; a health-related article is published with the label "Draft — not yet reviewed by experts". <i class="n">4</i></p>
+
+      <p>
+        <button class="btn primary" type="submit" data-when="st:form st:errors">Send for review</button>
+        <button class="btn primary" type="submit" data-when="st:changes st:rejected">Resend for review</button>
+      </p>
+    </form>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>"Submit an article" from "My school". The article goes to the editors' queue, excluding an editor who represents the school. All data is fictional.</td><td><code>FR-HBK-007, FR-NOTIF-035, FR-ADM-005</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>The fields of an article page except credit and dates, which the system sets: title, summary, type (implementation guide, research summary, policy summary, FAQ, checklist), related solution groups (optional, one or more), body with illustrations, and references. Length limits are set in development, so none is shown here. <strong>Approved layout (DEC-188):</strong> title, summary, type and body required; groups and references optional.</td><td><code>FR-HBK-003, FR-HBK-001, FR-HBK-002, DEC-184 (2), DEC-188</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Illustrations are images only (JPEG, PNG, WebP up to 5 MB; PDF is accepted only on group updates); metadata is removed. Each image needs a description for its alternative text. Editors check for personal data before publishing. <strong>Approved layout (DEC-188):</strong> a simple editor with heading, list, link and image; the image description is asked when the image is added.</td><td><code>NFR-023, NFR-008, NFR-042, FR-HBK-011, DEC-168</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Health-related flag: the register gives it to editors, not to the representative, so the form has no such field; a health-related article carries "Draft — not yet reviewed by experts" until experts review it. <strong>Approved layout (DEC-188):</strong> the form says so in one line.</td><td><code>FR-HBK-013, DEC-162</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Validation, in a summary and next to each field, prefixed "Error:". <strong>Approved layout (DEC-188):</strong> the wording.</td><td><code>NFR-023, NFR-025, NFR-041, NFR-042</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>The credit is the school's name, and it stays with the school after a change of representative or deletion of the account.</td><td><code>FR-HBK-009, FR-HBK-010</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Pending editor review; the sent article is shown read-only.</td><td><code>FR-HBK-007, FR-SUB-025</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Changes requested or rejected: the reason is shown with the reviewer as "Editor"; the representative edits and resends the same article, back to pending. A rejected article can be resent only within 30 days; then it is deleted. Notified in the list and by email.</td><td><code>FR-HBK-007, FR-SUB-026, FR-ADM-043, FR-NOTIF-017, NFR-012, DEC-160, DEC-168</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Published: the editor's approval publishes the article, credited to the school; the representative is told in the notification list.</td><td><code>FR-HBK-007, FR-HBK-009, FR-NOTIF-017, DEC-162</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Demonstrator mode: representatives exist only in a live demonstration, so the article is created there, labelled "Live demonstration — Sample" and deleted at the end.</td><td><code>FR-ADM-033, FR-ADM-034, FR-ADM-036</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-188):</strong> one column, at most 760 px wide on desktop.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

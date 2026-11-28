@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My school — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .ms { display: grid; gap: 12px; }
+  .ms-left, .ms-right { display: grid; gap: 12px; align-content: start; }
+  @container dev (min-width: 768px) { .ms { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .jump { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin: 6px 0 12px; }
+  .item { border-top: 1px solid var(--soft); padding: 6px 0; font-size: 13px; }
+  .item:first-of-type { border-top: 0; }
+  .sub { border: 1px solid var(--line); padding: 8px; margin-top: 8px; }
+  .sub > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: 13px; }
+  .gu { border-top: 1px solid var(--soft); padding: 6px 0; font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+  .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .act .btn { font-size: 12px; padding: 3px 8px; }
+  .status { white-space: normal; }
+  .grp { border: 1px solid var(--line); padding: 8px; margin-top: 8px; }
+  .note-q { border-left: 3px solid var(--line); background: var(--fill); padding: 4px 8px; margin: 4px 0; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>My school</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="rep" data-shell="rep">School representative</option>
+      </select></label>
+    <label>Stage
+      <select data-key="stage">
+        <option value="active">Items in progress</option>
+        <option value="new">New representative (nothing yet)</option>
+        <option value="deact">School deactivated</option>
+      </select></label>
+    <label>School situation
+      <select data-key="sit">
+        <option value="approved">Approved</option>
+        <option value="pending">Change pending</option>
+        <option value="changes">Changes requested</option>
+        <option value="rejected">Rejected</option>
+      </select></label>
+    <label>Request received
+      <select data-key="rcv">
+        <option value="pending">Pending</option>
+        <option value="refusing">Refusing (reason box open)</option>
+        <option value="accepted">Accepted</option>
+        <option value="refused">Refused</option>
+      </select></label>
+    <label>Request sent
+      <select data-key="snt">
+        <option value="pending">Pending (under 14 days)</option>
+        <option value="late">No answer after 14 days</option>
+        <option value="escalated">Escalated</option>
+        <option value="accepted">Accepted</option>
+        <option value="gone">Accepted, other account deleted</option>
+        <option value="refused">Refused</option>
+        <option value="closed">Closed (no response)</option>
+        <option value="withdrawn">Withdrawn</option>
+        <option value="escwithdrawn">Withdrawn after escalation</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <!-- Deactivated school -->
+  <div class="unavailable" data-when="stage:deact">
+    <h1>Your school is deactivated</h1>
+    <p>You keep the representative role, but "My school" cannot be used while the school is deactivated.</p>
+    <p><a data-to="contact-form">Contact the team</a> <i class="n">16</i></p>
+  </div>
+
+  <div data-when="stage:active stage:new">
+    <p class="small"><a data-to="personal-dashboard">← Dashboard</a></p>
+    <h1>My school <i class="n">1</i></h1>
+    <p><a data-to="school-page">Trường Tiểu học Ví Dụ</a> · Phường Ví Dụ · <span class="small muted">public page</span></p>
+    <p class="warn" data-when="mode:on"><span class="label">Live demonstration — Sample</span> Everything created here is shown only to this session's test accounts and staff, and deleted when the session ends. <i class="n">17</i></p>
+    <nav class="jump" aria-label="Sections"><a href="#">School situation</a><a href="#">Submissions</a><a href="#">School record</a><a href="#">Verified groups and help offers</a><a href="#">Articles and success stories</a><a href="#">Help requests</a> <i class="n">2</i></nav>
+
+    <div class="ms">
+      <div class="ms-left">
+        <!-- ===== School situation ===== -->
+        <section class="box">
+          <h2>School situation <i class="n">3</i></h2>
+          <p class="small muted">Six items about your school, used for daily recommendations. Visible only to moderators, operators and you; never public.</p>
+          <div data-when="stage:new">
+            <p><span class="status none">– Not completed yet</span></p>
+            <p class="small">Complete it before your first submission.</p>
+            <a class="btn primary" data-to="school-situation-form">Complete the school situation</a>
+          </div>
+          <div data-when="stage:active">
+            <div data-when="sit:approved">
+              <p><span class="status done">✓ Approved</span> <span class="small">sent 8 Oct 2026 · reviewed 12 Oct 2026 by Moderator</span></p>
+              <a class="btn" data-to="school-situation-form">Update the school situation</a>
+            </div>
+            <div data-when="sit:pending">
+              <p><span class="status">⧗ Change pending review</span> <span class="small">sent 25 Nov 2026</span></p>
+              <p class="small muted">The version approved on 12 Oct 2026 stays in use until this one is approved.</p>
+              <a class="btn" data-to="school-situation-form">Edit the pending change</a>
+            </div>
+            <div data-when="sit:changes">
+              <p><span class="status">✎ Changes requested</span> <span class="small">sent 25 Nov 2026 · reviewed 26 Nov 2026 by Moderator</span></p>
+              <p class="note-q">Reason: [moderator's reason]</p>
+              <a class="btn primary" data-to="school-situation-form">Edit and resend</a>
+            </div>
+            <div data-when="sit:rejected">
+              <p><span class="status">✕ Rejected</span> <span class="small">sent 25 Nov 2026 · reviewed 26 Nov 2026 by Moderator</span></p>
+              <p class="note-q">Reason: [moderator's reason]</p>
+              <p class="small">Can be resent until 26 Dec 2026.</p>
+              <a class="btn primary" data-to="school-situation-form">Edit and resend</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Submissions ===== -->
+        <section class="box">
+          <h2>Submissions <i class="n">4</i></h2>
+          <div data-when="stage:new">
+            <p class="muted small">No submission yet.</p>
+            <p><button class="btn" type="button" disabled>Send a submission</button></p>
+            <p class="small">Available once the school situation has been sent. <i class="n">5</i></p>
+          </div>
+          <div data-when="stage:active">
+            <p><a class="btn primary" data-to="submission-form">Send a submission</a></p>
+            <p class="small muted">A group that already has a pending update, or one with changes requested, cannot be added: edit that update instead.</p>
+
+            <article class="sub">
+              <header><strong>Sent 20 Nov 2026</strong><span class="muted">by you</span></header>
+              <div class="gu">
+                <div class="row"><strong>2. Adapted facilities</strong> · stated: implemented</div>
+                <div class="row"><span class="status">✎ Changes requested</span> <span class="small muted">reviewed 22 Nov 2026 by Moderator</span></div>
+                <p class="note-q">Reason: [moderator's reason]</p>
+                <div class="act"><a class="btn primary" data-to="submission-form">Edit and resend</a></div>
+              </div>
+              <div class="gu">
+                <div class="row"><strong>4. Periodic respiratory check-ups</strong> · stated: not yet implemented, with a difficulty report</div>
+                <div class="row"><span class="status">⧗ Pending</span></div>
+                <div class="act"><a class="btn" data-to="submission-form">Edit</a></div>
+              </div>
+              <div class="gu">
+                <div class="row"><strong>5. Mask-use guidance</strong> · stated: implemented</div>
+                <div class="row"><span class="status">✕ Rejected</span> <span class="small muted">reviewed 22 Nov 2026 by Moderator</span></div>
+                <p class="note-q">Reason: [moderator's reason]</p>
+                <div class="act"><a class="btn" data-to="submission-form">Edit and resend</a> <span class="small muted">until 22 Dec 2026</span></div>
+              </div>
+            </article>
+
+            <article class="sub">
+              <header><strong>Sent 1 Oct 2026</strong><span class="muted">by the school's representative</span></header>
+              <div class="gu"><div class="row"><strong>1. Pollution-level response scenario</strong> · implemented</div><div class="row"><span class="status done">✓ Approved</span> <span class="small muted">12 Oct 2026</span></div></div>
+              <div class="gu"><div class="row"><strong>2. Adapted facilities</strong> · implemented</div><div class="row"><span class="status done">✓ Approved</span> <span class="small muted">3 Sep 2026</span></div></div>
+              <div class="gu"><div class="row"><strong>3. Air-quality monitoring</strong> · implemented</div><div class="row"><span class="status done">✓ Approved</span> <span class="small muted">3 Sep 2026</span></div></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===== School record ===== -->
+        <section class="box">
+          <h2>School record <i class="n">6</i></h2>
+          <p class="small">Name, address, ward / commune, level, ownership type, the school's own email and phone, and the map pin.</p>
+          <div data-when="stage:new">
+            <p class="muted small">No proposal.</p>
+            <a class="btn" data-to="school-record-proposal-form">Propose a change</a>
+          </div>
+          <div data-when="stage:active">
+            <p><span class="status">⧗ Proposal pending review</span> <span class="small">sent 24 Nov 2026</span></p>
+            <p class="small muted">Only one proposal at a time.</p>
+            <button class="btn" type="button">Withdraw the proposal</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="ms-right">
+        <!-- ===== Verified groups: help offers and success stories ===== -->
+        <section class="box">
+          <h2>Verified groups and help offers <i class="n">7</i></h2>
+          <p class="muted small" data-when="stage:new">No verified group yet. Help offers and success stories become available on groups that are implemented (verified).</p>
+          <div data-when="stage:active">
+            <div class="grp">
+              <p><strong>1. Pollution-level response scenario</strong> <span class="status done">✓ Implemented (verified)</span></p>
+              <p class="small">Help offer: <span class="status done">✓ Shown on the school page</span></p>
+              <div class="act"><a class="btn" data-to="help-offer-form">Edit offer</a> <a class="btn" data-to="help-offer-form">Withdraw offer</a></div>
+              <p class="small">Success story: <a data-to="success-story-page">[Success story title]</a> <span class="status done">✓ Approved</span></p>
+            </div>
+            <div class="grp">
+              <p><strong>2. Adapted facilities</strong> <span class="status done">✓ Implemented (verified)</span></p>
+              <div class="act"><a class="btn" data-to="help-offer-form">Offer help</a> <a class="btn" data-to="success-story-form">Submit a success story</a></div>
+            </div>
+            <div class="grp">
+              <p><strong>3. Air-quality monitoring</strong> <span class="status done">✓ Implemented (verified)</span></p>
+              <p class="small">Help offer: <span class="status">⧗ Pending review</span> <span class="muted">sent 26 Nov 2026</span></p>
+              <div class="act"><a class="btn" data-to="help-offer-form">Edit offer</a> <a class="btn" data-to="help-offer-form">Withdraw offer</a> <a class="btn" data-to="success-story-form">Submit a success story</a></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Articles and success stories ===== -->
+        <section class="box">
+          <h2>Articles and success stories <i class="n">8</i></h2>
+          <p><a class="btn" data-to="article-submission-form">Submit an article</a></p>
+          <p class="muted small" data-when="stage:new">No article or success story yet.</p>
+          <div data-when="stage:active">
+            <div class="item"><div class="row">Article: <a data-to="article-page">[Article title]</a> <span class="status done">✓ Published</span> <span class="small muted">2 Nov 2026</span></div></div>
+            <div class="item"><div class="row">Article: [Article title] <span class="status">✎ Changes requested</span> <span class="small muted">by Editor, 24 Nov 2026</span></div>
+              <p class="note-q">Reason: [editor's reason]</p>
+              <div class="act"><a class="btn" data-to="article-submission-form">Edit and resend</a></div></div>
+            <div class="item"><div class="row">Success story: <a data-to="success-story-page">[Success story title]</a> · group 1 <span class="status done">✓ Approved</span></div></div>
+          </div>
+        </section>
+
+        <!-- ===== Help requests ===== -->
+        <section class="box">
+          <h2>Help requests <i class="n">9</i></h2>
+          <p class="muted small" data-when="stage:new">No request sent or received. To ask another school for help, open its page and choose "Ask for help" on a verified group.</p>
+
+          <div data-when="stage:active">
+            <h3>Received</h3>
+            <div class="item">
+              <div class="row"><strong>From Trường THCS Ví Dụ</strong> · about 1. Pollution-level response scenario · received 27 Nov 2026</div>
+              <p class="note-q">[Requesting school's note, up to 1,000 characters]</p>
+              <div data-when="rcv:pending">
+                <p class="small">If you accept, both representatives receive each other's account email address. <i class="n">10</i></p>
+                <div class="act"><button class="btn primary" type="button">Accept</button> <button class="btn" type="button">Refuse</button></div>
+              </div>
+              <div data-when="rcv:refusing">
+                <label class="small">Reason for refusing (optional)<textarea style="display:block;width:100%;height:60px;font:inherit"></textarea></label>
+                <div class="act"><button class="btn primary" type="button">Refuse the request</button> <button class="btn" type="button">Cancel</button></div>
+              </div>
+              <div data-when="rcv:accepted">
+                <p><span class="status done">✓ Accepted</span> <span class="small">by you, 28 Nov 2026</span></p>
+                <p class="small">Contact of the requesting school's representative: <strong>[their current account email]</strong> <i class="n">11</i></p>
+              </div>
+              <p data-when="rcv:refused"><span class="status">✕ Refused</span> <span class="small">28 Nov 2026</span></p>
+            </div>
+
+            <h3 style="margin-top:10px">Sent <span class="small muted">· 1 of 5 pending</span> <i class="n">12</i></h3>
+            <div class="item">
+              <div class="row"><strong>To Trường Mầm non Ví Dụ</strong> · about 2. Adapted facilities · sent 10 Nov 2026</div>
+              <p class="note-q">[Our note]</p>
+              <div data-when="snt:pending">
+                <p><span class="status">⧗ Pending</span></p>
+                <div class="act"><button class="btn" type="button">Withdraw</button></div>
+              </div>
+              <div data-when="snt:late">
+                <p><span class="status">⧗ Pending — no answer after 14 days</span></p>
+                <p class="small">You can ask the platform's operators to remind the school. They cannot force an answer. <i class="n">13</i></p>
+                <div class="act"><button class="btn primary" type="button">Ask the operators</button> <button class="btn" type="button">Withdraw</button></div>
+              </div>
+              <div data-when="snt:escalated">
+                <p><span class="status">↑ Escalated to the operators</span> <span class="small">25 Nov 2026</span></p>
+                <p class="small muted">The school can still accept or refuse. If you withdraw the request, the escalation is closed.</p>
+                <div class="act"><button class="btn" type="button">Withdraw</button></div>
+              </div>
+              <div data-when="snt:accepted">
+                <p><span class="status done">✓ Accepted</span> <span class="small">27 Nov 2026</span></p>
+                <p class="small">Contact of their representative: <strong>[their current account email]</strong></p>
+              </div>
+              <div data-when="snt:gone">
+                <p><span class="status done">✓ Accepted</span> <span class="small">27 Nov 2026</span></p>
+                <p class="small muted">Contact no longer shown: that account has been deleted.</p>
+              </div>
+              <div data-when="snt:refused">
+                <p><span class="status">✕ Refused</span> <span class="small">27 Nov 2026</span></p>
+                <p class="note-q">Reason given by the school: [optional reason, or "No reason given"]</p> <i class="n">14</i>
+              </div>
+              <p data-when="snt:closed"><span class="status">■ Closed — no response from the school</span> <span class="small">after escalation, 5 Dec 2026</span></p>
+              <p data-when="snt:withdrawn"><span class="status">⊘ Withdrawn</span> <span class="small">by you, 15 Nov 2026</span></p>
+              <p data-when="snt:escwithdrawn"><span class="status">⊘ Withdrawn — escalation closed</span> <span class="small">by you, 30 Nov 2026</span></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:12px">Reviews are shown as made by "Moderator" or "Editor". Rejected or withdrawn items are deleted 30 days after the decision. <i class="n">15</i></p>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>The representative's work area for their own school only: school situation, submissions, record proposal, articles, success stories and help. Reached from the dashboard, the header and the school page shortcut. No list of users linked to the school.</td><td><code>FR-MAP-027, FR-DASH-002, FR-ACC-027</code></td></tr>
+      <tr><td><i class="n">2</i></td><td><strong>Approved layout (DEC-188):</strong> in-page links to the six sections; on phones one column in that order, from 768 px school work on the left and groups, articles and help on the right.</td><td><code>NFR-043</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>School situation: its state (not completed, pending, changes requested, rejected, approved) with the dates of sending and review and the reason; a new change can be sent at any time once approved; while one is pending or has changes requested, that one is edited; the approved version stays in use until the new one is approved. Visible only to moderators, operators and the school's representatives. <strong>Approved layout (DEC-188):</strong> the one-line explanations.</td><td><code>FR-SCH-016, FR-SCH-018, FR-SCH-019, FR-SUB-025, FR-SUB-026, FR-SUB-028</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Every submission with, for each group update, the stated status, its review state (text and symbol), the reviewer's reason and the dates of sending and review; edit and resend after changes requested or rejection, back to pending; a pending update is edited instead of adding the group again. Earlier items show "by the school's representative", without the account.</td><td><code>FR-SUB-009, FR-SUB-011, FR-SUB-025, FR-SUB-026, FR-ACC-028, FR-ACC-037, DEC-184 (2), NFR-042</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>The first submission is possible only once a school-situation change is pending or approved; a rejected change does not unlock it. No drafts: a submission is sent in one go.</td><td><code>FR-SCH-017, FR-SUB-008, DEC-184 (2)</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>School record: propose a change (one pending at a time, reviewed as a whole) or withdraw the pending one.</td><td><code>FR-SCH-013, FR-SCH-015</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Help offers and success stories are offered only on <em>implemented (verified)</em> groups; at most one active offer per group ("Offer help" only when there is none), with its state, edit and withdraw. <strong>Approved layout (DEC-188):</strong> one box per verified group holding its offer and success-story actions.</td><td><code>FR-HELP-001, FR-HELP-003, FR-HELP-014, FR-HBK-016, FR-HBK-017</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>The school's articles (editor review: pending, approved, changes requested, rejected, with a reason; edit and resend) and success stories (moderator review). Credit stays with the school.</td><td><code>FR-HBK-007, FR-HBK-010, FR-HBK-016, FR-NOTIF-017</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Requests sent and received, with their states: pending, accepted, refused, escalated, closed (no response after escalation), withdrawn. A received request shows the requesting school, the group and the note; it is accepted or refused (reason optional). No public list of schools needing help.</td><td><code>FR-HELP-008, FR-HELP-010, FR-HELP-014, FR-HELP-017</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Acceptance records who accepted and when, as a consent. <strong>Approved layout (DEC-188):</strong> the sentence telling the receiver what accepting does.</td><td><code>FR-HELP-009, NFR-006</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>After acceptance, each side sees the other's current account email here (also sent by email); hidden once that account is deleted.</td><td><code>FR-HELP-009, FR-NOTIF-021, FR-NOTIF-040</code></td></tr>
+      <tr><td><i class="n">12</i></td><td>At most five pending requests in total, one per target school and group; the requester can withdraw a pending one. <strong>Approved layout (DEC-188):</strong> the "1 of 5 pending" count.</td><td><code>FR-HELP-007, FR-HELP-010</code></td></tr>
+      <tr><td><i class="n">13</i></td><td>After 14 days without an answer, the requester is told they can ask the operators (and the receiver is reminded); asking makes the request <em>escalated</em>; operators remind the school but cannot force it. An escalated request can still be withdrawn, which closes the escalation.</td><td><code>FR-HELP-011, FR-HELP-010, FR-NOTIF-023, FR-NOTIF-024, DEC-188</code></td></tr>
+      <tr><td><i class="n">14</i></td><td>A refused request shows the optional reason here, not in the email.</td><td><code>FR-HELP-008, FR-NOTIF-007, DEC-184 (2)</code></td></tr>
+      <tr><td><i class="n">15</i></td><td>Reviewers appear as "Moderator" or "Editor", never by name; rejected or withdrawn items are deleted 30 days after the decision, so "Edit and resend" shows its last day.</td><td><code>FR-ADM-043, NFR-012</code></td></tr>
+      <tr><td><i class="n">16</i></td><td>A deactivated school: the representative keeps the role but cannot use "My school" (<strong>wording approved, DEC-188</strong>).</td><td><code>FR-SCH-011, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">17</i></td><td>Demonstrator mode: the representative role exists only in a live demonstration session, for a labelled test account on a real school; everything created is labelled as sample, shown only to the session's test accounts and staff, and deleted at the end.</td><td><code>FR-ADM-035, FR-ADM-036, FR-SCH-026, FR-SUB-034, FR-HELP-018, FR-HBK-019</code></td></tr>
+      <tr><td>—</td><td>A new representative sees every section empty, with what to do first; pending items left by a former representative pass to them (told in the notification list).</td><td><code>FR-HELP-013, FR-NOTIF-019, FR-SCH-017</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

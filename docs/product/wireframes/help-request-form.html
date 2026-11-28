@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help request form — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  .frm { max-width: 640px; }
+  .fld { margin: 0 0 12px; }
+  .fld > label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .fld .hint { font-size: 12px; color: var(--muted); margin: 2px 0; }
+  .fld textarea { display: block; width: 100%; height: 140px; font: inherit; padding: 6px; border: 1px solid var(--line); }
+  .fld.bad textarea { border: 2px solid var(--ink); }
+  .count { font-size: 12px; text-align: right; }
+  .err { border-left: 4px solid var(--ink); padding: 2px 8px; font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .offer { border-left: 3px solid var(--line); background: var(--fill); padding: 6px 8px; margin: 6px 0; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Help request form</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="rep" data-shell="rep">Representative of another school</option>
+        <option value="other" data-shell="user">General user, or this school's own representative</option>
+      </select></label>
+    <label>Step
+      <select data-key="step">
+        <option value="form">Form</option>
+        <option value="empty">Not sent: empty note</option>
+        <option value="long">Not sent: over 1,000 characters</option>
+        <option value="same">Not sent: already a pending request to this school and group</option>
+        <option value="five">Not sent: five requests already pending</option>
+        <option value="sent">Sent</option>
+      </select></label>
+    <label>Target group's help offer
+      <select data-key="offer">
+        <option value="yes">Has an approved offer</option>
+        <option value="no">No offer</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <p class="small"><a data-to="school-page">← Trường Mầm non Ví Dụ</a></p>
+
+  <!-- Not available -->
+  <section class="box frm" data-when="role:other">
+    <h1>Help requests are not available here <i class="n">7</i></h1>
+    <p>Only the representative of another participating school can ask this school for help, on a group it has implemented (verified).</p>
+    <a class="btn" data-to="school-page">Back to the school page</a>
+  </section>
+
+  <!-- Sent -->
+  <section class="box frm" data-when="role:rep step:sent">
+    <h1>✓ Your request has been sent <i class="n">6</i></h1>
+    <p>The representative of Trường Mầm non Ví Dụ has been notified. Follow the request in My school, where you can withdraw it while it is pending.</p>
+    <p class="small">If there is no answer after 14 days, you will be able to ask the platform's operators to remind the school.</p>
+    <a class="btn" data-to="my-school">Go to My school</a>
+  </section>
+
+  <!-- Form -->
+  <div class="frm" data-when="role:rep step:form | role:rep step:empty | role:rep step:long | role:rep step:same | role:rep step:five">
+    <h1>Ask for help <i class="n">1</i></h1>
+    <p data-when="mode:on"><span class="label">Live demonstration — Sample</span> <i class="n">8</i></p>
+    <p><strong>To:</strong> Trường Mầm non Ví Dụ<br><strong>About:</strong> 2. Adapted facilities <span class="status done">✓ Implemented (verified)</span></p>
+    <div class="offer" data-when="offer:yes"><strong>Their help offer:</strong> [Approved help offer, up to 500 characters] <i class="n">2</i></div>
+
+    <div class="warn" data-when="step:empty step:long" role="alert"><p><strong>Your request was not sent.</strong> Please correct the field below.</p></div>
+    <div class="warn" data-when="step:same" role="alert"><p><strong>Your request was not sent.</strong> Your school already has a pending request to this school about this group. You can follow or withdraw it in <a data-to="my-school">My school</a>.</p></div>
+    <div class="warn" data-when="step:five" role="alert"><p><strong>Your request was not sent.</strong> Your school already has 5 pending requests, the maximum. Wait for an answer or withdraw one in <a data-to="my-school">My school</a>.</p></div>
+
+    <p class="small">Your request will be shown as coming from <strong>Trường Tiểu học Ví Dụ</strong>. If the school accepts, you and its representative will each receive the other's account email address. <i class="n">3</i></p>
+
+    <form>
+      <div class="fld" data-when="step:form step:same step:five">
+        <label>Explain what your school needs (required) <i class="n">4</i></label>
+        <p class="hint">Write in Vietnamese or English. Do not include personal data (names of pupils or staff, phone numbers).</p>
+        <textarea></textarea>
+        <p class="count">0 / 1,000 characters</p>
+      </div>
+      <div class="fld bad" data-when="step:empty">
+        <label>Explain what your school needs (required)</label>
+        <textarea></textarea>
+        <p class="count">0 / 1,000 characters</p>
+        <p class="err">⚠ Write a note explaining your need.</p>
+      </div>
+      <div class="fld bad" data-when="step:long">
+        <label>Explain what your school needs (required)</label>
+        <textarea>[Note text]</textarea>
+        <p class="count"><strong>1,064 / 1,000 characters</strong></p>
+        <p class="err">⚠ Shorten your note to 1,000 characters or fewer.</p>
+      </div>
+      <p class="small muted">Your school can have up to 5 pending requests, and one per school and group. <i class="n">5</i></p>
+      <button class="btn primary" type="button">Send request</button>
+    </form>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Opened from "Ask for help" on a verified group of another participating school's page; the target school and group are fixed.</td><td><code>FR-HELP-004, FR-HELP-005</code></td></tr>
+      <tr><td><i class="n">2</i></td><td><strong>Approved layout (DEC-188):</strong> the target group's approved help offer is repeated above the form, as on the school page.</td><td><code>FR-HELP-002</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Sent on behalf of the requesting school and shown as coming from it. On acceptance both representatives receive each other's account email. <strong>Approved layout (DEC-188):</strong> this sentence, so the requester knows the email exchange before sending.</td><td><code>FR-HELP-004, FR-HELP-009, FR-NOTIF-040</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>A note explaining the need, up to 1,000 characters, in Vietnamese or English, with a reminder not to include personal data. <strong>Approved layout (DEC-188):</strong> the character count. Validation on the server; errors (<strong>wording approved, DEC-188</strong>): empty, too long.</td><td><code>FR-HELP-006, NFR-025, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Limits: at most one pending request per target school and group, and five pending in total; a request over a limit is not sent (<strong>wording approved, DEC-188</strong>).</td><td><code>FR-HELP-007</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Sending creates a <em>pending</em> request; the receiving representative is notified (list and email, without quoting the note). The requester follows it in My school, can withdraw it while pending, and after 14 days without an answer can ask the operators. A refusal reason, if any, is shown in My school, not in the email.</td><td><code>FR-HELP-010, FR-HELP-011, FR-HELP-015, FR-NOTIF-020, FR-NOTIF-007, FR-NOTIF-023, DEC-184 (2)</code></td></tr>
+      <tr><td>—</td><td>No public list of schools needing help, and no badge or count of help given.</td><td><code>FR-HELP-017</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Only representatives of other schools can send requests; a general user or the school's own representative sees no "Ask for help" action. This page covers an address opened directly (<strong>wording approved, DEC-188</strong>).</td><td><code>FR-HELP-004, FR-HELP-005, FR-ACC-002</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Demonstrator mode: shown in a live demonstration with test representatives on two real schools, labelled and deleted afterwards.</td><td><code>FR-HELP-018, FR-SCH-026</code></td></tr>
+      <tr><td>—</td><td><strong>Layout proposal:</strong> one column, at most 640 px wide.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Success story form — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Form elements — page-local copy, candidate for wireframe.css. */
+  .narrow { max-width: 760px; }
+  @container dev (min-width: 768px) { .narrow { margin: 16px auto; } }
+  .field { display: block; margin: 0 0 14px; }
+  .field .lbl { display: block; font-weight: 600; margin-bottom: 2px; }
+  .field input[type=text], .field input[type=url], .field textarea { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ink); background: var(--paper); }
+  .field textarea { min-height: 160px; }
+  .field:has(.err:not([hidden])) :is(input[type=text], textarea) { border-width: 3px; }
+  .hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .count { display: block; font-size: 12px; text-align: right; }
+  .err { display: block; font-weight: 600; border-left: 4px solid var(--ink); padding-left: 6px; margin: 2px 0 4px; }
+  .err::before { content: "Error: "; }
+  .err-summary { border: 3px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .err-summary h2 { font-size: 15px; margin: 0; }
+  .err-summary ul { margin: 4px 0 0; padding-left: 18px; }
+  .ok { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .state { border: 2px solid var(--ink); padding: 10px 12px; margin: 0 0 14px; }
+  .imgs { list-style: none; margin: 4px 0; padding: 0; }
+  .imgs li { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; align-items: center; border-top: 1px solid var(--soft); padding: 6px 0; }
+  .imgs .thumb { height: 48px; }
+  .imgs input { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--ink); }
+  .vids { list-style: none; margin: 4px 0; padding: 0; }
+  .vids li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Success story form</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="rep" data-shell="rep">Representative of this school</option>
+      </select></label>
+    <label>Group
+      <select data-key="grp">
+        <option value="verified">Implemented (verified)</option>
+        <option value="notverified">Not verified at the school</option>
+      </select></label>
+    <label>State
+      <select data-key="st">
+        <option value="form">New story</option>
+        <option value="errors">Validation errors</option>
+        <option value="pending">Sent — pending review</option>
+        <option value="changes">Changes requested, with reason</option>
+        <option value="rejected">Rejected, with reason</option>
+        <option value="published">Published</option>
+        <option value="withdrawn">Withdrawn by the system (while pending)</option>
+        <option value="hidden">Hidden (after approval)</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <div class="narrow">
+    <p class="small"><a data-to="my-school">← My school</a></p>
+    <h1>Submit a success story <i class="n">1</i></h1>
+    <p class="muted">Trường THCS Ví Dụ · Solution group: <strong>1. Pollution-level response scenario</strong> <span class="status done" data-when="grp:verified st:form st:errors st:pending st:changes st:rejected st:published">✓ Implemented (verified)</span></p>
+    <p data-when="mode:on"><span class="label">Live demonstration — Sample</span> <i class="n">9</i></p>
+
+    <!-- Group not verified: not offered -->
+    <div class="state" data-when="grp:notverified st:form st:errors st:pending st:changes st:rejected st:published">
+      <h2>Not available for this group <i class="n">2</i></h2>
+      <p>A success story can be written only for a solution group that is implemented (verified) at your school.</p>
+      <p><a class="btn" data-to="my-school">Back to My school</a></p>
+    </div>
+
+    <div data-when="grp:verified | st:withdrawn | st:hidden">
+      <div class="state" data-when="st:pending">
+        <p><span class="status">Pending review</span> sent 20/11/2026 <i class="n">6</i></p>
+        <p>A moderator will review your story.</p>
+      </div>
+      <div class="state" data-when="st:changes st:rejected">
+        <p data-when="st:changes"><span class="status">Changes requested</span> by Moderator · 22/11/2026 <i class="n">6</i></p>
+        <p data-when="st:rejected"><span class="status">Rejected</span> by Moderator · 22/11/2026 <i class="n">6</i></p>
+        <p class="small muted">Reason</p>
+        <p>[Reason written by the moderator]</p>
+        <p data-when="st:rejected">You can edit and resend it until 22/12/2026. After that it is deleted.</p>
+      </div>
+      <div class="ok" role="status" data-when="st:published">
+        <p><strong>Your story was published on 24/11/2026.</strong> It appears on your school page and in the handbook's "Success stories" list. <i class="n">7</i></p>
+        <p><a class="btn" data-to="success-story-page">View the story</a></p>
+      </div>
+      <div class="state" data-when="st:withdrawn">
+        <p><span class="status">Withdrawn by the system</span> 25/11/2026 <i class="n">8</i></p>
+        <p>The solution group was retired, or is no longer implemented (verified) at your school, while your story was pending. It will not be reviewed.</p>
+      </div>
+      <div class="state" data-when="st:hidden">
+        <p><span class="status">Hidden</span> since 25/11/2026 <i class="n">8</i></p>
+        <p>The solution group was retired, or is no longer implemented (verified) at your school, so your story is no longer shown. Its page shows "This content is no longer available".</p>
+        <p>It is shown again while the group is current and implemented (verified) at your school.</p>
+      </div>
+
+      <div class="err-summary" role="alert" data-when="st:errors">
+        <h2>There is a problem <i class="n">5</i></h2>
+        <ul>
+          <li><a href="#">The title can have up to 120 characters</a></li>
+          <li><a href="#">You can add up to 5 images</a></li>
+          <li><a href="#">Video link 1: enter a link to a video, like https://…</a></li>
+        </ul>
+      </div>
+
+      <!-- Read-only view of a sent story -->
+      <section class="box" data-when="st:pending st:published st:withdrawn st:hidden">
+        <h2>How we wrote our pollution-level response scenario</h2>
+        <p>[Story text]</p>
+        <div class="img" style="height:60px">Images (up to 5)</div>
+      </section>
+
+      <form onsubmit="return false" data-when="st:form st:errors st:changes st:rejected">
+        <label class="field">
+          <span class="lbl">Title <i class="n">3</i></span>
+          <span class="err" data-when="st:errors">The title can have up to 120 characters</span>
+          <input type="text" data-when="st:form">
+          <input type="text" value="How we wrote our pollution-level response scenario, step by step, with teachers, parents and the school nurse over one term" data-when="st:errors">
+          <input type="text" value="How we wrote our pollution-level response scenario" data-when="st:changes st:rejected">
+          <span class="count" data-when="st:form">0 / 120</span>
+          <span class="count" data-when="st:errors">124 / 120</span>
+          <span class="count" data-when="st:changes st:rejected">50 / 120</span>
+        </label>
+
+        <label class="field">
+          <span class="lbl">Story</span>
+          <span class="hint">How your school implemented this group.</span>
+          <textarea data-when="st:form"></textarea>
+          <textarea data-when="st:errors st:changes st:rejected">[Story text]</textarea>
+          <span class="count" data-when="st:form">0 / 5,000</span>
+          <span class="count" data-when="st:errors st:changes st:rejected">1,840 / 5,000</span>
+        </label>
+
+        <div class="field">
+          <span class="lbl">Images (optional, up to 5) <i class="n">4</i></span>
+          <span class="hint">JPEG, PNG or WebP up to 5 MB each. Location data is removed. Describe each image for people who cannot see it.</span>
+          <span class="err" data-when="st:errors">You can add up to 5 images</span>
+          <ul class="imgs" data-when="st:errors st:changes st:rejected">
+            <li><span class="thumb img">img</span><label class="small">Description <input type="text" value="[Image description]"></label><button class="btn" type="button">Remove</button></li>
+            <li><span class="thumb img">img</span><label class="small">Description <input type="text" value="[Image description]"></label><button class="btn" type="button">Remove</button></li>
+          </ul>
+          <button class="btn" type="button">Add images</button>
+        </div>
+
+        <div class="field">
+          <span class="lbl">Video links (optional, up to 2)</span>
+          <span class="hint">Videos are not uploaded: paste a link to a video platform.</span>
+          <span class="err" data-when="st:errors">Video link 1: enter a link to a video, like https://…</span>
+          <ul class="vids">
+            <li><label class="small">Video link 1 <input type="url" data-when="st:form st:changes st:rejected"><input type="url" value="my video" data-when="st:errors"></label></li>
+            <li><label class="small">Video link 2 <input type="url"></label></li>
+          </ul>
+        </div>
+
+        <p class="small muted">Success stories have no star ratings and no comments.</p>
+        <p>
+          <button class="btn primary" type="submit" data-when="st:form st:errors">Send for review</button>
+          <button class="btn primary" type="submit" data-when="st:changes st:rejected">Resend for review</button>
+        </p>
+      </form>
+    </div>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>"Submit a success story" from "My school", on one solution group of the school. It goes to the moderators' queue and is reviewed through the submission workflow. All data is fictional.</td><td><code>FR-HBK-016, FR-HBK-017, FR-NOTIF-035</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Offered only for a group that is <em>implemented (verified)</em> at the school; "My school" does not offer it otherwise. <strong>Approved layout (DEC-188):</strong> if the form's address is opened for another group, it shows this short message.</td><td><code>FR-HBK-017</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Title up to 120 characters and text up to 5,000 characters, counted in characters, with a visible counter. <strong>Approved layout (DEC-188):</strong> the counters.</td><td><code>FR-HBK-016, NFR-047, DEC-164</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Up to 5 images (JPEG, PNG, WebP up to 5 MB; metadata removed) and up to 2 video links; videos are links, not uploads. <strong>Approved layout (DEC-188):</strong> a description field per image, for its alternative text.</td><td><code>FR-HBK-016, NFR-023, NFR-008, NFR-042, DEC-164, DEC-168</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>Too long a text, too many images, a wrong file or link: refused; errors in a summary and next to each field, prefixed "Error:". <strong>Approved layout (DEC-188):</strong> the wording.</td><td><code>FR-HBK-016, NFR-023, NFR-025, NFR-041, NFR-042</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>Pending moderator review; changes requested or rejected with the reason, the reviewer shown as "Moderator"; the same story is edited and resent; a rejected story can be resent only within 30 days, then it is deleted. Notified in the list, and by email for changes requested and rejected.</td><td><code>FR-HBK-016, FR-SUB-024, FR-SUB-026, FR-ADM-043, FR-NOTIF-016, NFR-012, DEC-160, DEC-168</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Approved: shown on the school page and in the handbook's "Success stories" list while the group is current and verified; no stars and no comments.</td><td><code>FR-HBK-018, FR-HBK-021, FR-HBK-022, FR-NOTIF-016</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>The group is retired or stops being verified: a pending story is withdrawn by the system; an approved story is hidden, and its address shows "This content is no longer available". It is shown again while the group is current and verified, as FR-HBK-018 reads.</td><td><code>FR-SUB-002, FR-HBK-018, DEC-165, DEC-187</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Demonstrator mode: success stories exist only during a live demonstration; labelled "Live demonstration — Sample" and deleted at the end.</td><td><code>FR-HBK-019, FR-ADM-033, FR-ADM-034, FR-ADM-036</code></td></tr>
+      <tr><td>—</td><td><strong>Approved layout (DEC-188):</strong> one column, at most 760 px wide on desktop; the group and its verified status stand under the title.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

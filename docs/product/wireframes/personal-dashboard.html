@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal dashboard — wireframe</title>
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  /* Fixed block order (DEC-188): alert, links, air quality, recommendation,
+     scenario, reference statement, notifications, linked school. */
+  .dash { display: flex; flex-direction: column; gap: 12px; }
+  .d-alert { order: 0; } .d-links { order: 10; } .d-aq { order: 20; } .d-rec { order: 30; }
+  .d-scen { order: 40; } .d-ref { order: 45; } .d-notif { order: 50; } .d-school { order: 60; }
+  .d-alert { border: 2px solid var(--ink); background: var(--fill); padding: 10px 12px; }
+  .d-alert.top { border-width: 4px; }
+  .d-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .groups { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; font-size: 13px; }
+  .groups li { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--soft); padding-top: 4px; }
+  .notifs { list-style: none; padding: 0; margin: 0; }
+  .notifs li { border-top: 1px solid var(--soft); padding: 8px 0; font-size: 13px; }
+  .notifs li.unread { font-weight: 600; }
+  .notifs .when { font-weight: normal; color: var(--muted); font-size: 12px; }
+  .notif-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; }
+  @container dev (min-width: 768px) {
+    .dash { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+    .d-alert, .d-links, .d-notif, .d-ref { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wf-bar">
+  <h1>Personal dashboard</h1>
+  <a href="index.html">All screens</a>
+  <div class="wf-controls">
+    <label>Viewer
+      <select data-key="role">
+        <option value="user" data-shell="user">General user</option>
+        <option value="rep" data-shell="rep">School representative</option>
+        <option value="staff" data-shell="staff">Staff</option>
+      </select></label>
+    <label>Linked school
+      <select data-key="link">
+        <option value="yes">Linked school</option>
+        <option value="changed">Just changed to another school</option>
+        <option value="none">No linked school</option>
+        <option value="deact">Linked school deactivated</option>
+        <option value="noloc">Linked school has no location</option>
+      </select></label>
+    <label>Air quality
+      <select data-key="aq">
+        <option value="low">3rd level (no alert)</option>
+        <option value="a4">4th level, ≥ 151 (alert)</option>
+        <option value="a6">6th level, ≥ 301 (alert)</option>
+        <option value="far">Station more than 10 km away</option>
+        <option value="stale">Out of date (older than 2 h)</option>
+        <option value="nodata">No recent data</option>
+      </select></label>
+    <label>Group 1 at the linked school
+      <select data-key="g1">
+        <option value="yes">Implemented (verified)</option>
+        <option value="no">Not verified</option>
+      </select></label>
+    <label>Notifications
+      <select data-key="notif">
+        <option value="unread">Some unread</option>
+        <option value="read">All read</option>
+        <option value="none">None</option>
+      </select></label>
+  </div>
+</div>
+
+<div class="wf-frames"></div>
+
+<template id="screen">
+  <h1>Dashboard</h1>
+  <p data-when="mode:on"><span class="label">Test account</span> <i class="n">12</i></p>
+
+  <div class="dash">
+    <!-- Alert banner (linked school only, at 151 or 301) -->
+    <section class="d-alert" data-when="link:yes aq:a4 | link:changed aq:a4" role="status">
+      <p><strong>⚠ Air quality alert near Trường Tiểu học Ví Dụ: Unhealthy (4th of 6 levels)</strong> <i class="n">1</i></p>
+      <p>[Station name] · 2.4 km from the school · 162 US AQI — AQICN · measured 14:00, 28 Nov 2026 (Hanoi time)</p>
+      <p class="small">"Some members of the general public may experience health effects; members of sensitive groups may experience more serious health effects." — US EPA</p>
+    </section>
+    <section class="d-alert top" data-when="link:yes aq:a6 | link:changed aq:a6" role="status">
+      <p><strong>⚠⚠ Air quality alert near Trường Tiểu học Ví Dụ: Hazardous (6th of 6 levels)</strong></p>
+      <p>[Station name] · 2.4 km from the school · 312 US AQI — AQICN · measured 14:00, 28 Nov 2026 (Hanoi time)</p>
+      <p class="small">"Health warning of emergency conditions: everyone is more likely to be affected." — US EPA</p>
+    </section>
+
+    <!-- Links by role -->
+    <nav class="d-links" aria-label="Your areas">
+      <a class="btn" data-to="my-reports">My reports</a>
+      <a class="btn" data-to="my-school" data-when="role:rep">My school</a>
+      <a class="btn" data-to="staff-area" data-when="role:staff">Staff area</a>
+      <i class="n">2</i>
+    </nav>
+
+    <!-- Linked school -->
+    <section class="d-school box">
+      <h2>Your linked school <i class="n">3</i></h2>
+      <p class="warn" data-when="link:changed">Your linked school is now <strong>Trường Tiểu học Ví Dụ</strong>.</p>
+      <div data-when="link:yes link:changed">
+        <h3><a data-to="school-page">Trường Tiểu học Ví Dụ</a></h3>
+        <p data-when="mode:on"><span class="label">Public information only — this school does not report on the platform</span></p>
+        <p data-when="mode:off"><strong>3 of 6 groups verified (50 %)</strong></p>
+        <p data-when="mode:on"><strong>No verified group yet</strong></p>
+        <ul class="groups" data-when="mode:off">
+          <li><span>1. Pollution-level response scenario</span><span data-when="g1:yes">✓ Implemented (verified)</span><span data-when="g1:no">○ Not yet implemented</span></li>
+          <li><span>2. Adapted facilities</span><span>✓ Implemented (verified)</span></li>
+          <li><span>3. Air-quality monitoring</span><span>✓ Implemented (verified)</span></li>
+          <li><span>4. Periodic respiratory check-ups</span><span data-when="g1:yes">○ Not yet implemented</span><span data-when="g1:no">✓ Implemented (verified)</span></li>
+          <li><span>5. Mask-use guidance</span><span>– Not reported</span></li>
+          <li><span>6. ENT-hygiene guidance</span><span>– Not reported</span></li>
+        </ul>
+        <ul class="groups" data-when="mode:on">
+          <li><span>1–6. All solution groups</span><span>– Not reported</span></li>
+        </ul>
+        <p class="small"><a data-to="school-map">Change linked school</a> · <a href="#">Remove link</a></p>
+      </div>
+      <div data-when="link:none link:deact link:noloc">
+        <p class="small muted" data-when="link:deact">Trường Tiểu học Ví Dụ is no longer on the platform, so you have no linked school. Alert emails were switched off. <i class="n">4</i></p>
+        <p class="small muted" data-when="link:noloc">Trường Tiểu học Ví Dụ has no location yet, so no nearest station can be shown and no alert can be sent. It counts as no linked school.</p>
+        <p>Link a school to follow its progress and the air quality near it, and to receive alerts.</p>
+        <p><a class="btn primary" data-to="school-map">Find a school on the map</a></p>
+      </div>
+    </section>
+
+    <!-- Air quality -->
+    <section class="d-aq box">
+      <h2 data-when="link:yes link:changed">Air quality near Trường Tiểu học Ví Dụ <i class="n">5</i></h2>
+      <h2 data-when="link:none link:deact link:noloc">Air quality in Hanoi</h2>
+
+      <p class="small" data-when="link:yes link:changed">Nearest monitoring station: <strong>[Station name]</strong> · [station type] · <span data-when="aq:far">12.8 km</span><span data-when="aq:low aq:a4 aq:a6 aq:stale aq:nodata">2.4 km</span></p>
+      <p class="small" data-when="link:none link:deact link:noloc aq:low aq:far aq:a4 aq:a6">Highest up-to-date reading: <strong>[Station name]</strong> · [station type]</p>
+      <p class="warn" data-when="aq:far link:yes | aq:far link:changed">This station is more than 10 km away and may not reflect conditions at the school.</p>
+
+      <div data-when="aq:low aq:far">
+        <p><span class="value">128</span> US AQI — AQICN</p>
+        <p><strong>Unhealthy for Sensitive Groups</strong> <span class="small muted">(3rd of 6 levels)</span> <span class="label">[level colour]</span></p>
+        <p class="small">Measured 14:00, 28 Nov 2026 (Hanoi time) · [averaging period, when known]</p>
+        <p class="small">"Members of sensitive groups may experience health effects. The general public is less likely to be affected." — US EPA</p>
+      </div>
+      <div data-when="aq:a4">
+        <p><span class="value">162</span> US AQI — AQICN</p>
+        <p><strong>Unhealthy</strong> <span class="small muted">(4th of 6 levels)</span> <span class="label">[level colour]</span></p>
+        <p class="small">Measured 14:00, 28 Nov 2026 (Hanoi time) · [averaging period, when known]</p>
+        <p class="small">"Some members of the general public may experience health effects; members of sensitive groups may experience more serious health effects." — US EPA</p>
+      </div>
+      <div data-when="aq:a6">
+        <p><span class="value">312</span> US AQI — AQICN</p>
+        <p><strong>Hazardous</strong> <span class="small muted">(6th of 6 levels)</span> <span class="label">[level colour]</span></p>
+        <p class="small">Measured 14:00, 28 Nov 2026 (Hanoi time) · [averaging period, when known]</p>
+        <p class="small">"Health warning of emergency conditions: everyone is more likely to be affected." — US EPA</p>
+      </div>
+      <div class="stale" data-when="aq:stale link:yes link:changed">
+        <p><strong>No recent data</strong></p>
+        <p><span class="value">128</span> US AQI — AQICN</p>
+        <p class="small">Out of date — measured 09:00, 28 Nov 2026 (Hanoi time)</p>
+      </div>
+      <p data-when="aq:nodata | aq:stale link:none link:deact link:noloc"><strong>No recent data</strong></p>
+      <p class="small muted"><span data-when="link:yes link:changed">Measured at the station, not at the school. </span>Data: World Air Quality Index project (aqicn.org) and [originating agency].</p>
+    </section>
+
+    <!-- General response scenario -->
+    <section class="d-scen box" data-when="aq:low aq:far aq:a4 aq:a6">
+      <h2>Response scenario <i class="n">6</i></h2>
+      <div>
+        <p><span class="label">Draft — not yet reviewed by experts</span></p>
+        <p class="small"><strong>For this level:</strong>
+          <span data-when="aq:low aq:far">Unhealthy for Sensitive Groups (3rd of 6)</span><span data-when="aq:a4">Unhealthy (4th of 6)</span><span data-when="aq:a6">Hazardous (6th of 6)</span></p>
+        <p>[General response scenario for the level in the same position, written by editors from CV 5095/SGDĐT and the Ministry of Health advice]</p>
+        <p class="small muted">Based on the US AQI level; Hanoi's thresholds apply to VN_AQI.</p>
+      </div>
+      <p class="small" data-when="link:yes g1:yes mode:off | link:changed g1:yes mode:off"><a data-to="school-page">Trường Tiểu học Ví Dụ's own response scenario →</a> <i class="n">7</i></p>
+    </section>
+
+    <!-- Daily recommendation -->
+    <section class="d-rec box" data-when="aq:low aq:far aq:a4 aq:a6">
+      <h2>Today's recommendation <i class="n">8</i></h2>
+      <div>
+        <p><span class="label" data-when="mode:on">Sample</span></p>
+        <p>[Short text selected by rules from the current level<span data-when="link:yes link:changed"> and, when approved, the school situation</span><span data-when="link:none link:deact link:noloc"> of the city headline station</span>]</p>
+      </div>
+    </section>
+
+    <p class="d-ref small muted" data-when="aq:low aq:far aq:a4 aq:a6">Scenarios and recommendations are for reference: they do not replace school rules, school staff may adapt them, and they are not an official notice. <i class="n">9</i></p>
+
+    <!-- Notifications -->
+    <section class="d-notif box">
+      <div class="notif-head">
+        <h2>Notifications <span data-when="notif:unread">(3 unread)</span> <i class="n">10</i></h2>
+        <button class="btn" type="button" data-when="notif:unread">Mark all as read</button>
+      </div>
+      <p class="muted" data-when="notif:none">You have no notifications.</p>
+      <ul class="notifs" data-when="notif:unread notif:read">
+        <li data-when="link:yes aq:a4 notif:unread | link:changed aq:a4 notif:unread | link:yes aq:a6 notif:unread | link:changed aq:a6 notif:unread" class="unread">● <a data-to="personal-dashboard">Air quality alert near Trường Tiểu học Ví Dụ: <span data-when="aq:a4">Unhealthy (4th of 6 levels)</span><span data-when="aq:a6">Hazardous (6th of 6 levels)</span></a> <span class="when">· today 14:05</span></li>
+        <li data-when="role:rep notif:unread" class="unread">● <a data-to="my-school">Help request received from Trường THCS Ví Dụ</a> <span class="when">· 27 Nov 2026</span></li>
+        <li data-when="role:rep notif:read">○ <a data-to="my-school">Help request received from Trường THCS Ví Dụ</a> <span class="when">· 27 Nov 2026</span></li>
+        <li data-when="role:rep">○ <a data-to="my-school">Group 2 update: changes requested by Moderator</a> <span class="when">· 25 Nov 2026</span></li>
+        <li data-when="notif:unread" class="unread">● <a data-to="my-reports">New private reply to your report "[title]"</a> <span class="when">· 22 Nov 2026</span></li>
+        <li data-when="notif:read">○ <a data-to="my-reports">New private reply to your report "[title]"</a> <span class="when">· 22 Nov 2026</span></li>
+        <li data-when="notif:unread" class="unread">● An operator offers to connect you with another user about the report "<a data-to="feedback-report-page">[title]</a>". <span class="when">· 20 Nov 2026</span><br>
+          <button class="btn" type="button">Agree</button> <button class="btn" type="button">Decline</button> <i class="n">11</i></li>
+        <li data-when="role:staff">○ <a data-to="work-queue">New item in the moderators' queue</a> <span class="when">· 19 Nov 2026</span></li>
+        <li>○ <a data-to="feedback-report-page">Your report "[title]" was published</a> <span class="when">· 19 Nov 2026</span></li>
+      </ul>
+      <p class="small muted">● unread · ○ read. Items are kept for 12 months.</p>
+    </section>
+  </div>
+</template>
+
+<section class="wf-notes">
+  <h2>Notes</h2>
+  <table>
+    <thead><tr><th>#</th><th>What it shows</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td><i class="n">1</i></td><td>Alert banner when the linked school's nearest station reaches the 4th level (≥ 151) or the 6th level (≥ 301) of its index: station, distance, index, value, level, time and health text. Checked at each hourly update; follows the current level at any hour; disappears below the threshold; none on out-of-date data; one alert per crossing also added to the list. No linked school: no alert. The 6th-level banner has a heavier frame and a double symbol, so colour is not the only signal.</td><td><code>FR-DASH-016, FR-DASH-018, FR-DASH-019, FR-NOTIF-032, FR-DASH-006, NFR-042</code></td></tr>
+      <tr><td><i class="n">2</i></td><td>Landing page after sign-in, with links by role: "My reports" for everyone, "My school" for a representative, "Staff area" for staff.</td><td><code>FR-DASH-001, FR-DASH-002, FR-HOME-002</code></td></tr>
+      <tr><td><i class="n">3</i></td><td>Linked school: name (link to its page), group statuses (text and symbol) and completion score, verified information only; change it (from the map, then "Link this school" on the school page) or remove it. After a change, a line says which school is now linked.</td><td><code>FR-DASH-004, FR-DASH-007, FR-ACC-010, FR-MAP-026, DEC-184 (2), NFR-042</code></td></tr>
+      <tr><td><i class="n">4</i></td><td>Without a linked school: an invitation to link one from the map; no alerts. A deactivated school, or one with no location, is shown as no linked school with a short note (<strong>wording approved, DEC-188</strong>); when the school is deactivated the alert email is switched off.</td><td><code>FR-DASH-006, FR-SCH-011, DEC-184 (2), DEC-187, DEC-183 (5)</code></td></tr>
+      <tr><td><i class="n">5</i></td><td>With a linked school: nearest station (name, type, distance) and its latest hourly value with source, index, level, time and health text; warning beyond 10 km; out of date greyed without level or health text; "No recent data". Never presented as measured at the school. Without a linked school: the city headline station.</td><td><code>FR-DASH-005, FR-DASH-006, FR-AQ-014, FR-AQ-015, FR-AQ-017, FR-AQ-019, FR-AQ-020, FR-AQ-021, FR-AQ-026, FR-AQ-012</code></td></tr>
+      <tr><td><i class="n">6</i></td><td>General response scenario for the current level, written by editors, labelled "Draft — not yet reviewed by experts"; for a US AQI value, the level in the same position with the note "Based on the US AQI level; Hanoi's thresholds apply to VN_AQI".</td><td><code>FR-DASH-008, FR-DASH-010, FR-DASH-014</code></td></tr>
+      <tr><td><i class="n">7</i></td><td>Link to the school's own published scenario when group 1 is <em>implemented (verified)</em> at the linked school (it opens the school page, where the approved note and attachments are). In demonstrator mode no group is verified, so the link never shows.</td><td><code>FR-DASH-009, FR-SCH-023</code></td></tr>
+      <tr><td><i class="n">8</i></td><td>Daily recommendation: a short text chosen by fixed rules from the current level and, when approved, the linked school's situation; without a linked school, from the level of the city headline station; computed on display; never reveals a school-situation item. Labelled "Sample" in demonstrator mode. When the value is out of date or missing, the recommendation, the scenario and the reference statement are hidden and the air-quality block says "No recent data" (an out-of-date value stays greyed with its time).</td><td><code>FR-DASH-011, FR-DASH-006, FR-DASH-012, FR-DASH-013, NFR-013, FR-AQ-020, FR-AQ-021, DEC-188</code></td></tr>
+      <tr><td><i class="n">9</i></td><td>Statement that scenarios and recommendations are for reference, do not replace school rules, may be adapted by staff and are not an official notice. Placed after the later of the two blocks.</td><td><code>FR-DASH-015</code></td></tr>
+      <tr><td><i class="n">10</i></td><td>Notification list with read / unread state (text marks ● / ○ and weight, not colour alone), unread count and "mark all as read"; opening an item marks it read and opens its page. Items: alerts, replies to "My reports", connection requests, report outcomes, help-request events and, for representatives, review outcomes (reviewer shown as "Moderator" or "Editor"); staff queue events for staff. Empty state (<strong>wording approved, DEC-188</strong>). Items older than 12 months are deleted.</td><td><code>FR-DASH-020, FR-NOTIF-001, FR-NOTIF-002, FR-NOTIF-045, FR-ADM-043, NFR-012, DEC-183 (4), DEC-183 (5), NFR-042</code></td></tr>
+      <tr><td><i class="n">11</i></td><td>A connection request is answered with Agree or Decline in the notification itself, without any contact detail.</td><td><code>FR-NOTIF-051, FR-NOTIF-029</code></td></tr>
+      <tr><td>—</td><td>No per-user health or sensitivity setting; no forecast, history chart or "My Contributions" style blocks.</td><td><code>FR-DASH-021, FR-DASH-022, FR-DASH-023</code></td></tr>
+      <tr><td><i class="n">12</i></td><td>Demonstrator mode (partner reviewer): a labelled test general user linked to a real school, shown as "Public information only" with every group "not reported"; real air quality and health text; the general scenario; the recommendation labelled "Sample"; an alert only when real data reaches a threshold, never a sample value. School-situation-based recommendations appear only in a live demonstration. <strong>Approved layout (DEC-188):</strong> the "Test account" label under the title.</td><td><code>FR-DASH-024, DEC-186, FR-ACC-036, FR-ADM-037, FR-MAP-005, FR-SCH-023, FR-AQ-021, FR-ADM-039</code></td></tr>
+      <tr><td>—</td><td><strong>Block order</strong> (open question 17, decided): alert → role links → air quality → today's recommendation → response scenario → reference statement → notifications → linked school.</td><td><code>FR-DASH-003, DEC-188</code></td></tr>
+      <tr><td>—</td><td><strong>Layout proposal:</strong> one column on phones; from 768 px two columns, with the alert, links, reference statement and notifications across the full width.</td><td><code>NFR-043</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

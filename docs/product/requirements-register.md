@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.6 | Product owner | 2026-11-28 |
+| Approved | 2.7 | Product owner | 2026-11-28 |
+
+**Changes in 2.7** (`DEC-188`, wireframes batch 2): FR-DASH-003 new block order; FR-SCH-016 monitoring method allows several choices.
 
 **Changes in 2.6** (`DEC-187`, wireframes batch 1): FR-HOME-004 shows "Join" to visitors only; FR-HOME-005 new section order; FR-MAP-006 colour bands; FR-MAP-016 raised to Must.
 
@@ -227,7 +229,7 @@ product owner on 2026-11-24** (FR-SCH-012 is agreed but `Deferred`).
 
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
-| FR-SCH-016 | Each school shall have a school situation with six items: number of classrooms with an air purifier (number); air-quality monitoring method (multiple choice: on-site, online, none); indoor exercise facilities (yes / no); written air-quality policy (yes / no); number of pupils sensitive to air pollution (aggregate number); difficulties and support needs (long text). | Must | Agreed | BR-003, BR-006 | `D3:L0056–L0063`; `DEC-024` | *Amended by `DEC-165`.* |
+| FR-SCH-016 | Each school shall have a school situation with six items: number of classrooms with an air purifier (number); air-quality monitoring method (one or both of on-site and online, or none); indoor exercise facilities (yes / no); written air-quality policy (yes / no); number of pupils sensitive to air pollution (aggregate number); difficulties and support needs (long text). | Must | Agreed | BR-003, BR-006 | `D3:L0056–L0063`; `DEC-024` | *Amended by `DEC-165`.* *Monitoring method clarified by `DEC-188`.* |
 | FR-SCH-017 | A school representative shall complete the school situation before sending the school's first progress submission. | Must | Agreed | BR-003 | `D2:L0023`, `D3:L0056`; `DEC-024` | — |
 | FR-SCH-018 | Each change to the school situation, including its first completion, shall be sent as a *school-situation change* holding all six items, separate from any submission, and reviewed by a moderator before it is used. | Must | Agreed | BR-003 | `D3:L0072`; `DEC-024` | Review workflow → area `SUB`. *Amended by `DEC-157`, `DEC-165`.* |
 | FR-SCH-019 | The school situation shall be visible only to moderators, operators and the school's own representatives; it is used for daily recommendations and is never public. *(Amended by `DEC-033`: no longer an input to the completion score.)* | Must | Agreed | BR-006 | `D3:L0064–L0067`; `DEC-024`, `DEC-008` | *Amended by `DEC-139`.* |
@@ -867,7 +869,7 @@ product owner on 2026-11-25.**
 |---|---|---|---|---|---|---|
 | FR-DASH-001 | Every signed-in user shall have a personal dashboard, where they land after signing in. | Must | Agreed | BR-006 | `D1:L0134`; `DEC-052` | People under 16 have no account (`DEC-013`). |
 | FR-DASH-002 | The dashboard shall link to "My reports", and to "My school" and staff tools according to the person's roles. | Must | Agreed | — | `D1:L0027`; `DEC-052`; FR-FBK-024, FR-MAP-027 | — |
-| FR-DASH-003 | Dashboard blocks shall appear in this order: linked school, air quality with health text, response scenario, daily recommendation, notifications. | Should | Agreed | BR-006 | `D1:L0135–L0137`; New — proposed by Claude | — |
+| FR-DASH-003 | Dashboard blocks shall appear in this order: alert banner when shown, links by role, air quality with health text, daily recommendation, response scenario, notifications, linked school. | Should | Agreed | BR-006 | `D1:L0135–L0137`; New — proposed by Claude | — *Order amended by `DEC-188` (wireframes).* |
 
 ### 9.2 Linked school and air quality
 
