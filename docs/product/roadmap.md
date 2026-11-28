@@ -277,7 +277,7 @@ Milestone: The empty shell with the shared layout (band, header, footer) runs on
 | Flows | — |
 | ADRs | 0002, 0003, 0004 |
 | Register Must rows (1) | NFR-039 |
-| Status | In progress: built and checked locally; CI on GitHub pending |
+| Status | Checks met (2026-11-28): CI green on PR #59; probe PRs #60 to #62 failed as expected (module boundary, API drift, fake secret) and were closed; awaiting the product owner's review and merge |
 
 **Builds.** New layout on the rewrite branch: `backend/`, `frontend/`, `docs/`, `.github/`; the discarded `apps/`, `packages/`, pnpm and Turborepo files are not carried over (they stay in the git history). Spring Boot backend with one top-level package per area (`accounts`, `schools`, `submissions`, `airquality`, `handbook`, `feedback`, `dashboard`, `help`, `notifications`, `staff`, `shared`). Angular frontend with lazy-loaded routes. Multi-stage Docker image: the Angular build is served by Spring Boot; any path that is not `/api/**` or a static file returns `index.html`; hashed assets are cached long, `index.html` is not cached. Flyway with an empty baseline; Hibernate never creates tables. Testcontainers PostgreSQL in tests. OpenAPI generated from the code and committed as `backend/openapi.json`; the TypeScript client is generated during the frontend build. GitHub Actions on every pull request: backend tests, frontend tests, OpenAPI drift check, architecture test of module boundaries, secret scan. A local mail catcher for development.
 
