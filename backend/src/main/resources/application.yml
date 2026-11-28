@@ -14,9 +14,14 @@ spring:
   web:
     resources:
       add-mappings: false  # static files are served by SpaWebConfig
+  mvc:
+    problemdetails:
+      enabled: true        # one error format for the API (RFC 9457)
 
 server:
+  port: ${PORT:8080}
   shutdown: graceful
+  forward-headers-strategy: native   # HTTPS ends at the host's proxy (ADR 0007)
 
 management:
   endpoints:
@@ -33,3 +38,5 @@ springdoc:
 
 airconnect:
   version: '@project.version@'
+  # Demonstrator mode (FR-ACC-038): one switch, read only through DemonstratorMode.
+  demonstrator-mode: ${AIRCONNECT_DEMONSTRATOR_MODE:true}
