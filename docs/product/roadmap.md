@@ -301,13 +301,15 @@ Milestone: The empty shell with the shared layout (band, header, footer) runs on
 | Flows | — |
 | ADRs | 0002, 0003, 0004, 0007 |
 | Register Must rows (3) | NFR-002, NFR-009, NFR-025 |
-| Status | Not started |
+| Status | In progress: security headers and demonstrator mode built (PR #63); staging postponed until the hosting decision (owner, 2026-12-05) |
 
 **Builds.** Railway project on the Hobby plan with the `staging` environment: one backend service and one PostgreSQL service with its volume, region Singapore; per-pull-request environments switched off; deployment from GitHub Actions after CI passes; secrets as Railway environment variables; HTTPS on Railway's subdomain. Security headers: content security policy (own origin plus the map-tile host), HSTS, frame protection, `X-Content-Type-Options: nosniff`. Server-side input validation and one error format. Demonstrator mode as one configuration value read through one shared component (ADR 0002). While the mode is on: `X-Robots-Tag: noindex` on every response and the demonstrator label in the Open Graph tags of `index.html`. A public health endpoint (used by the uptime check in R-41). Fonts, icons and images are served by the platform; no third-party script.
 
 **Set-up checks.** Singapore region available on a Hobby account (ADR 0007, not verified). Before the first migration: `SELECT collname FROM pg_collation WHERE collname = 'vi-x-icu';` — if missing, use the Java sort-key fallback of ADR 0004 and record it. How long Railway keeps service logs: server logs must be deleted after 30 days (NFR-012, ADR 0007, not verified); record the result and the action if longer. Spending alert at 16 USD and hard limit at 20 USD a month (ADR 0007). Per-pull-request environments off (NFR-036).
 
 **Notes.** The demonstrator-mode switch is built here; FR-ACC-038 (the complete set of demonstrator mechanisms) is closed in R-37. NFR-009 and NFR-025 are cross-cutting (§2.3).
+
+**Set-up record (2026-12-05).** Security headers through Spring Security plus a per-request CSP nonce; demonstrator mode read through `DemonstratorMode`; errors as Problem Details; HTML sent with `charset=UTF-8`. Checked locally: the same image sends `X-Robots-Tag` and the preview label with the mode on and neither with it off; the page renders under the content security policy in Chrome. The Railway staging (Terraform, deployment workflow) prepared on 2026-11-28 was removed on 2026-12-05: the product owner moves hosting to Google Cloud Platform and will decide it in a new ADR before P1; the staging part of this package is done then.
 
 **Done when.** The staging URL answers over HTTPS with the security headers; with demonstrator mode on it sends `X-Robots-Tag: noindex` and the label in the Open Graph tags, with the mode off it does not, without a rebuild (ADR 0003 confirmation). The ICU query result, the region, the log retention and the spending alert and limit are recorded for the go-live checklist (§5.2).
 
