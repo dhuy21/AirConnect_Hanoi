@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.2 (batch 1 approved) | Product owner | 2026-12-05 |
+| Draft | 0.4 (batches 1 and 2 approved) | Product owner | 2026-12-05 |
 
 This document turns the logical [domain model](../product/domain-model.md) (v2.2)
 into the tables of the PostgreSQL 18 database (ADR 0004). It is item **D-1** of
@@ -16,7 +16,7 @@ time:
 | Batch | Content | Needed by | State |
 |---|---|---|---|
 | **1** | Conventions; accounts, roles, sign-in tokens, email settings, consent | P1 | **Approved** (2026-12-05) |
-| 2 | Schools, wards / communes, representatives and invitations, school situation | P1 (invitations), P2 | To write |
+| **2** | Schools, wards / communes, representatives and invitations, school-record proposals, school situation | P1 (invitations), P2 | **Approved** (2026-12-05) |
 | 3 | Notifications, email outbox and send log, blocked addresses; work queue, audit log, job runs, demonstration sessions | P1 | To write |
 | 4 | Air quality: sources, stations, readings, pollution levels | P2 | To write |
 | 5 | Solution groups, submissions, group updates, difficulty reports, reviews, uploaded files | P3 | To write |
@@ -208,3 +208,189 @@ Approved by the product owner on 2026-12-05.
 | P-3 | **One unsubscribe link per account and email group**, reusable until the account is deleted. | FR-NOTIF-005 switches off "the group of the email it came in"; the link must know the group. |
 | P-4 | Keys are **UUID v7** (C-2) and the account `id` is the internal identifier. | No extra identifier column; nothing guessable in URLs. |
 | P-5 | Email uniqueness **ignores letter case** (C-7). | One account per person (FR-ACC-007). |
+
+---
+
+## 4. Batch 2 — Schools, representatives, school situation
+
+Domain-model entities: E07 School, E08 Ward / commune, E03 School
+representative assignment, E04 Representative invitation, E09 School-record
+proposal, E10 School situation, E11 School-situation change.
+
+```mermaid
+erDiagram
+  ward_commune ||--o{ school : "located in"
+  school ||--o{ school_representative_assignment : "0..1 current"
+  account |o--o{ school_representative_assignment : "0..1 current"
+  school ||--o{ representative_invitation : "0..1 pending"
+  representative_invitation |o--o| school_representative_assignment : "accepted as"
+  school ||--o{ school_record_proposal : "0..1 open"
+  school ||--o| school_situation : "current"
+  school ||--o{ school_situation_change : "0..1 open"
+  school_situation_change |o--o| school_situation : "approved as"
+  account }o--o| school : "linked school"
+```
+
+### 4.1 Columns shared by reviewable items (SG-4, convention C-10)
+
+`school_record_proposal`, `school_situation_change` and, in later batches,
+group updates, success stories, help offers and representatives' articles carry
+these columns:
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `review_state` | text | no | `pending` · `approved` · `changes_requested` · `rejected` · `withdrawn` | `DEC-029`, `DEC-157` |
+| `sent_at` | timestamptz | no | Latest sending or resending | FR-SUB-011 |
+| `withdrawal_cause` | text | yes | `by_representative` · `group_retired` · `group_no_longer_verified` · `record_edited_directly`; required exactly when withdrawn | `DEC-165` |
+| `withdrawn_at` | timestamptz | yes | Required exactly when withdrawn; starts the 30-day deletion | `DEC-160` |
+| `submitting_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL`; never shown | `DEC-159` |
+| `school_id` | uuid | no | Foreign key to `school` | FR-ACC-028 |
+
+The decisions themselves (who, when, outcome, reason) are rows of the `review`
+table, in batch 5.
+
+### 4.2 `ward_commune` (E08)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `name` | text | no | Vietnamese form, `COLLATE "vi-x-icu"`, unique, ≤ 100 | FR-SCH-005, NFR-048 |
+| `name_search` | text | no | C-11 | NFR-048 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+The 126 wards and communes in force since 2025-07-01 are loaded by a migration
+from an official public list, with its source (P-11). Nobody edits the list
+(FR-ADM-031).
+
+### 4.3 `school` (E07)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `official_name` | text | no | ≤ 200 (P-6), `COLLATE "vi-x-icu"` | FR-SCH-001, FR-SCH-005 |
+| `official_name_search` | text | no | C-11 | FR-MAP-013 |
+| `full_address` | text | no | ≤ 300 (P-6) | FR-SCH-001 |
+| `full_address_search` | text | no | C-11 | FR-MAP-013 |
+| `ward_commune_id` | uuid | no | Foreign key to `ward_commune` | FR-SCH-004 |
+| `level` | text | no | `primary` · `lower_secondary` · `upper_secondary` | FR-SCH-002 |
+| `ownership` | text | no | `public` · `private` · `international` | FR-SCH-003 |
+| `latitude`, `longitude` | numeric(9,6) | yes | Both or neither; inside Hanoi's bounding box (P-7) | FR-SCH-001, FR-SCH-015 |
+| `general_email` | text | yes | ≤ 254; the school's own address | FR-SCH-022 |
+| `phone` | text | yes | ≤ 30 (P-6) | FR-SCH-022 |
+| `school_code` | text | yes | ≤ 20 (P-6); unique when present | FR-SCH-006 |
+| `source_note` | text | no | ≤ 500 (P-6) | FR-SCH-027 |
+| `is_active` | boolean | no | `true` | FR-SCH-011 |
+| `participating_since` | timestamptz | yes | Set at the first accepted invitation; never cleared | FR-SCH-009 |
+| `nearest_station_id` | uuid | yes | Foreign key to `monitoring_station` (batch 4), `ON DELETE SET NULL` | FR-AQ-014, FR-AQ-016 |
+| `nearest_station_km` | numeric(6,2) | yes | Both or neither with `nearest_station_id` | FR-AQ-015 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Constraints and indexes:
+- `UNIQUE (school_code) WHERE school_code IS NOT NULL`
+- `UNIQUE (lower(official_name), ward_commune_id, level) WHERE school_code IS NULL` — the duplicate rule of `DEC-158`, enforced by the database (P-8).
+- `CHECK ((latitude IS NULL) = (longitude IS NULL))`, the Hanoi box of P-7, and the same pairing for the nearest station.
+- Indexes on `ward_commune_id`, `official_name_search`, and `(is_active, participating_since)` for the map.
+
+No personal column: the contacts are the school's own (FR-SCH-022). Not
+session-tagged, never sample (`DEC-025`). The foreign key
+`account.linked_school_id → school` (batch 1) is added here (C-13).
+
+### 4.4 `school_representative_assignment` (E03)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL` | FR-ACC-022, `DEC-159` |
+| `school_id` | uuid | no | Foreign key to `school` | FR-ACC-022 |
+| `origin` | text | no | `invitation` · `demonstration_session` | FR-ADM-035 |
+| `invitation_id` | uuid | yes | Foreign key to `representative_invitation`; required exactly when origin is `invitation` | FR-ACC-022 |
+| `started_at` | timestamptz | no | | FR-ACC-022 |
+| `ended_at` | timestamptz | yes | | FR-ACC-026 |
+| `end_cause` | text | yes | `removed_by_administrator` · `account_deleted`; required exactly when ended | FR-ACC-026, FR-ACC-031 |
+| `demonstration_session_id` | uuid | yes | SG-1; required exactly when origin is `demonstration_session` | FR-ADM-035 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Indexes enforcing one current representative (FR-ACC-025):
+- `UNIQUE (school_id) WHERE ended_at IS NULL`
+- `UNIQUE (account_id) WHERE ended_at IS NULL AND account_id IS NOT NULL`
+
+When an account is deleted, the backend ends its current assignment (cause
+`account_deleted`) before the row goes; the database then clears `account_id`.
+Personal column: `account_id`.
+
+### 4.5 `representative_invitation` (E04)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `school_id` | uuid | no | Foreign key to `school` | FR-ACC-021 |
+| `invited_email` | text | no | ≤ 254 | FR-ACC-021 |
+| `inviting_admin_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL` | FR-NOTIF-013 |
+| `confirmation_method` | text | no | `phone_call` · `school_email` · `official_letter` · `in_person` · `other` | FR-ACC-024, FR-ADM-026 |
+| `confirmation_date` | date | no | | FR-ADM-026 |
+| `confirmation_note` | text | yes | ≤ 1,000; required when the method is `other` | FR-ADM-026, `DEC-181` |
+| `state` | text | no | `pending` · `accepted` · `expired` · `revoked` | FR-ADM-025, `DEC-165` |
+| `token_hash` | text | yes | SHA-256 of the link; unique; replaced on resend, cleared once no longer pending (P-10) | NFR-020 |
+| `sent_at` | timestamptz | no | Latest (re)send; valid 14 days | NFR-020 |
+| `accepted_at` | timestamptz | yes | Required exactly when accepted | FR-ACC-022 |
+| `accepting_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL` | FR-ACC-022 |
+| `revocation_cause` | text | yes | `by_administrator` · `school_deactivated`; required exactly when revoked | FR-ADM-025 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Indexes: `UNIQUE (school_id) WHERE state = 'pending'` (one pending invitation
+per school), `UNIQUE (token_hash)`, and `(inviting_admin_id, created_at)` for
+the limit of 20 invitations a day (NFR-021). Personal columns: `invited_email`,
+`inviting_admin_id`, `accepting_account_id`.
+
+### 4.6 `school_record_proposal` (E09)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| SG-4 columns | | | §4.1 | FR-SUB-028 |
+| `proposed_official_name`, `proposed_full_address`, `proposed_ward_commune_id`, `proposed_level`, `proposed_ownership`, `proposed_latitude`, `proposed_longitude`, `proposed_general_email`, `proposed_phone` | as on `school` | yes | At least one is set; same rules as on `school` | FR-SCH-013, FR-SCH-015 |
+| `demonstration_session_id` | uuid | yes | SG-1 | FR-ADM-033 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Index: `UNIQUE (school_id) WHERE review_state IN ('pending', 'changes_requested')`
+— one open proposal per school (`DEC-165`).
+
+### 4.7 `school_situation` (E10) and `school_situation_change` (E11)
+
+Both hold the six items; the change also holds the SG-4 columns.
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `purifier_classrooms` | integer | no | ≥ 0 | FR-SCH-016 |
+| `monitors_on_site` | boolean | no | | FR-SCH-016, `DEC-165` |
+| `monitors_online` | boolean | no | Both false means *none* (P-9) | FR-SCH-016, `DEC-165` |
+| `indoor_exercise` | boolean | no | | FR-SCH-016 |
+| `written_policy` | boolean | no | | FR-SCH-016 |
+| `sensitive_pupils` | integer | no | ≥ 0; an anonymous aggregate | FR-SCH-016, FR-SCH-020 |
+| `difficulties` | text | no | 1 to 2,000 (P-6) | FR-SCH-016 |
+| `demonstration_session_id` | uuid | yes | SG-1 | FR-ADM-033 |
+
+`school_situation` also has `id`, `school_id` (foreign key) and
+`approved_from_change_id` (foreign key to `school_situation_change`); indexes
+`UNIQUE (school_id) WHERE demonstration_session_id IS NULL` and
+`UNIQUE (school_id, demonstration_session_id)`: one current situation per
+school, and one per school inside a session.
+
+`school_situation_change` also has `id`, the SG-4 columns and
+`UNIQUE (school_id) WHERE review_state IN ('pending', 'changes_requested')`.
+
+Neither table is ever public (FR-SCH-019); no personal column by design
+(FR-SCH-020).
+
+### 4.8 Decisions of batch 2
+
+Approved by the product owner on 2026-12-05.
+
+| # | Decision | Reason |
+|---|---|---|
+| P-6 | Lengths, since the register sets none: official name ≤ 200, address ≤ 300, phone ≤ 30, school code ≤ 20, source note ≤ 500, difficulties and support needs 1 to 2,000 characters. | Storage and screens need limits; these fit Vietnamese school names and addresses. |
+| P-7 | Location as two decimal columns (6 decimals ≈ 10 cm), refused outside Hanoi's box: latitude 20.50 to 21.40, longitude 105.25 to 106.05. | Catches swapped or mistyped coordinates; no geographic extension needed (ADR 0004). |
+| P-8 | The duplicate rule (same code, or same name + ward + level without code) is **enforced by the database**, not only flagged at import. | It is an invariant of the domain model (`DEC-158`). |
+| P-9 | Monitoring method as two yes / no columns (on-site, online); both *no* means *none*. | Same meaning as the multiple choice with *none* alone (`DEC-165`), with no invalid combination possible. |
+| P-10 | The invitation link is stored in the invitation itself (hash only). | The domain model puts invitation links in E04, not in the security tokens (E06). |
+| P-11 | The 126 wards / communes are loaded by a migration from an official public list, with its source. | Fixed reference list (FR-SCH-004); the list is needed before P2 (roadmap, Q-05). |
