@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.14 (batches 1 to 7 approved) | Product owner | 2026-12-05 |
+| Approved | 1.0 | Product owner | 2026-12-05 |
 
 This document turns the logical [domain model](../product/domain-model.md) (v2.2)
 into the tables of the PostgreSQL 18 database (ADR 0004). It is item **D-1** of
@@ -10,8 +10,10 @@ the design phase (`DEC-195`). Code follows it: each package writes the Flyway
 migrations of its tables exactly as described here. A change to a table
 described here is made in this document first.
 
-It is written and approved **in batches**, one area of the domain model at a
-time:
+It was written and approved **in batches**, one area of the domain model at a
+time, and approved as a whole as version 1.0 (`DEC-196`). The SQL of every
+batch was run on PostgreSQL 18 with checks of its rules before approval:
+58 tables in all.
 
 | Batch | Content | Needed by | State |
 |---|---|---|---|
@@ -22,7 +24,7 @@ time:
 | **5** | Solution groups, submissions, group updates, difficulty reports, reviews, uploaded files | P3 | **Approved** (2026-12-05) |
 | **6** | Handbook, success stories, content versions, home blocks, guidance texts, alerts | P4, P5 | **Approved** (2026-12-05) |
 | **7** | Feedback board, opinions, connections, flags, contact messages | P6 | **Approved** (2026-12-05) |
-| 8 | School-to-school help | P7 | To write |
+| **8** | School-to-school help | P7 | **Approved** (2026-12-05) |
 
 ---
 
@@ -1141,3 +1143,98 @@ Approved by the product owner on 2026-12-05.
 | P-37 | The connection identifier in the audit log is the connection request's own `id`. | No extra column; the audit entry still holds no identity (`DEC-142`). |
 | P-38 | Contact messages of a deleted account are deleted by the database, with their replies. | Domain model: "messages linked to the account are deleted with their replies" (`DEC-159`). |
 | P-39 | The visitor's email must be empty once a report is closed, enforced by the database. | FR-FBK-004: "deleted when the report is closed". A forgotten deletion becomes impossible. |
+
+---
+
+## 10. Batch 8 — School-to-school help
+
+Domain-model entities: E39 Help offer, E40 Help request. An escalation is part
+of the request (`DEC-157`).
+
+```mermaid
+erDiagram
+  school ||--o{ help_offer : "offers"
+  solution_group ||--o{ help_offer : "on"
+  school ||--o{ help_request : "requests (requesting school)"
+  school ||--o{ help_request : "receives (target school)"
+  solution_group ||--o{ help_request : "about"
+  help_request |o--o| consent_record : "acceptance"
+```
+
+### 10.1 `help_offer` (E39)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| SG-4 columns | | | §4.1 | FR-HELP-002 |
+| `solution_group_id` | uuid | no | Foreign key to `solution_group` | FR-HELP-001 |
+| `text` | text | no | 1 to 500 | FR-HELP-001, `DEC-164` |
+| `demonstration_session_id` | uuid | yes | SG-1 | FR-HELP-018 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+`UNIQUE (school_id, solution_group_id) WHERE review_state <> 'withdrawn'`: at
+most one offer per school and group; editing changes it (`DEC-164`). Whether an
+offer is shown is derived (domain model §5).
+
+### 10.2 `help_request` (E40)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `requesting_school_id`, `target_school_id` | uuid | no | Foreign keys to `school`; **different** | FR-HELP-004, FR-HELP-005 |
+| `solution_group_id` | uuid | no | Foreign key to `solution_group` | FR-HELP-005 |
+| `note` | text | no | 1 to 1,000 | FR-HELP-006 |
+| `sending_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL` | FR-HELP-004, `DEC-159` |
+| `sent_at` | timestamptz | no | Starts the 14-day and 30-day periods | FR-HELP-011, FR-HELP-012 |
+| `state` | text | no | `pending` · `escalated` · `accepted` · `refused` · `withdrawn` · `expired` · `closed` | FR-HELP-010, `DEC-164` |
+| `answer_reason` | text | yes | ≤ 1,000 (P-40) | FR-HELP-008 |
+| `answered_at` | timestamptz | yes | Required exactly when accepted or refused | FR-HELP-008 |
+| `answering_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL` | FR-HELP-009, `DEC-159` |
+| `withdrawal_cause` | text | yes | `by_requester` · `school_deactivated`; required exactly when withdrawn | FR-HELP-010, `DEC-165`, `DEC-189` |
+| `reminder_sent_at` | timestamptz | yes | The 14-day reminder, the only automatic one | FR-NOTIF-023 |
+| `escalated_at` | timestamptz | yes | Required when escalated; kept afterwards | FR-HELP-011 |
+| `operator_reminders` | timestamptz[] | no | `{}`; dates of the operators' reminders (P-41) | FR-HELP-011, FR-NOTIF-024 |
+| `escalation_outcome` | text | yes | `answered` · `no_response` | FR-HELP-011, `DEC-164` |
+| `escalation_closed_at` | timestamptz | yes | Both or neither with the outcome | FR-HELP-011 |
+| `demonstration_session_id` | uuid | yes | SG-1 | FR-HELP-018 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Constraints and indexes:
+- `CHECK (requesting_school_id <> target_school_id)`.
+- `CHECK (state <> 'escalated' OR escalated_at IS NOT NULL)` and `CHECK (state <> 'closed' OR escalation_outcome IS NOT DISTINCT FROM 'no_response')` — written this way because a comparison with an empty (NULL) value would let the row pass.
+- `UNIQUE (requesting_school_id, target_school_id, solution_group_id) WHERE state IN ('pending', 'escalated')`: one open request per pair of schools and group (FR-HELP-007).
+- The limit of five open requests per requesting school is checked by the backend (P-42).
+- Indexes on `target_school_id` and `(state, sent_at)` for the 14-day and 30-day jobs.
+
+Personal columns: `sending_account_id`, `answering_account_id`. The exchanged
+emails are never stored: they are read from the two accounts when shown
+(`DEC-158`).
+
+Foreign keys added with this batch (C-13): `work_queue_item.help_offer_id` and
+`.help_request_id`, `review.help_offer_id`, `consent_record.help_request_id`.
+
+### 10.3 Decisions of batch 8
+
+Approved by the product owner on 2026-12-05.
+
+| # | Decision | Reason |
+|---|---|---|
+| P-40 | The optional reason given when accepting or refusing a request is ≤ 1,000 characters. | Same limit as the request's note (`DEC-164`). |
+| P-41 | The operators' reminders are a list of dates in the request. | A few dates; no separate table needed (same rule as P-32). |
+| P-42 | "At most five open requests per requesting school" is checked by the backend; the database enforces the one-per-group rule. | The database cannot count rows in a constraint simply; the backend checks in the same transaction. |
+
+---
+
+## 11. Additions to the domain model
+
+Tables that have no entity of their own in the domain model, recorded by
+`DEC-196`:
+
+| Table | Why |
+|---|---|
+| `refresh_token` (E06 split in two, P-2) | Sign-in tokens of ADR 0009 differ from email links. |
+| `email_outbox` | Reliable sending through an outbox (ADR 0008). |
+| `alert_state` (P-35) | The alert state per account and threshold of `DEC-168`. |
+| `shedlock` | One instance runs each scheduled job (ADR 0006). |
+| `uploaded_file_content` (P-27) | File bytes apart from their description (ADR 0005). |
+| Link tables (`article_solution_group`, `difficulty_report_category`, `demonstration_session_school`, `demonstration_session_account`) | Many-to-many relationships of the domain model. |
