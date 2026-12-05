@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.6 (batches 1 to 3 approved) | Product owner | 2026-12-05 |
+| Draft | 0.8 (batches 1 to 4 approved) | Product owner | 2026-12-05 |
 
 This document turns the logical [domain model](../product/domain-model.md) (v2.2)
 into the tables of the PostgreSQL 18 database (ADR 0004). It is item **D-1** of
@@ -18,7 +18,7 @@ time:
 | **1** | Conventions; accounts, roles, sign-in tokens, email settings, consent | P1 | **Approved** (2026-12-05) |
 | **2** | Schools, wards / communes, representatives and invitations, school-record proposals, school situation | P1 (invitations), P2 | **Approved** (2026-12-05) |
 | **3** | Notifications, email outbox and send log, blocked addresses; work queue, audit log, job runs, demonstration sessions | P1 | **Approved** (2026-12-05) |
-| 4 | Air quality: sources, stations, readings, pollution levels | P2 | To write |
+| **4** | Air quality: sources, stations, readings, pollution levels | P2 | **Approved** (2026-12-05) |
 | 5 | Solution groups, submissions, group updates, difficulty reports, reviews, uploaded files | P3 | To write |
 | 6 | Handbook, success stories, content versions, home blocks, guidance texts, alerts | P4, P5 | To write |
 | 7 | Feedback board, opinions, connections, flags, contact messages | P6 | To write |
@@ -595,3 +595,103 @@ an update or delete is refused and the entry stays unchanged.
 | P-17 | Queue items carry a `version` for **optimistic locking**. | Two operators clicking "Take" at the same moment: the second one is told the item was taken. |
 | P-18 | The audit log is **append-only, enforced by a database trigger**. | FR-ADM-041: nobody edits or deletes an entry, not even through a coding mistake. The retention period decided at the pilot (NFR-016) will need a deliberate change of this rule. |
 | P-19 | Job runs are recorded for every scheduled job except the email dispatcher, whose result is in the send log. | The dispatcher runs every minute; its runs would bury the useful ones. |
+
+---
+
+## 6. Batch 4 — Air quality
+
+Domain-model entities: E19 Air-quality source, E20 Monitoring station,
+E21 Air-quality reading, E22 Pollution level. No personal data in this batch.
+
+```mermaid
+erDiagram
+  air_quality_source ||--o{ monitoring_station : "provides"
+  air_quality_source ||--o{ air_quality_reading : "provides"
+  monitoring_station ||--o{ air_quality_reading : "hourly values"
+  monitoring_station |o--o{ school : "nearest station of"
+  pollution_level }o..o{ air_quality_reading : "level found by index and value"
+```
+
+### 6.1 `air_quality_source` (E19)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `name` | text | no | ≤ 50, unique (for example "AQICN") | FR-AQ-002 |
+| `kind` | text | no | `official` · `interim` | FR-AQ-001, FR-AQ-002 |
+| `aq_index` | text | no | `vn_aqi` · `us_aqi` | FR-AQ-001, FR-AQ-003 |
+| `attribution` | text | no | ≤ 500; shown wherever the data is shown | FR-AQ-006 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Loaded by migration (AQICN as interim source, US AQI). The official source is
+added the same way when it exists, without a new release of the code (`DEC-157`).
+
+### 6.2 `monitoring_station` (E20)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `source_id` | uuid | no | Foreign key to `air_quality_source` | FR-ADM-032 |
+| `source_station_ref` | text | no | ≤ 100; the source's identifier; unique with `source_id` | FR-AQ-009 |
+| `name` | text | no | ≤ 200 | FR-AQ-014 |
+| `station_type` | text | no | `reference_station` · `sensor` · `community_station` | FR-AQ-014, `DEC-048` |
+| `latitude`, `longitude` | numeric(9,6) | no | Valid coordinates; no Hanoi box (P-22) | FR-AQ-016 |
+| `is_hidden` | boolean | no | `false`; set by an administrator for a faulty station | FR-ADM-032 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Stations are created and updated by the fetch job only; nobody edits them
+(FR-ADM-032). The foreign key `school.nearest_station_id → monitoring_station`
+(batch 2) is added here (C-13).
+
+### 6.3 `air_quality_reading` (E21)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `station_id` | uuid | no | Foreign key to `monitoring_station` | FR-AQ-009 |
+| `source_id` | uuid | no | Foreign key to `air_quality_source` | FR-AQ-009 |
+| `aq_index` | text | no | `vn_aqi` · `us_aqi`; never converted | FR-AQ-003 |
+| `station_type_at_reading` | text | no | As `monitoring_station.station_type` | FR-AQ-009 |
+| `latitude_at_reading`, `longitude_at_reading` | numeric(9,6) | no | Station location at reading time | FR-AQ-009 |
+| `measured_at` | timestamptz | no | The source's time of measurement | FR-AQ-009, FR-AQ-012 |
+| `averaging_period` | text | yes | ≤ 50, when the source gives it | FR-AQ-012 |
+| `aqi` | integer | no | ≥ 0; a reading without AQI is not stored | FR-AQ-010 |
+| `pm25`, `pm10`, `o3`, `no2`, `so2`, `co` | numeric(8,2) | yes | **As the source gives them** (P-21) | FR-AQ-010 |
+| `temperature`, `humidity` | numeric(5,2) | yes | | FR-AQ-010 |
+| `dominant_pollutant` | text | yes | ≤ 20 | FR-AQ-011 |
+| `created_at` | timestamptz | no | C-3 (no `updated_at`: a reading is never changed) | — |
+
+Indexes:
+- `UNIQUE (station_id, measured_at)`: storing the same reading twice is impossible, so a fetch can be run again safely (P-20, ADR 0006).
+- The same unique index serves "latest value per station" (`ORDER BY measured_at DESC`).
+
+About 50 stations × 24 readings a day over the 2 years of NFR-014 is under one
+million rows, well within one table. Readings older than 2 years are deleted by
+the retention job, until WAQI answers (NFR-014, `DEC-129`).
+
+### 6.4 `pollution_level` (E22)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `aq_index` | text | no | `vn_aqi` · `us_aqi` | FR-AQ-004 |
+| `position` | smallint | no | 1 to 6; unique with `aq_index` | `DEC-078` |
+| `label` | text | no | ≤ 50 (for example "Xấu", "Unhealthy") | FR-AQ-004 |
+| `colour` | text | no | `#rrggbb`; chosen in the design system (D-2) | FR-AQ-004, NFR-042 |
+| `lower_bound` | integer | no | Position 4 starts at 151, position 6 at 301 | FR-DASH-016, CON-008 |
+| `upper_bound` | integer | yes | Empty only for position 6; greater than `lower_bound` | FR-AQ-004 |
+| `epa_description` | text | yes | Required exactly for US AQI levels; the official EPA text | FR-AQ-026 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Loaded by migration, never edited in the interface (P-23).
+
+### 6.5 Decisions of batch 4
+
+Approved by the product owner on 2026-12-05.
+
+| # | Decision | Reason |
+|---|---|---|
+| P-20 | A reading is unique per station and time of measurement. | Running the fetch twice cannot duplicate values (ADR 0006); "latest value" stays exact. |
+| P-21 | Parameter values are stored **exactly as the source gives them**. For the interim source (AQICN / WAQI), PM2.5, PM10 and the gases are **sub-indices on the US AQI scale, not concentrations in µg/m³**; the interface must label them as such (for example "PM2.5 index"). | Never convert values (FR-AQ-003); avoid showing an index as if it were a concentration. |
+| P-22 | Station coordinates are not limited to the Hanoi box of P-7. | The nearest station of a school near the city edge may stand just outside it. |
+| P-23 | Pollution levels are loaded by migration: US AQI bands from the US EPA now; the six VN_AQI bands once they are decided from Decision 1459 (roadmap Q-07, before P2); colours from the design system (D-2). | The levels are reference data, never edited in the interface (FR-AQ-004). |
