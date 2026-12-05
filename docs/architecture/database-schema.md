@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.8 (batches 1 to 4 approved) | Product owner | 2026-12-05 |
+| Draft | 0.10 (batches 1 to 5 approved) | Product owner | 2026-12-05 |
 
 This document turns the logical [domain model](../product/domain-model.md) (v2.2)
 into the tables of the PostgreSQL 18 database (ADR 0004). It is item **D-1** of
@@ -19,7 +19,7 @@ time:
 | **2** | Schools, wards / communes, representatives and invitations, school-record proposals, school situation | P1 (invitations), P2 | **Approved** (2026-12-05) |
 | **3** | Notifications, email outbox and send log, blocked addresses; work queue, audit log, job runs, demonstration sessions | P1 | **Approved** (2026-12-05) |
 | **4** | Air quality: sources, stations, readings, pollution levels | P2 | **Approved** (2026-12-05) |
-| 5 | Solution groups, submissions, group updates, difficulty reports, reviews, uploaded files | P3 | To write |
+| **5** | Solution groups, submissions, group updates, difficulty reports, reviews, uploaded files | P3 | **Approved** (2026-12-05) |
 | 6 | Handbook, success stories, content versions, home blocks, guidance texts, alerts | P4, P5 | To write |
 | 7 | Feedback board, opinions, connections, flags, contact messages | P6 | To write |
 | 8 | School-to-school help | P7 | To write |
@@ -695,3 +695,150 @@ Approved by the product owner on 2026-12-05.
 | P-21 | Parameter values are stored **exactly as the source gives them**. For the interim source (AQICN / WAQI), PM2.5, PM10 and the gases are **sub-indices on the US AQI scale, not concentrations in µg/m³**; the interface must label them as such (for example "PM2.5 index"). | Never convert values (FR-AQ-003); avoid showing an index as if it were a concentration. |
 | P-22 | Station coordinates are not limited to the Hanoi box of P-7. | The nearest station of a school near the city edge may stand just outside it. |
 | P-23 | Pollution levels are loaded by migration: US AQI bands from the US EPA now; the six VN_AQI bands once they are decided from Decision 1459 (roadmap Q-07, before P2); colours from the design system (D-2). | The levels are reference data, never edited in the interface (FR-AQ-004). |
+
+---
+
+## 7. Batch 5 — Solution groups, submissions, review, files
+
+Domain-model entities: E12 Solution group, E13 Submission, E14 Group update,
+E15 Difficulty report, E16 Difficulty category, E17 Review, E18 Uploaded file.
+Group statuses, the completion score and the submission state are **derived
+when shown, never stored** (domain model §5).
+
+```mermaid
+erDiagram
+  school ||--o{ submission : "sends"
+  submission ||--|{ group_update : "1..n groups"
+  solution_group ||--o{ group_update : "declared for"
+  group_update ||--o| difficulty_report : "if not yet implemented"
+  difficulty_report }o--|{ difficulty_category : "reasons"
+  difficulty_report ||--o{ difficulty_follow_up_note : "operator log"
+  group_update ||--o{ review : "decisions"
+  group_update ||--o{ uploaded_file : "attachments"
+  uploaded_file ||--|| uploaded_file_content : "bytes (ADR 0005)"
+```
+
+### 7.1 `solution_group` (E12)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `name` | text | no | ≤ 100, unique | FR-SUB-001 |
+| `description` | text | yes | ≤ 1,000 | FR-SUB-001 |
+| `display_order` | smallint | no | Order on the school page, map filter and form | FR-SUB-001 |
+| `is_response_scenario` | boolean | no | True for **exactly one** group: `UNIQUE ((true)) WHERE is_response_scenario` (P-28) | FR-SUB-031, `DEC-157` |
+| `state` | text | no | `current` · `retired`; never deleted | FR-SUB-002, `DEC-165` |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+The six initial groups are loaded by migration (`DEC-007`).
+
+### 7.2 `submission` (E13)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `school_id` | uuid | no | Foreign key to `school` | FR-SUB-004 |
+| `submitting_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL`; never shown | FR-ACC-028, `DEC-159` |
+| `sent_at` | timestamptz | no | First sending | FR-SUB-011 |
+| `demonstration_session_id` | uuid | yes | SG-1 | FR-SUB-034 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+The foreign keys `work_queue_item.submission_id` and
+`work_queue_item.difficulty_report_id` (batch 3) are added with these tables
+(C-13).
+
+### 7.3 `group_update` (E14)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `submission_id` | uuid | no | Foreign key to `submission`, `ON DELETE CASCADE` | `DEC-028` |
+| `solution_group_id` | uuid | no | Foreign key to `solution_group` | FR-SUB-004 |
+| `review_state`, `sent_at`, `withdrawal_cause`, `withdrawn_at` | | | SG-4 columns (§4.1); school and submitting account are those of the submission (P-25) | FR-SUB-024 |
+| `declared_status` | text | no | `implemented` · `not_yet_implemented` | FR-SUB-005 |
+| `note` | text | yes | ≤ 2,000 (P-24) | FR-SUB-005 |
+| `internal_directives_note` | text | yes | ≤ 2,000; moderators only; response-scenario group only | FR-SUB-031 |
+| `external_check_method` | text | yes | ≤ 200; moderators only | FR-SUB-032 |
+| `external_check_date` | date | yes | Both or neither with the method | FR-SUB-032 |
+| `demonstration_session_id` | uuid | yes | SG-1 | FR-ADM-033 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+`UNIQUE (submission_id, solution_group_id)`: a group appears at most once in a
+submission (`DEC-158`). Index `(solution_group_id, review_state)` for the
+derived statuses.
+
+### 7.4 `difficulty_report` (E15), `difficulty_category` (E16) and their links
+
+`difficulty_report`: `id`; `group_update_id` (foreign key, unique, `ON DELETE
+CASCADE`); `description` (≤ 2,000, optional); `follow_up_state` (`open` ·
+`contacted` · `closed`, default `open`); `demonstration_session_id` (SG-1);
+`created_at`, `updated_at`.
+
+`difficulty_report_category (difficulty_report_id, difficulty_category_id)`:
+the reasons, at least one per report (checked by the backend).
+
+`difficulty_follow_up_note`: `id`; `difficulty_report_id` (`ON DELETE CASCADE`);
+`written_at`; `operator_account_id` (`ON DELETE SET NULL`); `text` (1 to 2,000);
+`demonstration_session_id`; `created_at`. The dated log of `DEC-165`.
+
+`difficulty_category`: `id`; `name` (≤ 100, unique); `is_retired` (default
+`false`); `created_at`, `updated_at`. The six initial categories (finance,
+staffing, information, time, facilities, permits) are loaded by migration;
+never deleted (FR-ADM-031).
+
+Never public (FR-SUB-020). Personal column: `operator_account_id`.
+
+### 7.5 `review` (E17)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| one foreign key per reviewable table: `group_update_id`, `school_record_proposal_id`, `school_situation_change_id`, `success_story_id`, `help_offer_id`, `article_id` | uuid | yes | **Exactly one** is set; `ON DELETE CASCADE` (deleted with its item); keys to later batches added with them (P-26) | `DEC-157` |
+| `decision` | text | no | `approved` · `changes_requested` · `rejected` | FR-SUB-024 |
+| `reason` | text | yes | 1 to 2,000; required exactly when not approved | FR-SUB-024 |
+| `reviewer_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL`; shown to schools as the role name only | FR-SUB-029, `DEC-159` |
+| `reviewed_at` | timestamptz | no | | FR-SUB-029 |
+| `demonstration_session_id` | uuid | yes | SG-1 | FR-ADM-033 |
+| `created_at` | timestamptz | no | C-3 (a decision is never changed) | — |
+
+Index per foreign key, ordered by `reviewed_at`, for the review history.
+Personal column: `reviewer_account_id`.
+
+### 7.6 `uploaded_file` (E18) and `uploaded_file_content` (ADR 0005)
+
+The description of a file and its bytes are two tables (P-27): lists and pages
+read the description only; the bytes are read only when the file itself is
+downloaded.
+
+`uploaded_file`:
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| one foreign key per owner table: `group_update_id`, `feedback_report_id`, `success_story_id`, `article_id` | uuid | yes | **Exactly one** is set; `ON DELETE CASCADE` | FR-SUB-007, FR-FBK-003, FR-HBK-016 |
+| `file_kind` | text | no | `image` · `pdf`; PDF only on group updates | NFR-023 |
+| `media_type` | text | no | `image/jpeg` · `image/png` · `image/webp` · `application/pdf`, from the content, not the name | NFR-023, ADR 0005 |
+| `size_bytes` | integer | no | Image ≤ 5 MB, PDF ≤ 10 MB (after re-encoding) | NFR-023 |
+| `sha256` | text | no | Checksum of the content | ADR 0005 |
+| `position` | smallint | no | Order among the owner's files | — |
+| `alt_text` | text | yes | ≤ 250; required before an image is shown publicly (checked at publication) | NFR-042 |
+| `licence_note` | text | yes | ≤ 500; handbook images | NFR-054 |
+| `demonstration_session_id` | uuid | yes | SG-1 | FR-ADM-033 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+`uploaded_file_content`: `uploaded_file_id` (primary key, foreign key,
+`ON DELETE CASCADE`) and `content` (`bytea`). No original file name is kept: it
+may contain a person's name and is not needed.
+
+### 7.7 Decisions of batch 5
+
+Approved by the product owner on 2026-12-05.
+
+| # | Decision | Reason |
+|---|---|---|
+| P-24 | Lengths: group name ≤ 100, group description ≤ 1,000, update note, internal note, difficulty description, follow-up note and review reason ≤ 2,000, external-check method ≤ 200, category name ≤ 100, alternative text ≤ 250, licence note ≤ 500. | The register sets none; 2,000 characters fits a detailed note on a phone. |
+| P-25 | A group update does not repeat the school and submitting account: they are read from its submission. | One place for each fact (domain model: "A group update takes its school and submitting account from its submission"). |
+| P-26 | Reviews and uploaded files point to their item through one foreign key per item table, exactly one set, as the work queue (P-16). | The database guarantees the item exists and deletes reviews and files with it (30-day deletions of NFR-012). |
+| P-27 | File description and file bytes in two tables; the original file name is not kept. | Lists never load file bytes (ADR 0005); a file name can hold personal data. |
+| P-28 | The response-scenario group is marked by a flag that the database keeps unique. | Renaming the group never breaks the rules tied to it (`DEC-157`). |
+| P-29 | Group statuses and completion scores are computed when shown, not stored. | Domain model §5; the map shows a few dozen schools in the demonstrator. A stored copy can be added later if the pilot needs speed. |
