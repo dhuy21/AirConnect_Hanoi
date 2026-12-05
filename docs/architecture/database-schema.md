@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.4 (batches 1 and 2 approved) | Product owner | 2026-12-05 |
+| Draft | 0.6 (batches 1 to 3 approved) | Product owner | 2026-12-05 |
 
 This document turns the logical [domain model](../product/domain-model.md) (v2.2)
 into the tables of the PostgreSQL 18 database (ADR 0004). It is item **D-1** of
@@ -17,7 +17,7 @@ time:
 |---|---|---|---|
 | **1** | Conventions; accounts, roles, sign-in tokens, email settings, consent | P1 | **Approved** (2026-12-05) |
 | **2** | Schools, wards / communes, representatives and invitations, school-record proposals, school situation | P1 (invitations), P2 | **Approved** (2026-12-05) |
-| 3 | Notifications, email outbox and send log, blocked addresses; work queue, audit log, job runs, demonstration sessions | P1 | To write |
+| **3** | Notifications, email outbox and send log, blocked addresses; work queue, audit log, job runs, demonstration sessions | P1 | **Approved** (2026-12-05) |
 | 4 | Air quality: sources, stations, readings, pollution levels | P2 | To write |
 | 5 | Solution groups, submissions, group updates, difficulty reports, reviews, uploaded files | P3 | To write |
 | 6 | Handbook, success stories, content versions, home blocks, guidance texts, alerts | P4, P5 | To write |
@@ -394,3 +394,204 @@ Approved by the product owner on 2026-12-05.
 | P-9 | Monitoring method as two yes / no columns (on-site, online); both *no* means *none*. | Same meaning as the multiple choice with *none* alone (`DEC-165`), with no invalid combination possible. |
 | P-10 | The invitation link is stored in the invitation itself (hash only). | The domain model puts invitation links in E04, not in the security tokens (E06). |
 | P-11 | The 126 wards / communes are loaded by a migration from an official public list, with its source. | Fixed reference list (FR-SCH-004); the list is needed before P2 (roadmap, Q-05). |
+
+---
+
+## 5. Batch 3 — Notifications and email, staff work, demonstration sessions
+
+Domain-model entities: E41 Notification, E42 Email send log entry, E43 Blocked
+email address, E44 Work-queue item, E45 Audit log entry, E46 Scheduled job run,
+E47 Demonstration session; plus two technical tables required by the ADRs: the
+email outbox (ADR 0008) and the job lock (ADR 0006).
+
+```mermaid
+erDiagram
+  account ||--o{ notification : "receives"
+  account |o--o{ email_outbox : "recipient (checked at send)"
+  email_outbox ||..o| email_send_log : "final state recorded as"
+  email_send_log ||..o| blocked_email_address : "bounce or complaint (by hash)"
+  account |o--o{ work_queue_item : "assignee"
+  school |o--o{ work_queue_item : "school concerned"
+  account ||..o{ audit_log_entry : "actor_ref (no foreign key)"
+  demonstration_session ||--o{ demonstration_session_school : "chosen schools"
+  demonstration_session ||--o{ demonstration_session_account : "chosen test accounts"
+  demonstration_session |o--o{ audit_log_entry : "actions inside"
+```
+
+### 5.1 `notification` (E41)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `recipient_account_id` | uuid | no | Foreign key to `account`, `ON DELETE CASCADE` (erased with the account) | FR-NOTIF-015 |
+| `event_type` | text | no | A code of the catalogue (§5.9); each package adds its codes to the `CHECK` | FR-NOTIF-002 |
+| `related_item_type`, `related_item_id` | text, uuid | yes | The item the link opens; both or neither; no foreign key, since it can be any item (P-16) | FR-NOTIF-045 |
+| `is_read` | boolean | no | `false`; "Mark all as read" | FR-DASH-020 |
+| `emailed` | boolean | no | `false` | FR-NOTIF-002 |
+| `demonstration_session_id` | uuid | yes | SG-1 | FR-NOTIF-047 |
+| `created_at`, `updated_at` | timestamptz | no | C-3; deleted after 12 months | NFR-012 |
+
+Index `(recipient_account_id, is_read, created_at DESC)` for the bell and the
+list. Personal column: `recipient_account_id`.
+
+### 5.2 `email_outbox` (ADR 0008)
+
+Every email is written here in the same transaction as the event that causes
+it, then sent by the dispatcher every minute.
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `recipient_email` | text | no | ≤ 254; the address in clear, needed to send | ADR 0008 |
+| `recipient_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE CASCADE`: nothing is sent to a deleted account (FR-NOTIF-015); null for visitors | FR-NOTIF-015 |
+| `email_kind` | text | no | `account_security` · `workflow` · `alert` | FR-NOTIF-003 |
+| `email_group` | text | yes | `review` · `help` · `report` · `staff` · `alert`; null for account and security emails and visitors | FR-NOTIF-004 |
+| `event_type` | text | no | Catalogue code (§5.9) | FR-NOTIF-002 |
+| `subject`, `body_text` | text | no | Rendered from the template when queued | FR-NOTIF-009 |
+| `not_after` | timestamptz | yes | Alert emails: 18:00 Hanoi time the same day; dropped after it | FR-NOTIF-033 |
+| `state` | text | no | `queued` · `sending` · `retry` | ADR 0008 |
+| `attempts` | integer | no | `0` | ADR 0008 |
+| `next_attempt_at` | timestamptz | no | `now()`; increasing delay after a failure | ADR 0008 |
+| `demonstration_session_id` | uuid | yes | SG-1 | `DEC-161` |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Index `(state, next_attempt_at)`. **A row is deleted as soon as its email
+reaches a final outcome** (sent, failed for good, refused, dropped); the outcome
+is written to `email_send_log` (P-12). Personal columns: `recipient_email`,
+`recipient_account_id`, `body_text`.
+
+### 5.3 `email_send_log` (E42)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `recipient_masked` | text | no | Partly masked, as shown on the status page (e.g. `ng•••@ex•••.org`) | FR-ADM-048, `DEC-160` |
+| `recipient_hash` | text | no | Keyed hash of the address (P-15), to block it after a bounce (P-13) | NFR-028 |
+| `email_kind`, `event_type` | text | no | As in the outbox | FR-NOTIF-003 |
+| `outcome` | text | no | `sent` · `failed` · `hard_bounce` · `spam_complaint` · `refused` · `dropped` (P-14) | NFR-028, NFR-029, ADR 0008 |
+| `provider_message_id` | text | yes | The provider's identifier, to read the delivery status (ADR 0008) | ADR 0008 |
+| `sent_at` | timestamptz | no | | NFR-029 |
+| `demonstration_session_id` | uuid | yes | SG-1 | `DEC-161` |
+| `created_at`, `updated_at` | timestamptz | no | C-3; deleted after 30 days | NFR-012 |
+
+Index `(sent_at)` for "5 failures in 1 hour or more than 10 % in 24 hours"
+(NFR-029) and `(provider_message_id)`. Personal columns: `recipient_masked`,
+`recipient_hash` (pseudonymised).
+
+### 5.4 `blocked_email_address` (E43)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `address_hash` | text | no | Primary key; keyed hash of the lower-case address (P-15); the address itself is not stored | NFR-028, `DEC-166` |
+| `reason` | text | no | `hard_bounce` · `spam_complaint` | NFR-028 |
+| `marked_at` | timestamptz | no | | NFR-028 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+No link to an account (kept after deletion, `DEC-160`).
+
+### 5.5 `work_queue_item` (E44)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `item_type` | text | no | `submission` · `school_record_proposal` · `school_situation_change` · `success_story` · `help_offer` · `representative_article` · `operator_draft` · `report_to_moderate` · `report_to_follow_up` · `flagged_report` · `difficulty_report` · `escalated_help_request` · `contact_message` · `abuse_case` | `DEC-157`, `DEC-185` |
+| one foreign key per handled table (`submission_id`, `school_record_proposal_id`, `school_situation_change_id`, `success_story_id`, `help_offer_id`, `article_id`, `feedback_report_id`, `difficulty_report_id`, `help_request_id`, `contact_message_id`) | uuid | yes | **Exactly one** is set, matching `item_type`; `ON DELETE CASCADE`; the keys to tables of later batches are added with them (C-13, P-16) | `DEC-157` |
+| `queue_role` | text | no | `moderator` · `editor` · `operator` · `administrator` | FR-NOTIF-035 |
+| `school_id` | uuid | yes | Foreign key to `school`; conflict-of-interest exclusion | FR-ADM-004 |
+| `entered_queue_at` | timestamptz | no | Oldest first; overdue after 7 days | FR-ADM-007 |
+| `assignee_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL` (the item returns to the queue) | FR-ADM-003 |
+| `taken_at` | timestamptz | yes | Set exactly when there is an assignee | FR-ADM-003 |
+| `left_queue_at` | timestamptz | yes | Exit rule of the item type (§4.20 of the domain model) | `DEC-157` |
+| `version` | integer | no | `0`; incremented on each change, so two staff members cannot take the same item at once (P-17) | FR-ADM-003 |
+| `demonstration_session_id` | uuid | yes | SG-1 | `DEC-161` |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Index `(queue_role, entered_queue_at) WHERE left_queue_at IS NULL` for the open
+queues. Personal column: `assignee_account_id`.
+
+### 5.6 `audit_log_entry` (E45)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `actor_ref` | uuid | no | Internal identifier, no foreign key (C-9) | FR-ADM-042 |
+| `actor_role` | text | no | `editor` · `moderator` · `operator` · `administrator` | FR-ADM-042 |
+| `action` | text | no | `role_grant` · `role_removal` · `invitation` · `suspension` · `reinstatement` · `account_deletion` · `school_record_change` · `solution_group_change` · `review_decision` · `report_moderation` · `label_change` · `featuring` · `status_change` · `connection` · `demonstration_session` · `export` · `submitter_access` · `reference_list_change` · `station_visibility` · `home_content_change` · `abuse_case_outcome` · `sample_removal` | FR-ADM-040 |
+| `item_type`, `item_ref` | text, uuid | no | The item acted on; no foreign key, so the entry outlives the item | FR-ADM-040 |
+| `related_ref` | uuid | yes | Second identifier where needed (a connection: report + connection) | `DEC-142` |
+| `deletion_reason` | text | yes | `at_request` · `rule_breach` · `under_16` · `other`; only for `account_deletion` | FR-ADM-023, `DEC-159` |
+| `demonstration_session_id` | uuid | yes | Foreign key to `demonstration_session`; kept by "End and delete" | `DEC-133` |
+| `occurred_at` | timestamptz | no | | FR-ADM-040 |
+| `created_at` | timestamptz | no | C-3 (no `updated_at`: never changed) | — |
+
+A database trigger **refuses any update or delete** of an entry (P-18):
+nobody, administrators included, can change the log (FR-ADM-041). No
+user-written text, visitor email or Need / Support identity is ever stored
+(`DEC-142`). Index `(occurred_at)`.
+
+### 5.7 `scheduled_job_run` (E46, ADR 0006) and `shedlock`
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `job` | text | no | `air_quality_fetch` · `alert_check` · `failure_check` · `help_reminder` · `retention` · `bounce_check` (P-19) | ADR 0006, FR-ADM-048 |
+| `started_at`, `ended_at` | timestamptz | no, yes | | ADR 0006 |
+| `outcome` | text | yes | `success` · `failure`; set when the run ends | FR-ADM-049 |
+| `message` | text | yes | ≤ 500; no personal data | ADR 0006 |
+
+Index `(job, started_at DESC)` for the status page. `shedlock` is the lock
+table of the ShedLock library (ADR 0006), in the shape the library defines
+(`name`, `lock_until`, `locked_at`, `locked_by`).
+
+### 5.8 `demonstration_session` (E47)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `opened_by_ref` | uuid | no | Internal identifier (C-9) | FR-ADM-033 |
+| `opened_at` | timestamptz | no | Reminder after 24 hours | FR-ADM-034 |
+| `state` | text | no | `open` · `ended` | FR-ADM-034 |
+| `ended_by_ref`, `ended_at` | uuid, timestamptz | yes | Required exactly when ended | FR-ADM-034 |
+
+`UNIQUE ((true)) WHERE state = 'open'`: one open session at a time (`DEC-161`).
+The chosen schools and test accounts are two link tables,
+`demonstration_session_school (demonstration_session_id, school_id)` and
+`demonstration_session_account (demonstration_session_id, account_id)`; their
+rows are deleted by "End and delete", which keeps only the session row and the
+audit entries (FR-ADM-034). The foreign keys of every SG-1 column of batches 1
+and 2 point to this table (C-13), without cascade: "End and delete" deletes the
+tagged rows itself, table by table.
+
+### 5.9 Event codes of notifications and emails
+
+One code per row of the catalogue of the domain model (§2.9): `email_verification`,
+`invitation`, `password_reset`, `password_changed`, `temporary_lock`,
+`account_deleted`, `role_granted`, `role_removed`, `account_suspended`,
+`account_reinstated`, `invitation_accepted`, `invitation_expired`,
+`review_approved`, `review_changes_requested`, `review_rejected`,
+`article_unpublished`, `item_withdrawn_by_system`, `proposal_outdated`,
+`pending_items_passed_on`, `help_request_new`, `help_request_outcome`,
+`help_contact_exchange`, `help_request_withdrawn`, `help_request_expired`,
+`help_request_unanswered`, `help_operator_reminder`, `help_request_escalated`,
+`report_published`, `report_featured`, `report_rejected`,
+`report_private_reply`, `report_status_changed`, `visitor_report_update`,
+`connection_request`, `connection_agreed`, `air_quality_alert`,
+`staff_item_new`, `first_reply_reminder`, `submission_withdrawn`,
+`report_flagged`, `linked_school_deactivated`, `feed_failed`,
+`email_failures_frequent`, `session_open_24h`.
+
+### 5.10 Decisions of batch 3
+
+Approved by the product owner on 2026-12-05. The audit-log trigger was checked:
+an update or delete is refused and the entry stays unchanged.
+
+| # | Decision | Reason |
+|---|---|---|
+| P-12 | An outbox row (address and content in clear) is **deleted as soon as the email reaches a final outcome**; only the masked send-log entry stays, 30 days. | Keeps clear addresses and email content for minutes, not days (NFR-012, CON-001). |
+| P-13 | The send log also stores a **keyed hash** of the address. | After a bounce, the address must be blocked, but the log keeps only a masked address (`DEC-160`). |
+| P-14 | Two outcomes added to the domain model's list: `refused` (allow-list or blocked address) and `dropped` (alert past 18:00). | ADR 0008 logs both; they are not failures and must not count as "frequent failures". |
+| P-15 | Address hashes use **HMAC-SHA-256 with a server secret**, not a plain hash. | A plain hash of an email can be reversed by trying known addresses; the secret prevents it. |
+| P-16 | A queue item points to its handled item through **one foreign key per item table, exactly one set**; a notification's link stays a free reference (type + id). | The queue is core workflow: the database guarantees the item exists and removes the queue item with it. A notification link may point to any item and is only a link. |
+| P-17 | Queue items carry a `version` for **optimistic locking**. | Two operators clicking "Take" at the same moment: the second one is told the item was taken. |
+| P-18 | The audit log is **append-only, enforced by a database trigger**. | FR-ADM-041: nobody edits or deletes an entry, not even through a coding mistake. The retention period decided at the pilot (NFR-016) will need a deliberate change of this rule. |
+| P-19 | Job runs are recorded for every scheduled job except the email dispatcher, whose result is in the send log. | The dispatcher runs every minute; its runs would bury the useful ones. |
