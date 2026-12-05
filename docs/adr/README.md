@@ -16,6 +16,6 @@ recorded as a decision (`DEC-nnn`).
 | [0004](0004-database.md) | Database | A | Accepted (`DEC-191`) |
 | [0005](0005-file-storage.md) | Storage of uploaded files | A | Accepted (`DEC-192`) |
 | [0006](0006-scheduled-jobs.md) | Scheduled jobs | A | Accepted (`DEC-191`) |
-| [0007](0007-hosting.md) | Hosting provider, region, environments and backups | B | Accepted (`DEC-192`) |
+| [0007](0007-hosting.md) | Hosting provider, region, environments and backups | B | Accepted (`DEC-192`); under revision — Google Cloud Platform (`DEC-195`) |
 | [0008](0008-email.md) | Email provider and sending | B | Accepted (`DEC-192`) |
 | [0009](0009-sessions-and-cookies.md) | Sessions and cookies | C | Accepted (`DEC-193`) |

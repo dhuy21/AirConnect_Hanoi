@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.13 | Product owner | 2026-11-28 |
+| Approved | 2.14 | Product owner | 2026-12-05 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -1616,6 +1616,7 @@ as a provisional name ("tạm gọi là").
 - **Consequences:** Region recorded in an architecture decision record (ADR).
   - *Amended by `DEC-180`: a provider-neutral managed host in the Singapore region; the provider is chosen in an ADR (NFR-032).*
   - *Applied by `DEC-192`: Railway, Singapore region (ADR 0007).*
+  - *Amended by `DEC-195`: hosting moves to Google Cloud Platform; a new ADR supersedes ADR 0007 before phase P1.*
 
 ### DEC-121 — Legal pages in English only
 - **Date:** 2026-11-26
@@ -2158,6 +2159,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) The roadmap (`docs/product/roadmap.md`) is approved as version 1.0: nine phases P0 to P8 ordered by dependencies, 41 work packages R-01 to R-41, every one of the 377 Must rows assigned to exactly one package, no dates; every phase is deployed to staging and shown to the product owner; production is deployed once, at the end of P8 (R-41), after the go-live checklist (NFR-037); a full Definition of Done applies to every package. It replaces `mvp-roadmap.md`. (2) The points Q-01 to Q-18 are decided as written in the roadmap's last section, in particular: demonstrations of P3 to P7 on staging run with demonstrator mode off, on fictitious schools with clearly invented names and team addresses only (Q-01); the team domain is registered at the start of P1 (Q-15); the WAQI notification is updated for the rewrite and sent before air-quality data reaches staging (Q-02, FR-AQ-007); the demonstrator wards / communes and the six VN_AQI bands of Decision 1459 are decided before P2 (Q-05, Q-07) and the daily-recommendation rule table before P4 (Q-08); real texts follow a content track kept by the product owner (Q-09); a draft privacy notice on staging, the final one before production (Q-11); token, email-log, alert-log and server-log clean-up run in every mode, content retention periods only with demonstrator mode off (Q-10); breached passwords are checked against a list bundled with the backend (Q-14). (3) The rewrite is built on a branch `rewrite` created from the documentation branch, with Maven and Java 25 (LTS) for the backend; the branches are pushed to GitHub when the first package (R-01) is built.
 - **Rationale:** Owner's choices of 2026-11-28 (phases by dependencies, staging per phase, production once, full traceability, development mostly by the owner with Claude).
 - **Consequences:** Roadmap 1.0; the Confirmation lines of ADR 0006 and ADR 0007 amended (Q-06); PRD 1.6 and user flows 1.4 cite register 2.10 (Q-17); PRD open question 10 closed. Next: P0, package R-01.
+
+### DEC-195 — Design completion before phase P1; hosting reopened
+- **Date:** 2026-12-05
+- **Closes:** — (review of the process against the plan agreed on 2026-11-27)
+- **Decision:** (1) Coding stops after phase P0 until a design phase **D** is complete. The plan of 2026-11-27 included the API contract (OpenAPI) and the physical schema; the plan of 2026-11-23 included a test plan; none was written, and no visual design step existed. Phase D, in this order: **D-1** physical database schema for the whole domain model; **D-2** design system and high-fidelity mockups of the key screens (Home, School map, School page, Personal dashboard and one form), at 360 px and 1200 px; **D-3** test plan; **D-4** API contract (OpenAPI) for phase P1, after which each phase's contract is designed one phase ahead. (2) The product owner reviews and approves the mockups; no review by outside users is planned, which is recorded as a risk. (3) The MVP stays the 377 Must rows (`DEC-170`, `DEC-194`). (4) Hosting moves to Google Cloud Platform (the product owner has credits); a new ADR superseding ADR 0007 is written and accepted before phase P1 is coded; until then packages are shown to the product owner locally. The Railway set-up of R-02 was removed. (5) R-03 keeps its structure and accessibility; its colours and font are replaced by the outcome of D-2. (6) Packages are built one at a time: a package is merged before the next one starts. Pull requests are merged by rebase, since the repository allows no merge commits.
+- **Rationale:** Review with the product owner of the process followed since 2026-11-23: database, API and visual design are the foundations most costly to change once code depends on them.
+- **Consequences:** Roadmap 1.1 (phase D, §2.2 and §3); ADR 0007 marked under revision. Next: D-1.
 
 ---
 

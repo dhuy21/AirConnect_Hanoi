@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.0 | Product owner | 2026-11-28 |
+| Approved | 1.1 | Product owner | 2026-12-05 |
 
 This roadmap says in which order the MVP of the rewrite (Angular and Spring
 Boot, `DEC-170`) is built, in phases and work packages, and how each package is
@@ -79,9 +79,10 @@ NFR-048 → FR-HBK-005 (PRD §6).
 
 ### 2.2 Staging and production
 
-- Every phase is deployed to **staging** (Railway, Singapore, ADR 0007) and
-  ends with its milestone demonstration. Staging is deployed when needed and
-  its deployment removed afterwards; only its volume is then billed.
+- Every phase is deployed to **staging** and ends with its milestone
+  demonstration. *Amended by `DEC-195`: hosting moves to Google Cloud
+  Platform and is decided in a new ADR before phase P1; until staging exists,
+  packages are shown to the product owner locally.*
 - **Production is deployed once**, at the end of P8 (R-41), after the go-live
   checklist (NFR-037, §5). Its database starts empty; nothing is copied from
   staging.
@@ -225,6 +226,7 @@ A package is *Done* when all of the following hold:
 | Phase | Packages | Sizes | Milestone on staging | Prerequisites |
 |---|---|---|---|---|
 | **P0** Project skeleton | R-01 to R-03 | L, M, M | The empty shell with the shared layout (band, header, footer) runs on staging over HTTPS. | — |
+| **D** Design completion (`DEC-195`) | D-1 to D-4 | — | The product owner approves the physical schema, the design system and key-screen mockups, the test plan and the API contract of P1. | Hosting ADR (Google Cloud Platform) accepted before P1 is coded. |
 | **P1** Accounts and access | R-04 to R-08 | L, M, L, L, L | A person registers, receives the email, confirms it and signs in; an administrator grants a staff role, which shows in the audit log. | Team domain registered at the start of P1, for sender authentication (R-04, Q-15). |
 | **P2** Schools and air quality | R-09 to R-12 | L, L, M, L | The map shows the imported schools; each school page shows its nearest station with hourly air-quality data. | WAQI notification updated for the rewrite (Q-02) and **sent before R-10 is deployed to staging** (FR-AQ-007, owner); demonstrator wards / communes chosen (Q-05); the six VN_AQI bands of Decision 1459 recorded as a decision (Q-07). |
 | **P3** School progress loop (M5) | R-13 to R-21 | L, M, L, M, L, L, S, M, M | **Core demonstration:** a school sends updates, a moderator verifies them, and the map and school page show the verified statuses and the completion score. | — (showing the representative role on staging: §2.4, Q-01). |
@@ -332,6 +334,23 @@ Milestone: The empty shell with the shared layout (band, header, footer) runs on
 **Notes.** All rows of this package are cross-cutting (§2.3).
 
 **Done when.** **P0 milestone.** On staging, over HTTPS, the empty shell shows the band, header and footer on the placeholder Home; it works at 360 px and with the keyboard only; contrast is checked; a test date shows as dd/mm/yyyy in Hanoi time; a test text with decomposed Vietnamese characters is stored in NFC.
+
+### 4.0D Phase D — Design completion (`DEC-195`)
+
+Added on 2026-12-05. No register row is built in this phase; it produces the
+designs the packages of P1 to P8 follow. Coding resumes with P1 once D-1 to
+D-4 are approved and the hosting ADR is accepted. Each item is reviewed and
+approved by the product owner before the next starts.
+
+| Item | Content | Built from | Approved when |
+|---|---|---|---|
+| **D-1** Physical database schema | Tables, columns and types, keys, constraints, indexes and Flyway migration order for the whole domain model; Vietnamese collation and normalised search columns (ADR 0004); files in PostgreSQL (ADR 0005) | Domain model v2.2, roles and permissions, ADR 0004 to 0006 | Every entity and lifecycle of the domain model has its tables and constraints |
+| **D-2** Design system and mockups | Colours (including pollution levels), typography, spacing, components (buttons, fields, cards, tables, alerts, navigation); high-fidelity mockups of Home, School map, School page, Personal dashboard and one form, at 360 px and 1200 px | Approved wireframes v1.0, NFR-041 to NFR-049 | The product owner approves the mockups; the R-03 tokens are replaced by the design system |
+| **D-3** Test plan | Test levels (unit, integration, end-to-end, accessibility), what each package must cover, how acceptance is shown and recorded | Definition of Done (§2.5), NFR-039, NFR-041 | Approved by the product owner |
+| **D-4** API contract of P1 | OpenAPI description of the endpoints of R-04 to R-08, written before their code; later phases one phase ahead | PRD, user flows, register rows of P1, ADR 0002, ADR 0009 | Approved by the product owner; the generated `openapi.json` must match it |
+
+Risk: the mockups are reviewed by the product owner only, not by outside
+users (`DEC-195`).
 
 ### 4.1 P1 — Accounts and access
 
