@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.14 | Product owner | 2026-12-05 |
+| Approved | 2.15 | Product owner | 2026-12-05 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -2166,6 +2166,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) Coding stops after phase P0 until a design phase **D** is complete. The plan of 2026-11-27 included the API contract (OpenAPI) and the physical schema; the plan of 2026-11-23 included a test plan; none was written, and no visual design step existed. Phase D, in this order: **D-1** physical database schema for the whole domain model; **D-2** design system and high-fidelity mockups of the key screens (Home, School map, School page, Personal dashboard and one form), at 360 px and 1200 px; **D-3** test plan; **D-4** API contract (OpenAPI) for phase P1, after which each phase's contract is designed one phase ahead. (2) The product owner reviews and approves the mockups; no review by outside users is planned, which is recorded as a risk. (3) The MVP stays the 377 Must rows (`DEC-170`, `DEC-194`). (4) Hosting moves to Google Cloud Platform (the product owner has credits); a new ADR superseding ADR 0007 is written and accepted before phase P1 is coded; until then packages are shown to the product owner locally. The Railway set-up of R-02 was removed. (5) R-03 keeps its structure and accessibility; its colours and font are replaced by the outcome of D-2. (6) Packages are built one at a time: a package is merged before the next one starts. Pull requests are merged by rebase, since the repository allows no merge commits.
 - **Rationale:** Review with the product owner of the process followed since 2026-11-23: database, API and visual design are the foundations most costly to change once code depends on them.
 - **Consequences:** Roadmap 1.1 (phase D, §2.2 and §3); ADR 0007 marked under revision. Next: D-1.
+
+### DEC-196 — Physical database schema approved (D-1)
+- **Date:** 2026-12-05
+- **Closes:** — (design phase D, item D-1, `DEC-195`)
+- **Decision:** (1) The physical schema (`docs/architecture/database-schema.md`) is approved as version 1.0: 14 conventions and 58 PostgreSQL 18 tables, written and approved in eight batches, each run on PostgreSQL 18 with checks of its rules. (2) The proposals P-1 to P-42 are decided as written in the document, among them: display names of 1 to 50 characters; UUID v7 keys, the account key being its internal identifier; email uniqueness ignoring case; one unsubscribe link per email group; the Hanoi box for school locations; the school duplicate rule enforced by the database; outbox rows deleted at their final outcome and addresses kept as keyed hashes; one foreign key per item table for queue items, reviews and files; an append-only audit log enforced by a trigger; interim air-quality parameters stored and labelled as US AQI sub-indices; rich text as limited Markdown; statuses and scores computed when shown. (3) Tables added to the domain model: `refresh_token`, `email_outbox`, `alert_state` (for `DEC-168`), `shedlock`, `uploaded_file_content` and four link tables (§11 of the document). (4) Each package writes the Flyway migrations of its tables exactly as described; a change to a table is made in the document first.
+- **Rationale:** Item D-1 of `DEC-195`; review batch by batch with the product owner.
+- **Consequences:** Schema 1.0; roadmap item D-1 done. Next: D-2, the design system and mockups.
 
 ---
 
