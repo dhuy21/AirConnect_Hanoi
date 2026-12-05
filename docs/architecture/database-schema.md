@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.10 (batches 1 to 5 approved) | Product owner | 2026-12-05 |
+| Draft | 0.12 (batches 1 to 6 approved) | Product owner | 2026-12-05 |
 
 This document turns the logical [domain model](../product/domain-model.md) (v2.2)
 into the tables of the PostgreSQL 18 database (ADR 0004). It is item **D-1** of
@@ -20,7 +20,7 @@ time:
 | **3** | Notifications, email outbox and send log, blocked addresses; work queue, audit log, job runs, demonstration sessions | P1 | **Approved** (2026-12-05) |
 | **4** | Air quality: sources, stations, readings, pollution levels | P2 | **Approved** (2026-12-05) |
 | **5** | Solution groups, submissions, group updates, difficulty reports, reviews, uploaded files | P3 | **Approved** (2026-12-05) |
-| 6 | Handbook, success stories, content versions, home blocks, guidance texts, alerts | P4, P5 | To write |
+| **6** | Handbook, success stories, content versions, home blocks, guidance texts, alerts | P4, P5 | **Approved** (2026-12-05) |
 | 7 | Feedback board, opinions, connections, flags, contact messages | P6 | To write |
 | 8 | School-to-school help | P7 | To write |
 
@@ -842,3 +842,156 @@ Approved by the product owner on 2026-12-05.
 | P-27 | File description and file bytes in two tables; the original file name is not kept. | Lists never load file bytes (ADR 0005); a file name can hold personal data. |
 | P-28 | The response-scenario group is marked by a flag that the database keeps unique. | Renaming the group never breaks the rules tied to it (`DEC-157`). |
 | P-29 | Group statuses and completion scores are computed when shown, not stored. | Domain model §5; the map shows a few dozen schools in the demonstrator. A stored copy can be added later if the pilot needs speed. |
+
+---
+
+## 8. Batch 6 — Handbook, editorial content, dashboard alerts
+
+Domain-model entities: E23 Article, E24 Content version, E25 Article rating,
+E26 Success story, E27 Home content block, E37 Guidance text, E38 Alert log
+entry; plus `alert_state`, required by `DEC-168` (P-35).
+
+```mermaid
+erDiagram
+  school |o--o{ article : "author school"
+  article }o--o{ solution_group : "related groups"
+  article ||--o{ article_rating : "1 to 5 stars"
+  article ||--o{ content_version : "previous texts"
+  guidance_text ||--o{ content_version : "previous texts"
+  home_content_block ||--o{ content_version : "infographic versions"
+  school ||--o{ success_story : "tells"
+  solution_group ||--o{ success_story : "about"
+  account ||--o{ alert_log_entry : "alerted"
+  account ||--o{ alert_state : "per threshold"
+  monitoring_station ||--o{ alert_log_entry : "station"
+```
+
+Rich text (article bodies, home blocks) is stored as **Markdown** with a
+limited set of elements — headings, paragraphs, lists, links, bold, italic and
+images that are uploaded files — and rendered through a sanitiser; raw HTML is
+never stored or rendered (P-31). Short ordered lists of text (references, cited
+sources, video links) are `text[]` arrays (P-32).
+
+### 8.1 `article` (E23)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `title` | text | no | 1 to 200 (P-30) | FR-HBK-003 |
+| `summary` | text | no | 1 to 500 | FR-HBK-003 |
+| `body` | text | no | Markdown (P-31), 1 to 50,000 | FR-HBK-003 |
+| `article_type` | text | no | `implementation_guide` · `research_summary` · `policy_summary` · `faq` · `checklist` | FR-HBK-001 |
+| `credit` | text | no | ≤ 200; a person's name only with consent | FR-HBK-008, FR-HBK-009 |
+| `named_person_consent_note` | text | yes | ≤ 500; who agreed, when, how | FR-HBK-009, `DEC-162` |
+| `origin` | text | no | `editor` · `school_representative` · `operator_draft` · `external_material` | FR-HBK-006 to FR-HBK-012 |
+| `author_school_id` | uuid | yes | Foreign key to `school`; required exactly when origin is `school_representative` | FR-HBK-007, FR-HBK-010 |
+| `submitting_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL` | FR-HBK-007, `DEC-159` |
+| `editorial_state` | text | no | `draft` · `submitted` · `published` · `unpublished` | FR-HBK-006, FR-ADM-020 |
+| `review_state`, `sent_at`, `withdrawal_cause`, `withdrawn_at` | | yes | SG-4 (§4.1), **only for representatives' articles**: set exactly when origin is `school_representative` | FR-HBK-007, `DEC-066` |
+| `published_at`, `last_updated_at` | timestamptz | yes | First publication; last edit shown on the page | FR-HBK-003 |
+| `reference_list` | text[] | no | `{}` by default (`references` is a reserved word in SQL) | FR-HBK-003 |
+| `original_text_url` | text | yes | ≤ 500; required for research and policy summaries | FR-HBK-004 |
+| `translated_from_vietnamese` | boolean | no | `false` | FR-HBK-004 |
+| `health_related` | boolean | no | `false`; set by an editor | FR-HBK-013 |
+| `licence_note` | text | yes | ≤ 500 | NFR-054 |
+| SG-3 columns, `is_sample`, `demonstration_session_id` | | | C-10 | FR-HBK-013, FR-HBK-014 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+`article_solution_group (article_id, solution_group_id)` links articles to
+groups (FR-HBK-002). Index `(editorial_state, published_at DESC)` for the
+handbook list and the 3 latest articles of the home (FR-HOME-019). Personal
+columns: `submitting_account_id`, `named_person_consent_note`.
+
+### 8.2 `content_version` (E24)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `article_id`, `guidance_text_id`, `home_content_block_id` | uuid | yes | **Exactly one** set; `ON DELETE CASCADE` | FR-ADM-016 |
+| `content` | jsonb | no | Snapshot of the item's editable fields and SG-3 values before the edit (P-33) | FR-ADM-016, `DEC-162` |
+| `saved_at` | timestamptz | no | | FR-ADM-016 |
+| `saved_by_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL` | `DEC-159` |
+| `created_at` | timestamptz | no | C-3 (read-only) | — |
+
+### 8.3 `article_rating` (E25)
+
+`id`; `account_id` (foreign key, `ON DELETE SET NULL`: the rating stays,
+anonymous, so averages do not change — P-34); `article_id` (`ON DELETE
+CASCADE`); `stars` (1 to 5); `demonstration_session_id`; `created_at`,
+`updated_at`. `UNIQUE (account_id, article_id) WHERE account_id IS NOT NULL`:
+one rating per person and article, changeable. Individual ratings are never
+shown (FR-ACC-011). Personal column: `account_id`.
+
+### 8.4 `success_story` (E26)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| SG-4 columns | | | §4.1 | FR-HBK-016 |
+| `solution_group_id` | uuid | no | Foreign key to `solution_group` | FR-HBK-017 |
+| `title` | text | no | 1 to 120 | FR-HBK-016, `DEC-164` |
+| `text` | text | no | 1 to 5,000 | FR-HBK-016, `DEC-164` |
+| `video_urls` | text[] | no | At most 2 links to a video platform | FR-HBK-016, NFR-023 |
+| `published_at` | timestamptz | yes | Set on approval | FR-HBK-018 |
+| `demonstration_session_id` | uuid | yes | SG-1 | FR-ADM-033 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Images (0 to 5) are `uploaded_file` rows (batch 5). Whether a story is shown is
+derived (domain model §5).
+
+### 8.5 `home_content_block` (E27)
+
+`id`; `kind` (`about` · `infographic`, unique: one of each); `content`
+(Markdown, ≤ 10,000); `cited_sources` (`text[]`); SG-3 columns (infographic
+only); `created_at`, `updated_at`. Both rows are created by migration with
+draft wording from the content track (roadmap §3).
+
+### 8.6 `guidance_text` (E37)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `kind` | text | no | `response_scenario` · `daily_recommendation` · `health_advice` | `DEC-113` |
+| `level_position` | smallint | yes | 1 to 6; required exactly for scenarios and health advice | FR-DASH-010 |
+| `recommendation_key` | text | yes | ≤ 50; required exactly for daily recommendations; fixed by the rule table in code | FR-ADM-019, `DEC-167` |
+| `text` | text | no | 1 to 3,000 | FR-DASH-008 |
+| `cited_sources` | text[] | no | At least one source | FR-AQ-025 |
+| SG-3 columns, `is_sample` | | | C-10 | FR-AQ-025, FR-DASH-011 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+`UNIQUE (kind, level_position) WHERE recommendation_key IS NULL` and
+`UNIQUE (recommendation_key)`. Editors change the text only; rows are created
+by migration (FR-ADM-019).
+
+### 8.7 `alert_log_entry` (E38) and `alert_state`
+
+`alert_log_entry`: `id`; `account_id` (`ON DELETE CASCADE`); `threshold`
+(`4` or `6`, the level positions 151 and 301); `station_id`; `reading_id`;
+`crossed_at`; `email_sent_at` (optional); `demonstration_session_id`;
+`created_at`. Index `(account_id, threshold, crossed_at)`: at most one alert
+email per threshold per day (FR-NOTIF-031). Deleted after 30 days (NFR-012).
+
+`alert_state` (P-35): `account_id` (`ON DELETE CASCADE`), `threshold`, primary
+key on both; `is_above` (boolean); `changed_at`. It holds the state of the
+lifecycle §4.17 of the domain model — *below* or *at or above* the threshold —
+so that one alert is given per crossing, a period of out-of-date data does not
+reset it, and a change of nearest station does not create an alert
+(`DEC-168`).
+
+Foreign keys added with this batch (C-13): `work_queue_item.success_story_id`
+and `.article_id`, `review.success_story_id` and `.article_id`,
+`uploaded_file.success_story_id` and `.article_id`.
+
+### 8.8 Decisions of batch 6
+
+Approved by the product owner on 2026-12-05. `alert_state` (P-35) adds to the
+domain model; it is recorded with the decision that approves D-1 as a whole.
+
+| # | Decision | Reason |
+|---|---|---|
+| P-30 | Lengths: article title ≤ 200, summary ≤ 500, body ≤ 50,000, credit ≤ 200, consent note, licence note and links ≤ 500, home block ≤ 10,000, guidance text ≤ 3,000. Success-story limits come from `DEC-164`. | The register sets limits for success stories only. |
+| P-31 | Rich text stored as **Markdown** with a limited set of elements, rendered through a sanitiser; never raw HTML. | Safe against script injection (NFR-025), readable in versions, simple editor; the editor screen of the wireframes needs nothing more. |
+| P-32 | Short lists (references, cited sources, video links) as text arrays. | No extra table for a few lines of text. |
+| P-33 | A content version keeps a JSON snapshot of the item's fields. | One table serves articles, guidance texts and the infographic. |
+| P-34 | A rating stays, anonymous, after its author's account is deleted. | Domain model: the account link is required only while the account exists; averages do not jump. |
+| P-35 | **New table `alert_state`** (per account and threshold). | `DEC-168` keeps the alert state per account and threshold, but the domain model has no entity to hold it; without it, one alert per crossing cannot be guaranteed. |
