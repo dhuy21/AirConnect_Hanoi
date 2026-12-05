@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.12 (batches 1 to 6 approved) | Product owner | 2026-12-05 |
+| Draft | 0.14 (batches 1 to 7 approved) | Product owner | 2026-12-05 |
 
 This document turns the logical [domain model](../product/domain-model.md) (v2.2)
 into the tables of the PostgreSQL 18 database (ADR 0004). It is item **D-1** of
@@ -21,7 +21,7 @@ time:
 | **4** | Air quality: sources, stations, readings, pollution levels | P2 | **Approved** (2026-12-05) |
 | **5** | Solution groups, submissions, group updates, difficulty reports, reviews, uploaded files | P3 | **Approved** (2026-12-05) |
 | **6** | Handbook, success stories, content versions, home blocks, guidance texts, alerts | P4, P5 | **Approved** (2026-12-05) |
-| 7 | Feedback board, opinions, connections, flags, contact messages | P6 | To write |
+| **7** | Feedback board, opinions, connections, flags, contact messages | P6 | **Approved** (2026-12-05) |
 | 8 | School-to-school help | P7 | To write |
 
 ---
@@ -995,3 +995,149 @@ domain model; it is recorded with the decision that approves D-1 as a whole.
 | P-33 | A content version keeps a JSON snapshot of the item's fields. | One table serves articles, guidance texts and the infographic. |
 | P-34 | A rating stays, anonymous, after its author's account is deleted. | Domain model: the account link is required only while the account exists; averages do not jump. |
 | P-35 | **New table `alert_state`** (per account and threshold). | `DEC-168` keeps the alert state per account and threshold, but the domain model has no entity to hold it; without it, one alert per crossing cannot be guaranteed. |
+
+---
+
+## 9. Batch 7 — Feedback board and contact
+
+Domain-model entities: E28 Feedback report, E29 Pollution-cause type,
+E30 Forwarded-to unit, E31 Private reply, E32 Opinion, E33 Connection request,
+E34 Flag, E35 Contact message, E36 Contact reply.
+
+```mermaid
+erDiagram
+  ward_commune ||--o{ feedback_report : "where"
+  school |o--o{ feedback_report : "related school"
+  pollution_cause_type |o--o{ feedback_report : "cause"
+  forwarded_to_unit |o--o{ feedback_report : "forwarded to"
+  feedback_report ||--o{ private_reply : "to the submitter"
+  feedback_report ||--o{ opinion : "reactions"
+  feedback_report ||--o{ connection_request : "Need and Support"
+  feedback_report ||--o{ flag : "flags"
+  contact_message ||--o{ contact_reply : "replies"
+```
+
+### 9.1 `feedback_report` (E28)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `title` | text | no | 1 to 150 (P-36) | FR-FBK-003 |
+| `description` | text | no | 1 to 5,000; shown as written, never edited | FR-FBK-003, `DEC-147` |
+| `category` | text | no | `pollution_cause` · `implementation_difficulty` | FR-FBK-002 |
+| `pollution_cause_type_id` | uuid | yes | Foreign key; required exactly when the category is `pollution_cause` | FR-FBK-002 |
+| `ward_commune_id` | uuid | no | Foreign key to `ward_commune` | FR-FBK-003 |
+| `school_id` | uuid | yes | Foreign key to `school` (related school) | FR-FBK-003 |
+| `observed_on` | date | yes | | FR-FBK-003 |
+| `visitor_contact_email` | text | yes | ≤ 254; operators only; **empty once the report is closed** (P-39) | FR-FBK-004 |
+| `submitter_account_id` | uuid | yes | Foreign key to `account`, `ON DELETE SET NULL` (shown as "Former user") | FR-FBK-024, NFR-059 |
+| `moderation_state` | text | no | `pending` · `published` · `rejected` · `unpublished` | FR-ADM-009 |
+| `rejection_reason` | text | yes | 1 to 1,000; required exactly when rejected | FR-ADM-010 |
+| `rejected_at` | timestamptz | yes | Required exactly when rejected; starts the 30-day deletion | NFR-012 |
+| `unpublish_reason` | text | yes | 1 to 1,000; required exactly when unpublished | FR-ADM-053 |
+| `follow_up_status` | text | yes | `received` · `forwarded` · `in_progress` · `resolved` · `cannot_resolve_now`; set from publication | FR-FBK-020 |
+| `facts_checked` | boolean | no | `false` | FR-FBK-009 |
+| `progress_summary` | text | yes | ≤ 2,000 | FR-FBK-020 |
+| `forwarded_to_unit_id` | uuid | yes | Foreign key to `forwarded_to_unit` | FR-ADM-013 |
+| `expected_timing` | text | yes | ≤ 200 | FR-FBK-020 |
+| `internal_notes`, `unresolved_parts` | text | yes | ≤ 5,000 each; operators | FR-FBK-019, FR-FBK-025 |
+| `received_at` | timestamptz | no | | FR-FBK-023 |
+| `published_at` | timestamptz | yes | Start of the 7-day first-reply target | FR-FBK-022 |
+| `first_replied_at` | timestamptz | yes | Set once | FR-FBK-023 |
+| `closed_at` | timestamptz | yes | Set on rejection, unpublishing, *resolved*, *cannot be resolved now*; cleared on reopening | FR-ADM-012 |
+| `featured_at` | timestamptz | yes | At most 3 featured, checked by the backend | FR-HOME-020 |
+| `is_sample`, `demonstration_session_id` | | | C-10 | FR-FBK-031 |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+Indexes: `(moderation_state, published_at DESC)` for the board, `(ward_commune_id)`,
+`(school_id)`. Personal columns: `visitor_contact_email`, `submitter_account_id`.
+Photos (0 to 3) are `uploaded_file` rows (batch 5).
+
+### 9.2 Reference lists: `pollution_cause_type` (E29) and `forwarded_to_unit` (E30)
+
+Both: `id`; `name` (≤ 100, unique; Vietnamese form for authorities);
+`is_retired` (default `false`); `created_at`, `updated_at`. The initial cause
+types (construction site, traffic, waste burning, industry, other) are loaded by
+migration; never deleted (FR-ADM-031).
+
+### 9.3 `private_reply` (E31)
+
+`id`; `feedback_report_id` (`ON DELETE CASCADE`); `text` (1 to 2,000); `sent_at`;
+`author_account_id` (`ON DELETE SET NULL`; shown as "AirConnect Hanoi
+operators"); `delivery` (`visitor_email` · `my_reports`); `demonstration_session_id`;
+`created_at`. Personal: addressed to the submitter.
+
+### 9.4 `opinion` (E32)
+
+`id`; `account_id` (`ON DELETE SET NULL`: the opinion stays in the counts,
+NFR-059); `feedback_report_id` (`ON DELETE CASCADE`); `opinion_type` (`support`
+· `need` · `innovate` · `seen_too`); `demonstration_session_id`; `created_at`,
+`updated_at`. `UNIQUE (account_id, feedback_report_id) WHERE account_id IS NOT
+NULL`: one opinion per person and report. Personal column: `account_id`.
+
+### 9.5 `connection_request` (E33)
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2; **also the connection identifier written in the audit log** (P-37) | `DEC-142` |
+| `feedback_report_id` | uuid | no | `ON DELETE CASCADE` | FR-FBK-018 |
+| `operator_account_id`, `need_account_id`, `support_account_id` | uuid | yes | Foreign keys to `account`, `ON DELETE SET NULL`; a *pending* request is deleted by the backend when one of the two users deletes the account | FR-FBK-018, `DEC-159` |
+| `need_answer`, `support_answer` | text | no | `no_answer` · `agree` · `decline` | FR-NOTIF-051 |
+| `state` | text | no | `pending` · `connected` · `declined` · `cancelled` | `DEC-163` |
+| `connected_at` | timestamptz | yes | Required exactly when connected | FR-NOTIF-029 |
+| `cancellation_cause` | text | yes | `opinion_changed` · `report_unpublished`; required exactly when cancelled | `DEC-163` |
+| `demonstration_session_id` | uuid | yes | SG-1 | `DEC-161` |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+The foreign key `consent_record.connection_request_id` (batch 1) is added here
+(C-13). Personal columns: the three account links.
+
+### 9.6 `flag` (E34)
+
+`id`; `feedback_report_id` (`ON DELETE CASCADE`); `flagging_account_id`
+(`ON DELETE SET NULL`; never shown to moderators); `flagged_at`; `decision`
+(`kept` · `unpublished`), `decision_reason` (1 to 1,000), `decided_at` and
+`deciding_moderator_id` (`ON DELETE SET NULL`) — all four set together;
+`demonstration_session_id`; `created_at`, `updated_at`. `UNIQUE
+(flagging_account_id, feedback_report_id) WHERE flagging_account_id IS NOT
+NULL`. Personal column: `flagging_account_id`.
+
+### 9.7 `contact_message` (E35) and `contact_reply` (E36)
+
+`contact_message`:
+
+| Column | Type | Null | Rule | Source |
+|---|---|---|---|---|
+| `id` | uuid | no | C-2 | — |
+| `request_type` | text | no | `website_problem` · `school_wishing_to_take_part` · `general_question` · `account_or_data_request` · `other` | FR-FBK-027 |
+| `message` | text | no | 1 to 5,000 | FR-FBK-028 |
+| `reply_email` | text | no | ≤ 254; never shown to handlers | `DEC-144` |
+| `school_name` | text | yes | ≤ 200; required exactly for `school_wishing_to_take_part` | FR-FBK-028 |
+| `ward_commune_id` | uuid | yes | Foreign key; required exactly for `school_wishing_to_take_part` | FR-FBK-028 |
+| `sender_account_id` | uuid | yes | Foreign key to `account`, **`ON DELETE CASCADE`**: an account's messages are deleted with it (P-38) | `DEC-159` |
+| `received_by_email` | boolean | no | `false`; true when an administrator entered it | NFR-010 |
+| `state` | text | no | `new` · `answered` · `closed`; never reopened | FR-ADM-015 |
+| `current_queue` | text | no | `administrators` · `operators` · `moderators` · `editors`; `account_or_data_request` always `administrators` | FR-ADM-015, `DEC-144` |
+| `received_at` | timestamptz | no | A data request is answered within 15 days | NFR-010 |
+| `demonstration_session_id` | uuid | yes | SG-1 | `DEC-161` |
+| `created_at`, `updated_at` | timestamptz | no | C-3 | — |
+
+`contact_reply`: `id`; `contact_message_id` (`ON DELETE CASCADE`); `text` (1 to
+5,000); `handler_account_id` (`ON DELETE SET NULL`); `sent_at`;
+`demonstration_session_id`; `created_at`. Personal columns: `reply_email`,
+`message`, `sender_account_id`.
+
+Foreign keys added with this batch (C-13): `uploaded_file.feedback_report_id`,
+`work_queue_item.feedback_report_id` and `.contact_message_id`,
+`consent_record.connection_request_id`.
+
+### 9.8 Decisions of batch 7
+
+Approved by the product owner on 2026-12-05.
+
+| # | Decision | Reason |
+|---|---|---|
+| P-36 | Lengths: report title ≤ 150, description ≤ 5,000, rejection and unpublish reasons and flag decision reason ≤ 1,000, progress summary ≤ 2,000, expected timing ≤ 200, internal notes and unresolved parts ≤ 5,000, private reply ≤ 2,000, contact message and reply ≤ 5,000, school name ≤ 200, reference-list names ≤ 100. | The register sets none; a description of a page or two, reasons of a paragraph. |
+| P-37 | The connection identifier in the audit log is the connection request's own `id`. | No extra column; the audit entry still holds no identity (`DEC-142`). |
+| P-38 | Contact messages of a deleted account are deleted by the database, with their replies. | Domain model: "messages linked to the account are deleted with their replies" (`DEC-159`). |
+| P-39 | The visitor's email must be empty once a report is closed, enforced by the database. | FR-FBK-004: "deleted when the report is closed". A forgotten deletion becomes impossible. |
