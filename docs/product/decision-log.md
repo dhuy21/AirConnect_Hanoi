@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.18 | Product owner | 2026-12-06 |
+| Approved | 2.19 | Product owner | 2026-12-06 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -2198,6 +2198,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) ADR 0010 is accepted and supersedes ADR 0007 (Railway): Cloud Run in `asia-southeast1` scaling to zero, Cloud SQL for PostgreSQL 18 (Enterprise edition, `db-f1-micro`), Cloud Scheduler, Secret Manager, Artifact Registry; one GCP project for staging and one for production (created at go-live); Terraform with its state on the product owner's machine. (2) Backups: 7 automated daily backups and 7 days of point-in-time recovery, stored in Singapore; the privacy notice states backups kept up to 7 days (replaces the 27 days of `DEC-192`). (3) Scheduled work is triggered by Cloud Scheduler through three authenticated job endpoints (every 5 minutes, every hour, every day), amending ADR 0006; emails are sent right after their transaction commits, with retries every 5 minutes and bounces read every hour, amending ADR 0008. (4) The production domain uses Cloud Run domain mapping (Preview), accepted for the demonstrator and revisited at the pilot. (5) The staging database is deleted between demonstrations and re-created empty by Terraform. (6) Monitoring with Cloud Logging (30 days), Error Reporting and a Cloud Monitoring uptime check; a budget alert at 16 USD and a Cloud Run spend cap; deployment from GitHub Actions with Workload Identity Federation. (7) The billing account is upgraded to a paid account before the 90-day trial ends. The cost after the trial is about 13 to 14.5 USD a month, within NFR-040.
 - **Rationale:** Research of 2026-12-06 (sources in ADR 0010): the only option within 20 USD a month where Google runs the database, backups and certificates.
 - **Consequences:** ADR 0010 accepted, ADR 0007 superseded, ADR 0006 and ADR 0008 amended; register 2.11 (notes on NFR-005 and NFR-032); roadmap: R-02's staging and R-41's production on GCP. To check on staging: the `vi-x-icu` collation, the Java cold start, the price of `db-f1-micro`.
+
+### DEC-200 — Backend of phase P1 before the designs; hosting work paused
+- **Date:** 2026-12-06
+- **Closes:** — (amends `DEC-195`)
+- **Decision:** (1) The backend of phase P1 (R-04 to R-08: migrations, services, API, tests) is coded now, from the approved schema (D-1), API contract (D-4) and test plan (D-3), one package at a time. The screens of these packages, and the colours and font of R-03, are built when the designs of D-2 are approved. (2) Hosting is Google Cloud Platform; no further hosting work (set-up, checks, research) is done until the product owner opens that phase. Packages are run and shown locally (Docker image, Mailpit for emails); the set-up checks that need the cloud, a domain or an email provider are done in that phase. The staging infrastructure already merged (R-02, `infra/gcp`) stays in the repository unused. (3) A package whose backend is built shows "Backend done; screens wait for D-2" in the roadmap; it is *Done* when its screens are built and its "Done when" is shown.
+- **Rationale:** The product owner, 2026-12-05 and 2026-12-06: code comes first; the hosting platform is known (GCP) and is not studied further before its phase. The backend depends only on documents already approved.
+- **Consequences:** `DEC-195` (1) and (4) amended; roadmap 1.6 (phase D note, §2.2). Next: R-04 backend.
 
 ---
 
