@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.15 | Product owner | 2026-12-05 |
+| Approved | 2.16 | Product owner | 2026-12-06 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -2173,6 +2173,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) The physical schema (`docs/architecture/database-schema.md`) is approved as version 1.0: 14 conventions and 58 PostgreSQL 18 tables, written and approved in eight batches, each run on PostgreSQL 18 with checks of its rules. (2) The proposals P-1 to P-42 are decided as written in the document, among them: display names of 1 to 50 characters; UUID v7 keys, the account key being its internal identifier; email uniqueness ignoring case; one unsubscribe link per email group; the Hanoi box for school locations; the school duplicate rule enforced by the database; outbox rows deleted at their final outcome and addresses kept as keyed hashes; one foreign key per item table for queue items, reviews and files; an append-only audit log enforced by a trigger; interim air-quality parameters stored and labelled as US AQI sub-indices; rich text as limited Markdown; statuses and scores computed when shown. (3) Tables added to the domain model: `refresh_token`, `email_outbox`, `alert_state` (for `DEC-168`), `shedlock`, `uploaded_file_content` and four link tables (§11 of the document). (4) Each package writes the Flyway migrations of its tables exactly as described; a change to a table is made in the document first.
 - **Rationale:** Item D-1 of `DEC-195`; review batch by batch with the product owner.
 - **Consequences:** Schema 1.0; roadmap item D-1 done. Next: D-2, the design system and mockups.
+
+### DEC-197 — Test plan approved (D-3)
+- **Date:** 2026-12-06
+- **Closes:** — (design phase D, item D-3, `DEC-195`)
+- **Decision:** (1) The test plan (`docs/architecture/test-plan.md`) is approved as version 1.0. Its levels are unit, integration (on PostgreSQL 18), contract, architecture, permissions, accessibility, end-to-end, manual and security; its rules T-1 to T-9 apply to every package. (2) End-to-end tests use Playwright on Chromium, Firefox and WebKit, at 360 px and 1280 px, on every pull request. (3) Every Must row has at least one check. Tests name their rows (`@Covers`, `[ROW-ID]`), and manual checks are recorded in `docs/qa/manual-checks.md`. A script reports the coverage of the rows; CI fails only for rows of packages marked *Done*. (4) Code coverage is reported, not a gate. (5) The product owner checks real devices and in-app browsers by hand with a checklist (NFR-043). (6) Order inside phase D: D-3 came before D-2 while the product owner prepares the designs (Stitch, Figma); the three images of the discarded code are not used, only its logo.
+- **Rationale:** Item D-3 of `DEC-195`; choices of the product owner.
+- **Consequences:** Test plan 1.0; roadmap item D-3 done. Next: D-2 once the designs are received.
 
 ---
 
