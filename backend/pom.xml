@@ -20,6 +20,7 @@
 		<springdoc.version>3.2.1</springdoc.version>
 		<archunit.version>1.5.1</archunit.version>
 		<cloud-sql-socket-factory.version>1.31.2</cloud-sql-socket-factory.version>
+		<shedlock.version>7.12.0</shedlock.version>
 	</properties>
 
 	<dependencies>
@@ -54,6 +55,16 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+		<!-- One instance runs a scheduled job at a time (ADR 0006) -->
+		<dependency>
+			<groupId>net.javacrumbs.shedlock</groupId>
+			<artifactId>shedlock-provider-jdbc-template</artifactId>
+			<version>${shedlock.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springdoc</groupId>
