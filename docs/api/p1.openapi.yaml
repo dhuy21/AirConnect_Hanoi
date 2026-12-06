@@ -1,12 +1,13 @@
 openapi: 3.1.0
 info:
   title: AirConnect Hanoi API — phase P1
-  version: 0.2.0
+  version: 0.3.0
   summary: Contract of phase P1, written before its code (D-4, DEC-195).
   description: |
     Conventions and review notes: docs/api/README.md.
     Batch 1 — R-05 registration and email verification.
     Batch 2 — R-06 sign-in, sessions and password reset.
+    Batch 3 — R-07 My account, notifications, email settings and unsubscribe.
 servers:
   - url: /
 tags:
@@ -14,6 +15,10 @@ tags:
     description: R-05 — registration and email verification (UF-07)
   - name: auth
     description: R-06 — sign-in, sessions and password reset (UF-08, ADR 0009)
+  - name: me
+    description: R-07 — My account, notifications, email settings (UF-09, UF-10)
+  - name: unsubscribe
+    description: R-07 — unsubscribe without signing in (FR-NOTIF-005)
 
 paths:
   /api/registrations/settings:
@@ -196,8 +201,220 @@ paths:
         '204': { description: Password changed }
         '400': { $ref: '#/components/responses/Invalid' }
 
+  /api/me:
+    get:
+      tags: [me]
+      operationId: getMyAccount
+      summary: All data held about the account (FR-ACC-034, FR-ACC-009)
+      responses:
+        '200':
+          description: Account data
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyAccount' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [me]
+      operationId: updateMyAccount
+      summary: Change the display name
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DisplayNameChange' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyAccount' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/me/password:
+    post:
+      tags: [me]
+      operationId: changeMyPassword
+      summary: Change the password; this session kept, every other session ended (NFR-019)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordChange' }
+      responses:
+        '204': { description: Changed; new cookies set for this session }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/me/email-change:
+    post:
+      tags: [me]
+      operationId: requestEmailChange
+      summary: Ask to change the address, with the current password (P-A9)
+      description: A 48-hour link goes to the new address; it is confirmed with POST /api/email-verifications.
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailChange' }
+      responses:
+        '202': { $ref: '#/components/responses/AcceptedNeutral' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/me/deletion:
+    post:
+      tags: [me]
+      operationId: deleteMyAccount
+      summary: Delete the account, with the password (FR-ACC-029)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordConfirmation' }
+      responses:
+        '204': { description: Deleted; cookies cleared; deletion email sent }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/me/notifications:
+    get:
+      tags: [me]
+      operationId: listMyNotifications
+      summary: The notification list, newest first (FR-DASH-020)
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: A page of notifications
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/me/notifications/{id}/read:
+    post:
+      tags: [me]
+      operationId: markNotificationRead
+      summary: Mark one notification read
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Marked read }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/me/notifications/read-all:
+    post:
+      tags: [me]
+      operationId: markAllNotificationsRead
+      summary: Mark all as read (FR-NOTIF-045)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      responses:
+        '204': { description: All marked read }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/me/email-settings:
+    get:
+      tags: [me]
+      operationId: getMyEmailSettings
+      summary: The email settings and the alert-consent wording version
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [me]
+      operationId: updateMyEmailSettings
+      summary: Save the settings; an alert opt-in or withdrawal writes a consent record (FR-NOTIF-006)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailSettingsUpdate' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailSettings' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/unsubscribe:
+    post:
+      tags: [unsubscribe]
+      operationId: unsubscribe
+      summary: The Unsubscribe page, without signing in (FR-NOTIF-005)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+      responses:
+        '200':
+          description: The email group switched off
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UnsubscribeResult' }
+        '400': { $ref: '#/components/responses/Invalid' }
+
+  /api/unsubscribe/one-click:
+    post:
+      tags: [unsubscribe]
+      operationId: unsubscribeOneClick
+      summary: One-click unsubscribe of mailbox providers (RFC 8058); token in the URL, no CSRF header (P-A11)
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema: { type: string, minLength: 20, maxLength: 200 }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [List-Unsubscribe]
+              properties:
+                List-Unsubscribe: { type: string, const: One-Click }
+      responses:
+        '200': { description: The email group switched off }
+        '400': { $ref: '#/components/responses/Invalid' }
+
 components:
   parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
     XsrfToken:
       name: X-XSRF-TOKEN
       in: header
@@ -218,6 +435,16 @@ components:
           schema: { $ref: '#/components/schemas/Problem' }
     Unauthorized:
       description: Not signed in, or credentials refused (INVALID_CREDENTIALS, NOT_SIGNED_IN, REFRESH_INVALID)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Not found, or not visible to this account
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: Conflicting state (EMAIL_IN_USE, LAST_ADMINISTRATOR)
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -351,6 +578,121 @@ components:
         token: { type: string, minLength: 20, maxLength: 200 }
         newPassword: { type: string, minLength: 8, maxLength: 128 }
 
+    MyAccount:
+      type: object
+      required: [accountId, email, displayName, ageConfirmedOn, createdAt, roles, isTestAccount]
+      properties:
+        accountId: { type: string, format: uuid }
+        email: { type: string, format: email }
+        pendingEmail: { type: [string, 'null'], format: email }
+        displayName: { type: string }
+        ageConfirmedOn: { type: string, format: date }
+        linkedSchool:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/SchoolRef'
+        representedSchool:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/SchoolRef'
+        createdAt: { type: string, format: date-time }
+        roles:
+          type: array
+          items: { type: string, enum: [editor, moderator, operator, administrator] }
+        isTestAccount: { type: boolean }
+
+    SchoolRef:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+
+    DisplayNameChange:
+      type: object
+      additionalProperties: false
+      required: [displayName]
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 50 }
+
+    PasswordChange:
+      type: object
+      additionalProperties: false
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, minLength: 1, maxLength: 128 }
+        newPassword: { type: string, minLength: 8, maxLength: 128 }
+
+    EmailChange:
+      type: object
+      additionalProperties: false
+      required: [newEmail, currentPassword]
+      properties:
+        newEmail: { type: string, format: email, maxLength: 254 }
+        currentPassword: { type: string, minLength: 1, maxLength: 128 }
+
+    PasswordConfirmation:
+      type: object
+      additionalProperties: false
+      required: [password]
+      properties:
+        password: { type: string, minLength: 1, maxLength: 128 }
+
+    Notification:
+      type: object
+      required: [id, eventType, text, createdAt, isRead]
+      properties:
+        id: { type: string, format: uuid }
+        eventType: { type: string, description: Catalogue code of the physical schema §5.9 }
+        text: { type: string, description: Written by the backend from the event's template (P-A10) }
+        relatedItemType: { type: [string, 'null'] }
+        relatedItemId: { type: [string, 'null'], format: uuid }
+        createdAt: { type: string, format: date-time }
+        isRead: { type: boolean }
+
+    NotificationPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Notification' }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer }
+
+    EmailSettings:
+      type: object
+      required: [reviewEmails, helpEmails, reportEmails, staffEmails, alertOptIn, alertConsentWordingVersion]
+      properties:
+        reviewEmails: { type: boolean }
+        helpEmails: { type: boolean }
+        reportEmails: { type: boolean }
+        staffEmails: { type: boolean }
+        alertOptIn: { type: boolean }
+        alertConsentWordingVersion: { type: string, maxLength: 100 }
+
+    EmailSettingsUpdate:
+      type: object
+      additionalProperties: false
+      required: [reviewEmails, helpEmails, reportEmails, staffEmails, alertOptIn, alertConsentWordingVersion]
+      properties:
+        reviewEmails: { type: boolean }
+        helpEmails: { type: boolean }
+        reportEmails: { type: boolean }
+        staffEmails: { type: boolean }
+        alertOptIn: { type: boolean }
+        alertConsentWordingVersion:
+          type: string
+          maxLength: 100
+          description: The wording the person saw; recorded with an opt-in or withdrawal (NFR-006).
+
+    UnsubscribeResult:
+      type: object
+      required: [emailGroup]
+      properties:
+        emailGroup: { type: string, enum: [review, help, report, staff, alert] }
+
     ProblemCode:
       type: string
       description: Stable codes; each batch adds its own.
@@ -373,3 +715,7 @@ components:
         - ACCOUNT_LOCKED
         - NOT_SIGNED_IN
         - REFRESH_INVALID
+        - CURRENT_PASSWORD_WRONG
+        - EMAIL_IN_USE
+        - LAST_ADMINISTRATOR
+        - NOT_FOUND

@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.4 (batches 1 and 2 approved) | Product owner | 2026-12-06 |
+| Draft | 0.6 (batches 1 to 3 approved) | Product owner | 2026-12-06 |
 
 Item **D-4** of the design phase (`DEC-195`): the HTTP API of phase P1, written
 **before** its code. The machine-readable contract is
@@ -18,7 +18,7 @@ It follows the [user flows](../product/user-flows.md), the
 |---|---|---|
 | **1** | Conventions; R-05 registration and email verification | **Approved** (2026-12-06) |
 | **2** | R-06 sign-in, sessions, password reset | **Approved** (2026-12-06) |
-| 3 | R-07 My account, email settings, unsubscribe, notifications | To write |
+| **3** | R-07 My account, email settings, unsubscribe, notifications | **Approved** (2026-12-06) |
 | 4 | R-08 staff roles, account administration, audit log, test accounts | To write |
 
 ---
@@ -188,4 +188,59 @@ Approved by the product owner on 2026-12-06.
 | P-A6 | The reason a person cannot enter (unverified, suspended, locked, demonstrator) is given **only after a correct password**; otherwise always `INVALID_CREDENTIALS`. | Nobody learns whether an address has an account by trying it (`DEC-183` (5)). |
 | P-A7 | Sign-in, refresh and `GET /api/auth/session` return the same session info, including the roles and the number of unread notifications for the bell. | One call at start shows the right header (wireframe shell, FR-NOTIF-045). |
 | P-A8 | `GET /api/auth/csrf` sets the CSRF cookie before the first form. | Registration and sign-in are the first requests that change data. |
+
+---
+
+## 7. R-07 — My account, notifications, email settings, unsubscribe (UF-09, UF-10)
+
+All endpoints except unsubscribe need a signed-in account and act on that
+account only (`/api/me`).
+
+| Endpoint | Purpose | Answers | Rows |
+|---|---|---|---|
+| `GET /api/me` | All data held about the account: email, pending email, display name, age-confirmation date, linked school, creation date, roles, represented school | `200` | FR-ACC-034, FR-ACC-009 |
+| `PATCH /api/me` | Change the display name | `200`; `400` | FR-ACC-034 |
+| `POST /api/me/password` | Change the password with the current one; this session kept with new cookies, every other session ended; "password changed" email | `204`; `400` `CURRENT_PASSWORD_WRONG` or password codes | FR-ACC-034, NFR-017, NFR-019 |
+| `POST /api/me/email-change` | Ask to change the address, **with the current password** (P-A9); a 48-hour link goes to the new address; confirmed through `POST /api/email-verifications` | `202`; `400`; `409` `EMAIL_IN_USE` | FR-ACC-034, FR-ACC-006 |
+| `POST /api/me/deletion` | Delete the account, with the password | `204` (cookies cleared, deletion email sent); `400` `CURRENT_PASSWORD_WRONG`; `409` `LAST_ADMINISTRATOR` | FR-ACC-029, FR-NOTIF-015 |
+| `GET /api/me/notifications?page&size` | The notification list, newest first | `200` page | FR-DASH-020, FR-NOTIF-001 |
+| `POST /api/me/notifications/{id}/read` | Mark one item read (when it is opened) | `204`; `404` | FR-NOTIF-045 |
+| `POST /api/me/notifications/read-all` | "Mark all as read" | `204` | FR-NOTIF-045 |
+| `GET /api/me/email-settings` | The four workflow groups, the alert email, and the alert-consent wording version | `200` | FR-NOTIF-004 |
+| `PUT /api/me/email-settings` | Save the settings; an alert opt-in or withdrawal writes a consent record | `200` | FR-NOTIF-004, FR-NOTIF-006, NFR-006 |
+| `POST /api/unsubscribe` | The **Unsubscribe page**: token in the body, no sign-in | `200` with the group switched off; `400` `LINK_INVALID` | FR-NOTIF-005, FR-NOTIF-006 |
+| `POST /api/unsubscribe/one-click?token=…` | Mailbox providers' one-click unsubscribe (RFC 8058), body `List-Unsubscribe=One-Click`; token in the URL and no CSRF header, as the standard requires (P-A11) | `200` | FR-NOTIF-005 |
+
+A notification item:
+
+```json
+{
+  "id": "0193a5c0-…",
+  "eventType": "review_changes_requested",
+  "text": "Changes were requested on the update of “Adapted facilities”.",
+  "relatedItemType": "group_update",
+  "relatedItemId": "0193a5b9-…",
+  "createdAt": "2026-12-06T02:15:00Z",
+  "isRead": false
+}
+```
+
+The `text` is written by the backend from the event's template (P-A10), in
+English, without quoting user-written text (FR-NOTIF-007) and without another
+user's personal information (FR-NOTIF-040). Opening an item whose content no
+longer exists shows "This content is no longer available" (UF-10 E1).
+
+---
+
+## 8. Decisions of batch 3
+
+Approved by the product owner on 2026-12-06. P-A9 adds the current password to
+the email change of the user flow UF-09 step 4; it is recorded with the decision
+that approves D-4 as a whole.
+
+| # | Decision | Reason |
+|---|---|---|
+| P-A9 | Changing the email address requires the **current password**. | The register does not say; without it, anyone using an unlocked phone could take over the account by changing its address. |
+| P-A10 | Notification texts are written by the backend from templates (one place for the list and the emails). | Same wording everywhere; FR-NOTIF-007 and FR-NOTIF-040 enforced in one place. |
+| P-A11 | One exception to A-4 and A-9: the one-click unsubscribe endpoint takes its token in the URL and no CSRF header. | Required by RFC 8058, used by Gmail and Yahoo; the token only switches off one email group and does nothing else. |
 
