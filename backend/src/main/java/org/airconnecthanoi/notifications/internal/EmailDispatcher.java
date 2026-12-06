@@ -4,12 +4,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
@@ -61,12 +57,9 @@ public class EmailDispatcher {
 
 	private final InternetAddress from;
 
-	private final Set<String> allowList;
-
 	public EmailDispatcher(EmailOutbox outbox, AddressProtection protection, JavaMailSender mailSender,
 			DemonstratorMode demonstratorMode, Clock clock, PlatformTransactionManager transactionManager,
-			@Value("${airconnect.email.from-address}") String fromAddress,
-			@Value("${airconnect.email.allow-list}") String allowList) throws Exception {
+			@Value("${airconnect.email.from-address}") String fromAddress) throws Exception {
 		this.outbox = outbox;
 		this.protection = protection;
 		this.mailSender = mailSender;
@@ -76,10 +69,6 @@ public class EmailDispatcher {
 		this.newTransaction = new TransactionTemplate(transactionManager);
 		this.newTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 		this.from = new InternetAddress(fromAddress, Emails.SENDER_NAME, StandardCharsets.UTF_8.name());
-		this.allowList = Arrays.stream(allowList.split(","))
-			.map((address) -> address.trim().toLowerCase(Locale.ROOT))
-			.filter((address) -> !address.isEmpty())
-			.collect(Collectors.toUnmodifiableSet());
 	}
 
 	/** One attempt for the email, if it is due and not held by another caller. */
@@ -111,7 +100,7 @@ public class EmailDispatcher {
 		if (outbox.isBlocked(hash)) {
 			return "refused";
 		}
-		if (demonstratorMode.isOn() && !allowList.contains(email.to().toLowerCase(Locale.ROOT))) {
+		if (demonstratorMode.isOn() && !demonstratorMode.isAllowListed(email.to())) {
 			log.warn("Email {} refused: {} is not on the demonstrator allow-list", email.id(),
 					AddressProtection.mask(email.to()));
 			return "refused";
