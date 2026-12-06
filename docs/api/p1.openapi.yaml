@@ -1,16 +1,19 @@
 openapi: 3.1.0
 info:
   title: AirConnect Hanoi API — phase P1
-  version: 0.1.0
+  version: 0.2.0
   summary: Contract of phase P1, written before its code (D-4, DEC-195).
   description: |
     Conventions and review notes: docs/api/README.md.
     Batch 1 — R-05 registration and email verification.
+    Batch 2 — R-06 sign-in, sessions and password reset.
 servers:
   - url: /
 tags:
   - name: registration
     description: R-05 — registration and email verification (UF-07)
+  - name: auth
+    description: R-06 — sign-in, sessions and password reset (UF-08, ADR 0009)
 
 paths:
   /api/registrations/settings:
@@ -85,6 +88,114 @@ paths:
         '400': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
 
+  /api/auth/csrf:
+    get:
+      tags: [auth]
+      operationId: getCsrfCookie
+      summary: Set the XSRF-TOKEN cookie before the first form (P-A8)
+      responses:
+        '204': { description: Cookie set }
+
+  /api/auth/session:
+    get:
+      tags: [auth]
+      operationId: getSession
+      summary: Who is signed in
+      responses:
+        '200':
+          description: Session info
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionInfo' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [auth]
+      operationId: signIn
+      summary: Sign in; sets the __Host-ACCESS and __Secure-REFRESH cookies
+      description: |
+        Rows FR-ACC-012, NFR-018, NFR-021. Unknown address and wrong password give the same
+        401 INVALID_CREDENTIALS; the reason for a 403 is given only after a correct password (P-A6).
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignInRequest' }
+      responses:
+        '200':
+          description: Signed in
+          headers:
+            Set-Cookie:
+              description: __Host-ACCESS and __Secure-REFRESH (HttpOnly, Secure, SameSite=Lax)
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionInfo' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+    delete:
+      tags: [auth]
+      operationId: signOut
+      summary: Sign out; revokes the token family and clears both cookies (FR-ACC-013)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      responses:
+        '204': { description: Signed out }
+
+  /api/auth/session/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshSession
+      summary: New access token from the refresh token (rotation, reuse detection, ADR 0009)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      responses:
+        '200':
+          description: Refreshed; new cookies set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionInfo' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/password-resets:
+    post:
+      tags: [auth]
+      operationId: requestPasswordReset
+      summary: Ask for a reset link; always the same answer (FR-ACC-014, NFR-021)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailRequest' }
+      responses:
+        '202': { $ref: '#/components/responses/AcceptedNeutral' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /api/password-resets/confirm:
+    post:
+      tags: [auth]
+      operationId: confirmPasswordReset
+      summary: Set a new password with the link's token
+      description: |
+        Ends every session, lifts a temporary lock, sends the "password changed" email,
+        does not sign the person in (UF-08 A1, DEC-183). Rows FR-ACC-014, NFR-017, NFR-019.
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordResetConfirmRequest' }
+      responses:
+        '204': { description: Password changed }
+        '400': { $ref: '#/components/responses/Invalid' }
+
 components:
   parameters:
     XsrfToken:
@@ -102,6 +213,11 @@ components:
           schema: { $ref: '#/components/schemas/NeutralAnswer' }
     Invalid:
       description: Invalid input
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Not signed in, or credentials refused (INVALID_CREDENTIALS, NOT_SIGNED_IN, REFRESH_INVALID)
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -185,6 +301,13 @@ components:
         status: { type: integer }
         code: { $ref: '#/components/schemas/ProblemCode' }
         detail: { type: string }
+        lockedUntil:
+          type: string
+          format: date-time
+          description: With ACCOUNT_LOCKED.
+        suspensionReason:
+          type: string
+          description: With ACCOUNT_SUSPENDED (DEC-185).
         errors:
           type: array
           items: { $ref: '#/components/schemas/FieldError' }
@@ -195,6 +318,38 @@ components:
       properties:
         field: { type: string }
         code: { $ref: '#/components/schemas/ProblemCode' }
+
+    SignInRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password, rememberMe]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 1, maxLength: 128 }
+        rememberMe: { type: boolean }
+
+    SessionInfo:
+      type: object
+      required: [accountId, displayName, roles, isTestAccount, accessExpiresAt, unreadNotifications]
+      properties:
+        accountId: { type: string, format: uuid }
+        displayName: { type: string }
+        roles:
+          type: array
+          description: For the navigation only; permissions are checked on the server (NFR-019).
+          items: { type: string, enum: [editor, moderator, operator, administrator] }
+        representedSchoolId: { type: [string, 'null'], format: uuid }
+        isTestAccount: { type: boolean }
+        accessExpiresAt: { type: string, format: date-time }
+        unreadNotifications: { type: integer, minimum: 0 }
+
+    PasswordResetConfirmRequest:
+      type: object
+      additionalProperties: false
+      required: [token, newPassword]
+      properties:
+        token: { type: string, minLength: 20, maxLength: 200 }
+        newPassword: { type: string, minLength: 8, maxLength: 128 }
 
     ProblemCode:
       type: string
@@ -212,3 +367,9 @@ components:
         - LINK_INVALID
         - DEMONSTRATOR_FORMS_LIMITED
         - TOO_MANY_REQUESTS
+        - INVALID_CREDENTIALS
+        - EMAIL_NOT_VERIFIED
+        - ACCOUNT_SUSPENDED
+        - ACCOUNT_LOCKED
+        - NOT_SIGNED_IN
+        - REFRESH_INVALID
