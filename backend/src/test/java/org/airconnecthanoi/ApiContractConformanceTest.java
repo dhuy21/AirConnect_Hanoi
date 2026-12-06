@@ -68,7 +68,9 @@ class ApiContractConformanceTest {
 		Set<String> names = new TreeSet<>();
 		for (Object parameter : list(operation.get("parameters"))) {
 			Map<String, Object> resolved = resolve(map(parameter), document);
-			names.add(resolved.get("in") + ":" + resolved.get("name") + ":required=" + resolved.get("required"));
+			// A parameter without "required" is optional, as OpenAPI says.
+			names.add(resolved.get("in") + ":" + resolved.get("name") + ":required="
+					+ Boolean.TRUE.equals(resolved.get("required")));
 		}
 		return names;
 	}

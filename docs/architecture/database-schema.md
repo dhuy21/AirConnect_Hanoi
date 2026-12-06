@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.0 | Product owner | 2026-12-05 |
+| Approved | 1.1 | Product owner | 2026-12-06 |
 
 This document turns the logical [domain model](../product/domain-model.md) (v2.2)
 into the tables of the PostgreSQL 18 database (ADR 0004). It is item **D-1** of
@@ -567,7 +567,7 @@ tagged rows itself, table by table.
 ### 5.9 Event codes of notifications and emails
 
 One code per row of the catalogue of the domain model (§2.9): `email_verification`,
-`invitation`, `password_reset`, `password_changed`, `temporary_lock`,
+`email_changed` (to the former address, R-07), `invitation`, `password_reset`, `password_changed`, `temporary_lock`,
 `account_deleted`, `role_granted`, `role_removed`, `account_suspended`,
 `account_reinstated`, `invitation_accepted`, `invitation_expired`,
 `review_approved`, `review_changes_requested`, `review_rejected`,

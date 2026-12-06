@@ -2,7 +2,6 @@ package org.airconnecthanoi.accounts.internal;
 
 import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -19,9 +18,7 @@ import org.airconnecthanoi.shared.web.SessionAuthenticator;
 import org.airconnecthanoi.shared.web.SignedInAccount;
 import org.airconnecthanoi.shared.web.problem.ApiException;
 import org.airconnecthanoi.shared.web.problem.Problem;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -107,7 +104,7 @@ public class AuthController {
 			return setCookies(response, sessions.refresh(refreshCookie(request)));
 		}
 		catch (ApiException ex) {
-			clearCookies(response);
+			SessionCookies.clear(response);
 			throw ex;
 		}
 	}
@@ -118,7 +115,7 @@ public class AuthController {
 	@ApiResponse(responseCode = "204", description = "Signed out")
 	public void signOut(HttpServletRequest request, HttpServletResponse response) {
 		sessions.signOut(refreshCookie(request));
-		clearCookies(response);
+		SessionCookies.clear(response);
 	}
 
 	@PostMapping("/api/password-resets")
@@ -148,34 +145,8 @@ public class AuthController {
 	}
 
 	private SessionInfo setCookies(HttpServletResponse response, Sessions.Issued issued) {
-		Instant now = clock.instant();
-		boolean persistent = issued.refreshExpiresAt() != null;
-		response.addHeader(HttpHeaders.SET_COOKIE,
-				cookie(SessionAuthenticator.ACCESS_COOKIE, issued.accessToken(), "/",
-						persistent ? AccessTokens.LIFETIME : null)
-					.toString());
-		response.addHeader(HttpHeaders.SET_COOKIE,
-				cookie(SessionAuthenticator.REFRESH_COOKIE, issued.refreshToken(), "/api/auth",
-						persistent ? Duration.between(now, issued.refreshExpiresAt()) : null)
-					.toString());
+		SessionCookies.set(response, issued, clock.instant());
 		return issued.info();
-	}
-
-	private static void clearCookies(HttpServletResponse response) {
-		response.addHeader(HttpHeaders.SET_COOKIE,
-				cookie(SessionAuthenticator.ACCESS_COOKIE, "", "/", Duration.ZERO).toString());
-		response.addHeader(HttpHeaders.SET_COOKIE,
-				cookie(SessionAuthenticator.REFRESH_COOKIE, "", "/api/auth", Duration.ZERO).toString());
-	}
-
-	/** Cookie attributes of ADR 0009; without a lifetime it is a browser-session cookie. */
-	private static ResponseCookie cookie(String name, String value, String path, Duration maxAge) {
-		ResponseCookie.ResponseCookieBuilder builder = ResponseCookie.from(name, value)
-			.httpOnly(true)
-			.secure(true)
-			.sameSite("Lax")
-			.path(path);
-		return (maxAge == null ? builder : builder.maxAge(maxAge)).build();
 	}
 
 	private static String refreshCookie(HttpServletRequest request) {

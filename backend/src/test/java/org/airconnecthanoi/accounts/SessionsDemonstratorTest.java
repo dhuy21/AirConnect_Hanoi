@@ -60,4 +60,19 @@ class SessionsDemonstratorTest {
 		mvc.perform(postJson("/api/auth/session", signInBody("real@example.org", "wrong password", false)))
 			.andExpect(status().isUnauthorized());
 	}
+
+	@Test
+	@Covers("NFR-031")
+	void aTestAccountCannotMoveToAnAddressOutsideTheAllowList() throws Exception {
+		var session = mvc.perform(postJson("/api/auth/session", signInBody("test@example.org", PASSWORD, false)))
+			.andExpect(status().isOk())
+			.andReturn();
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/me/email-change")
+			.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+			.cookie(SessionTestSupport.cookies(session))
+			.contentType("application/json")
+			.content("{\"newEmail\":\"someone@school.example.vn\",\"currentPassword\":\"" + PASSWORD + "\"}"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.errors[0].code").value("DEMONSTRATOR_FORMS_LIMITED"));
+	}
 }

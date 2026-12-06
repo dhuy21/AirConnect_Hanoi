@@ -7,6 +7,8 @@ import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.airconnecthanoi.MutableClock;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -35,7 +37,8 @@ public final class EmailTestSupport {
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 
 	/** A caught email. */
-	public record Caught(String fromName, String fromAddress, String to, String subject, String text) {
+	public record Caught(String fromName, String fromAddress, String to, String subject, String text,
+			Map<String, String> headers) {
 	}
 
 	@TestConfiguration(proxyBeanMethods = false)
@@ -64,10 +67,14 @@ public final class EmailTestSupport {
 		JsonNode list = get("/api/v1/messages");
 		List<Caught> result = new ArrayList<>();
 		for (JsonNode message : list.get("messages")) {
-			JsonNode full = get("/api/v1/message/" + message.get("ID").asString());
+			String id = message.get("ID").asString();
+			JsonNode full = get("/api/v1/message/" + id);
+			Map<String, String> headers = new TreeMap<>();
+			get("/api/v1/message/" + id + "/headers").properties()
+				.forEach((header) -> headers.put(header.getKey(), header.getValue().get(0).asString()));
 			result.add(new Caught(full.get("From").get("Name").asString(), full.get("From").get("Address").asString(),
 					full.get("To").get(0).get("Address").asString(), full.get("Subject").asString(),
-					full.get("Text").asString()));
+					full.get("Text").asString(), headers));
 		}
 		return result;
 	}

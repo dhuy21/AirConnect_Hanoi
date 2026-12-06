@@ -45,6 +45,10 @@ public class EmailDispatcher {
 
 	private final EmailOutbox outbox;
 
+	private final EmailSettingsStore settings;
+
+	private final UnsubscribeLinks unsubscribeLinks;
+
 	private final AddressProtection protection;
 
 	private final JavaMailSender mailSender;
@@ -57,10 +61,13 @@ public class EmailDispatcher {
 
 	private final InternetAddress from;
 
-	public EmailDispatcher(EmailOutbox outbox, AddressProtection protection, JavaMailSender mailSender,
+	public EmailDispatcher(EmailOutbox outbox, EmailSettingsStore settings, UnsubscribeLinks unsubscribeLinks,
+			AddressProtection protection, JavaMailSender mailSender,
 			DemonstratorMode demonstratorMode, Clock clock, PlatformTransactionManager transactionManager,
 			@Value("${airconnect.email.from-address}") String fromAddress) throws Exception {
 		this.outbox = outbox;
+		this.settings = settings;
+		this.unsubscribeLinks = unsubscribeLinks;
 		this.protection = protection;
 		this.mailSender = mailSender;
 		this.demonstratorMode = demonstratorMode;
@@ -97,6 +104,9 @@ public class EmailDispatcher {
 		if (email.notAfter() != null && now.isAfter(email.notAfter())) {
 			return "dropped";
 		}
+		if (switchable(email) && !settings.allows(email.accountId(), email.group())) {
+			return "dropped"; // switched off since it was queued (FR-NOTIF-004)
+		}
 		if (outbox.isBlocked(hash)) {
 			return "refused";
 		}
@@ -115,8 +125,18 @@ public class EmailDispatcher {
 		helper.setTo(email.to());
 		helper.setSubject(email.subject());
 		helper.setText(email.body());
+		if (switchable(email)) {
+			// One-click unsubscribe of mailbox providers (RFC 8058, FR-NOTIF-005).
+			message.setHeader("List-Unsubscribe", "<" + unsubscribeLinks.oneClickLink(email.accountId(), email.group()) + ">");
+			message.setHeader("List-Unsubscribe-Post", "List-Unsubscribe=One-Click");
+		}
 		mailSender.send(message);
 		return message.getMessageID();
+	}
+
+	/** Workflow and alert emails to an account, which its email settings can switch off. */
+	private static boolean switchable(EmailOutbox.Claimed email) {
+		return !"account_security".equals(email.kind()) && email.accountId() != null && email.group() != null;
 	}
 
 	private void failed(EmailOutbox.Claimed email, String hash, Exception ex) {
