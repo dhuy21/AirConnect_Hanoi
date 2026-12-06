@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.6 (batches 1 to 3 approved) | Product owner | 2026-12-06 |
+| Approved | 1.0 | Product owner | 2026-12-06 |
 
 Item **D-4** of the design phase (`DEC-195`): the HTTP API of phase P1, written
 **before** its code. The machine-readable contract is
@@ -19,7 +19,7 @@ It follows the [user flows](../product/user-flows.md), the
 | **1** | Conventions; R-05 registration and email verification | **Approved** (2026-12-06) |
 | **2** | R-06 sign-in, sessions, password reset | **Approved** (2026-12-06) |
 | **3** | R-07 My account, email settings, unsubscribe, notifications | **Approved** (2026-12-06) |
-| 4 | R-08 staff roles, account administration, audit log, test accounts | To write |
+| **4** | R-08 staff roles, account administration, audit log, test accounts | **Approved** (2026-12-06) |
 
 ---
 
@@ -243,4 +243,59 @@ that approves D-4 as a whole.
 | P-A9 | Changing the email address requires the **current password**. | The register does not say; without it, anyone using an unlocked phone could take over the account by changing its address. |
 | P-A10 | Notification texts are written by the backend from templates (one place for the list and the emails). | Same wording everywhere; FR-NOTIF-007 and FR-NOTIF-040 enforced in one place. |
 | P-A11 | One exception to A-4 and A-9: the one-click unsubscribe endpoint takes its token in the URL and no CSRF header. | Required by RFC 8058, used by Gmail and Yahoo; the token only switches off one email group and does nothing else. |
+
+---
+
+## 9. R-08 — Staff roles, account administration, audit log, test accounts (UF-30)
+
+Endpoints under `/api/admin` are for administrators only: every other account
+gets `403` (FR-ADM-021). Each change is written to the audit log (FR-ADM-040).
+The first administrator is created by an installation command with a one-time
+password, never through the API (NFR-026).
+
+| Endpoint | Purpose | Answers | Rows |
+|---|---|---|---|
+| `GET /api/admin/accounts?email=&page&size` | Search accounts by email: part of the address, at least 3 characters, ignoring case (P-A12) | `200` page of display name, roles, state, creation date, last sign-in | FR-ADM-022 |
+| `GET /api/admin/accounts/{id}` | One account (same fields plus suspension reason and test-account label); never the age-confirmation and consent records (P-A13) | `200`; `404` | FR-ADM-022, FR-ACC-011 |
+| `PUT /api/admin/accounts/{id}/roles/{role}` | Grant a staff role | `204` (person notified) | FR-ACC-017, FR-ACC-018 |
+| `DELETE /api/admin/accounts/{id}/roles/{role}` | Remove a staff role: sessions refused at once, taken queue items returned | `204`; `409` `LAST_ADMINISTRATOR` | FR-ACC-017, FR-ACC-020, NFR-019 |
+| `POST /api/admin/accounts/{id}/suspension` | Suspend, with a reason | `204`; `400` | FR-ACC-030, FR-ADM-023, FR-NOTIF-014 |
+| `DELETE /api/admin/accounts/{id}/suspension` | Reinstate | `204` | FR-ACC-035 |
+| `POST /api/admin/accounts/{id}/deletion` | Delete, with a reason category (`at_request`, `rule_breach`, `under_16`, `other`) | `204`; `409` `LAST_ADMINISTRATOR` | FR-ACC-030, FR-ADM-023 |
+| `POST /api/admin/test-accounts` | Create a labelled test account (email, display name); it receives a "set your password" link valid 48 hours, which also confirms the address (P-A14) | `201`; `409` `EMAIL_IN_USE` | FR-ACC-032, FR-ACC-036 |
+| `GET /api/admin/audit-log?from&to&actorRole&action&page&size` | Read the audit log, newest first, with filters | `200` page | FR-ADM-040, FR-ADM-041, FR-ADM-042 |
+| `DELETE /api/me/roles/{role}` | A staff member gives up their own role (from **My account**) | `204`; `409` `LAST_ADMINISTRATOR` | FR-ACC-033 |
+
+An audit entry, as returned:
+
+```json
+{
+  "id": "0193a5d1-…",
+  "actorRef": "0193a4f0-…",
+  "actorRole": "administrator",
+  "action": "role_grant",
+  "itemType": "account",
+  "itemRef": "0193a5b2-…",
+  "relatedRef": null,
+  "deletionReason": null,
+  "occurredAt": "2026-12-06T09:02:00Z"
+}
+```
+
+No name or email appears in the log, also after an account's deletion
+(FR-ADM-042); no entry can be changed or deleted (FR-ADM-041, schema P-18).
+
+---
+
+## 10. Decisions of batch 4
+
+Approved by the product owner on 2026-12-06. The whole contract of P1 is
+approved as version 1.0 (`DEC-198`).
+
+| # | Decision | Reason |
+|---|---|---|
+| P-A12 | Account search matches part of the email, at least 3 characters, ignoring case, paged. | Finds an account from a partial address without listing every account at once. |
+| P-A13 | Age-confirmation and consent records are not returned by these endpoints; they come with the answer to a data request (contact messages, R-32). | FR-ADM-022: "opened only to answer a request about the person's data". |
+| P-A14 | A test account created by an administrator receives a "set your password" link (48 hours) that also confirms its address. | Nobody sends or knows the password of another person's test account (NFR-026). |
+| P-A15 | Administrator-only endpoints live under `/api/admin`; a role is granted with `PUT` and removed with `DELETE` on `…/roles/{role}`. | One visible boundary for the most powerful actions; granting twice changes nothing. |
 
