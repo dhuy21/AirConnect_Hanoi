@@ -63,18 +63,20 @@ public class AccountStore {
 			.update();
 	}
 
-	/** Replaces the account's unused verification links by a new one (UF-07 E4). */
-	void newVerificationLink(UUID accountId, String tokenHash, Instant now, Duration lifetime) {
+	/** Replaces the account's unused links of this purpose by a new one (UF-07 E4, UF-08 E5). */
+	void newLink(UUID accountId, String purpose, String tokenHash, Instant now, Duration lifetime) {
 		jdbc.sql("""
 				UPDATE email_link_token SET used_at = :now
-				WHERE account_id = :id AND purpose = 'email_verification' AND used_at IS NULL""")
+				WHERE account_id = :id AND purpose = :purpose AND used_at IS NULL""")
 			.param("id", accountId)
+			.param("purpose", purpose)
 			.param("now", utc(now))
 			.update();
 		jdbc.sql("""
 				INSERT INTO email_link_token (account_id, purpose, token_hash, expires_at, created_at)
-				VALUES (:id, 'email_verification', :hash, :expires, :now)""")
+				VALUES (:id, :purpose, :hash, :expires, :now)""")
 			.param("id", accountId)
+			.param("purpose", purpose)
 			.param("hash", tokenHash)
 			.param("expires", utc(now.plus(lifetime)))
 			.param("now", utc(now))
@@ -82,8 +84,18 @@ public class AccountStore {
 	}
 
 	Optional<Unverified> findUnverified(String email) {
-		return jdbc.sql("SELECT id, email, created_at FROM account WHERE lower(email) = lower(:email) AND state = 'unverified'")
+		return find(email, "unverified");
+	}
+
+	/** An active account, the only state that gets a password-reset link (product owner, 2026-12-06). */
+	Optional<Unverified> findActive(String email) {
+		return find(email, "active");
+	}
+
+	private Optional<Unverified> find(String email, String state) {
+		return jdbc.sql("SELECT id, email, created_at FROM account WHERE lower(email) = lower(:email) AND state = :state")
 			.param("email", email)
+			.param("state", state)
 			.query((rs, row) -> new Unverified(rs.getObject("id", UUID.class), rs.getString("email"),
 					rs.getObject("created_at", OffsetDateTime.class).toInstant()))
 			.optional();
@@ -102,22 +114,36 @@ public class AccountStore {
 			.single();
 	}
 
-	/** Uses a valid verification link and activates its account; false when the link is invalid. */
-	boolean verify(String tokenHash, Instant now) {
-		Optional<UUID> accountId = jdbc.sql("""
+	/** Links of this purpose created since {@code since} (rate limits of NFR-021). */
+	int linksSince(UUID accountId, String purpose, Instant since) {
+		return jdbc.sql("""
+				SELECT count(*) FROM email_link_token
+				WHERE account_id = :id AND purpose = :purpose AND created_at > :since""")
+			.param("id", accountId)
+			.param("purpose", purpose)
+			.param("since", utc(since))
+			.query(Integer.class)
+			.single();
+	}
+
+	/** Uses a valid link of this purpose: its account, or nothing when it expired, was used or was replaced. */
+	Optional<UUID> useLink(String tokenHash, String purpose, Instant now) {
+		return jdbc.sql("""
 				UPDATE email_link_token SET used_at = :now
-				WHERE token_hash = :hash AND purpose = 'email_verification' AND used_at IS NULL AND expires_at > :now
+				WHERE token_hash = :hash AND purpose = :purpose AND used_at IS NULL AND expires_at > :now
 				RETURNING account_id""")
 			.param("hash", tokenHash)
+			.param("purpose", purpose)
 			.param("now", utc(now))
 			.query(UUID.class)
 			.optional();
-		accountId.ifPresent((id) -> jdbc
-			.sql("UPDATE account SET state = 'active', updated_at = :now WHERE id = :id AND state = 'unverified'")
-			.param("id", id)
+	}
+
+	void activate(UUID accountId, Instant now) {
+		jdbc.sql("UPDATE account SET state = 'active', updated_at = :now WHERE id = :id AND state = 'unverified'")
+			.param("id", accountId)
 			.param("now", utc(now))
-			.update());
-		return accountId.isPresent();
+			.update();
 	}
 
 	private static OffsetDateTime utc(Instant instant) {

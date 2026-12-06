@@ -10,8 +10,177 @@
   "tags" : [ {
     "description" : "R-05 — registration and email verification (UF-07)",
     "name" : "registration"
+  }, {
+    "description" : "R-06 — sign-in, sessions and password reset (UF-08, ADR 0009)",
+    "name" : "auth"
   } ],
   "paths" : {
+    "/api/auth/csrf" : {
+      "get" : {
+        "operationId" : "getCsrfCookie",
+        "responses" : {
+          "204" : {
+            "description" : "Cookie set"
+          }
+        },
+        "tags" : [ "auth" ]
+      }
+    },
+    "/api/auth/session" : {
+      "delete" : {
+        "operationId" : "signOut",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Signed out"
+          }
+        },
+        "tags" : [ "auth" ]
+      },
+      "get" : {
+        "operationId" : "getSession",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionInfo"
+                }
+              }
+            },
+            "description" : "Session info"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          }
+        },
+        "tags" : [ "auth" ]
+      },
+      "post" : {
+        "operationId" : "signIn",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignInRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionInfo"
+                }
+              }
+            },
+            "description" : "Signed in"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "INVALID_CREDENTIALS"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "EMAIL_NOT_VERIFIED, ACCOUNT_SUSPENDED, ACCOUNT_LOCKED or DEMONSTRATOR_FORMS_LIMITED"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Too many requests from this network address"
+          }
+        },
+        "tags" : [ "auth" ]
+      }
+    },
+    "/api/auth/session/refresh" : {
+      "post" : {
+        "operationId" : "refreshSession",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionInfo"
+                }
+              }
+            },
+            "description" : "Refreshed; new cookies set"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "REFRESH_INVALID; both cookies are cleared"
+          }
+        },
+        "tags" : [ "auth" ]
+      }
+    },
     "/api/email-verifications" : {
       "post" : {
         "operationId" : "verifyEmail",
@@ -105,6 +274,101 @@
           }
         },
         "tags" : [ "registration" ]
+      }
+    },
+    "/api/password-resets" : {
+      "post" : {
+        "operationId" : "requestPasswordReset",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmailRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NeutralAnswer"
+                }
+              }
+            },
+            "description" : "Accepted, whatever the state of the address (A-7)"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Too many requests from this network address"
+          }
+        },
+        "tags" : [ "auth" ]
+      }
+    },
+    "/api/password-resets/confirm" : {
+      "post" : {
+        "operationId" : "confirmPasswordReset",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordResetConfirmRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Password changed"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "LINK_INVALID or a password code"
+          }
+        },
+        "tags" : [ "auth" ]
       }
     },
     "/api/registrations" : {
@@ -243,6 +507,18 @@
         },
         "required" : [ "message" ]
       },
+      "PasswordResetConfirmRequest" : {
+        "type" : "object",
+        "properties" : {
+          "newPassword" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "newPassword", "token" ]
+      },
       "Problem" : {
         "type" : "object",
         "description" : "RFC 9457 Problem Details (convention A-5).",
@@ -329,6 +605,55 @@
           }
         },
         "required" : [ "displayNameMaxLength", "minimumAge", "passwordMaxLength", "passwordMinLength", "privacyNoticeVersion" ]
+      },
+      "SessionInfo" : {
+        "type" : "object",
+        "properties" : {
+          "accessExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "isTestAccount" : {
+            "type" : "boolean"
+          },
+          "representedSchoolId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "unreadNotifications" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "accessExpiresAt", "accountId", "displayName", "isTestAccount", "roles", "unreadNotifications" ]
+      },
+      "SignInRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string"
+          },
+          "rememberMe" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "email", "password", "rememberMe" ]
       },
       "TokenRequest" : {
         "type" : "object",
