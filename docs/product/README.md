@@ -13,7 +13,7 @@ conflict is raised in the decision log.
 | Document | Purpose | Status |
 |---|---|---|
 | [`sources/`](sources/README.md) | Original requirement documents (line-numbered extractions) and their analysis. Evidence only, not requirements. | Complete |
-| [`decision-log.md`](decision-log.md) | Open issues (`ISS-`) and the decisions that close them (`DEC-`). Started first and kept up to date throughout. | Approved v2.15 |
+| [`decision-log.md`](decision-log.md) | Open issues (`ISS-`) and the decisions that close them (`DEC-`). Started first and kept up to date throughout. | Approved v2.16 |
 | [`vision-and-scope.md`](vision-and-scope.md) | Problem, goals and success metrics, users, scope (in / out / later), constraints, risks. | Approved v2.0 |
 | [`glossary.md`](glossary.md) | One agreed meaning per term. | Approved v3.0 |
 | [`requirements-register.md`](requirements-register.md) | Every consolidated requirement with its status, priority and sources. | Approved v2.10 |
@@ -23,8 +23,9 @@ conflict is raised in the decision log.
 | [`user-flows.md`](user-flows.md) | 33 user flows (UF-01 to UF-33): steps with screens and register rows, error paths, demonstrator-mode differences, diagrams; screen inventory. | Approved v1.4 |
 | [`wireframes/`](wireframes/README.md) | Low-fidelity HTML wireframes of the 53 screens of the user flows, at 360 px and 1200 px, with states and notes citing the register. | Approved v1.0 |
 | [`gap-analysis.md`](gap-analysis.md) | Snapshot of the code at `a105153` against the register, the roles matrix and the domain model; urgent actions and prioritised work list. | Superseded — describes the discarded code (`DEC-170`) |
-| [`roadmap.md`](roadmap.md) | Roadmap of the rewrite: phase P0, design phase D (`DEC-195`), phases P1–P8 and 41 work packages R-01 to R-41 covering the 377 Must rows, Definition of Done, go-live checklist. | Approved v1.2 |
+| [`roadmap.md`](roadmap.md) | Roadmap of the rewrite: phase P0, design phase D (`DEC-195`), phases P1–P8 and 41 work packages R-01 to R-41 covering the 377 Must rows, Definition of Done, go-live checklist. | Approved v1.3 |
 | [`../architecture/database-schema.md`](../architecture/database-schema.md) | Physical database schema (D-1): conventions and the 58 PostgreSQL tables, with their constraints and personal columns. | Approved v1.0 |
+| [`../architecture/test-plan.md`](../architecture/test-plan.md) | Test plan (D-3): test levels and tools, traceability of the Must rows, rules for every package, acceptance, manual checklists. | Approved v1.0 |
 | [`mvp-roadmap.md`](mvp-roadmap.md) | MVP scope (all Must rows, modules M1–M7), phases ordered by dependencies, acceptance criteria, later releases. | Superseded — describes the discarded code (`DEC-170`) |
 | [`../operations/`](../operations/) | Operations documents: [go-live runbook](../operations/go-live-runbook.md) for the P0 hotfixes; [WAQI notification draft](../operations/waqi-notification.md). | Runbook: Superseded — describes the discarded code (`DEC-170`); WAQI notification draft: still valid |
 
@@ -32,7 +33,8 @@ Architecture decision records: [`docs/adr/`](../adr/README.md), ADRs 0002 to 000
 accepted (`DEC-191` to `DEC-193`).
 
 Next: phase D of the [roadmap](roadmap.md) (`DEC-195`): D-1, the physical schema,
-is approved (`DEC-196`); next is D-2, the design system and mockups. Coding
+and D-3, the test plan, are approved (`DEC-196`, `DEC-197`); next is D-2, the
+design system and mockups, from the product owner's Stitch and Figma designs. Coding
 resumes with phase P1 once phase D is approved.
 
 ## Order of work
