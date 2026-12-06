@@ -1,5 +1,5 @@
 ---
-status: accepted (DEC-192); under revision (DEC-195): hosting moves to Google Cloud Platform, a new ADR supersedes this one before phase P1
+status: superseded by ADR 0010 (2026-12-06)
 date: 2026-11-28
 decision-makers: Product owner
 ---

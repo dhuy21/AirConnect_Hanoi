@@ -1,10 +1,20 @@
 ---
-status: accepted (DEC-192)
+status: accepted (DEC-192); amended by ADR 0010
 date: 2026-11-28
 decision-makers: Product owner
 ---
 
 # ADR 0008 — Email provider and sending
+
+## Amendment (2026-12-06, ADR 0010)
+
+With Cloud Run scaling to zero (ADR 0010), there is no dispatcher running every
+minute. An email is still written to the outbox in the same transaction as its
+event; **it is sent right after that transaction commits, within the same
+request**. A failed attempt stays in the outbox and is retried by the 5-minute
+scheduled call (ADR 0006 as amended); alert emails keep their 18:00 deadline.
+Bounces and spam reports are read from the provider every hour instead of every
+15 minutes. Everything else in this ADR stays.
 
 ## Context and Problem Statement
 

@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.4 | Product owner | 2026-12-06 |
+| Approved | 1.5 | Product owner | 2026-12-06 |
 
 This roadmap says in which order the MVP of the rewrite (Angular and Spring
 Boot, `DEC-170`) is built, in phases and work packages, and how each package is
@@ -83,6 +83,8 @@ NFR-048 → FR-HBK-005 (PRD §6).
   demonstration. *Amended by `DEC-195`: hosting moves to Google Cloud
   Platform and is decided in a new ADR before phase P1; until staging exists,
   packages are shown to the product owner locally.*
+  *Decided by `DEC-199` (ADR 0010): Google Cloud Platform, Cloud Run and Cloud
+  SQL in Singapore; the staging part of R-02 is built on it before P1.*
 - **Production is deployed once**, at the end of P8 (R-41), after the go-live
   checklist (NFR-037, §5). Its database starts empty; nothing is copied from
   staging.

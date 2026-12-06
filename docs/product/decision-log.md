@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.17 | Product owner | 2026-12-06 |
+| Approved | 2.18 | Product owner | 2026-12-06 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -1617,6 +1617,7 @@ as a provisional name ("tạm gọi là").
   - *Amended by `DEC-180`: a provider-neutral managed host in the Singapore region; the provider is chosen in an ADR (NFR-032).*
   - *Applied by `DEC-192`: Railway, Singapore region (ADR 0007).*
   - *Amended by `DEC-195`: hosting moves to Google Cloud Platform; a new ADR supersedes ADR 0007 before phase P1.*
+  - *Amended by `DEC-199`: Google Cloud Platform, Singapore (ADR 0010); backups kept up to 7 days.*
 
 ### DEC-121 — Legal pages in English only
 - **Date:** 2026-11-26
@@ -1669,6 +1670,7 @@ as a provisional name ("tạm gọi là").
   - *Refined by `DEC-169`: in the demonstrator, data is deleted on request and when the demonstrator ends; these periods apply once real users are admitted.*
   - *Amended by `DEC-180`, `DEC-181`: backup retention follows the host chosen in the hosting ADR, not the 89 days of the former host.*
   - *Applied by `DEC-192`: backups at the host kept up to 27 days (ADR 0007).*
+  - *Amended by `DEC-199`: Google Cloud Platform, Singapore (ADR 0010); backups kept up to 7 days.*
 
 ### DEC-127 — Accessibility
 - **Date:** 2026-11-26
@@ -1708,6 +1710,7 @@ as a provisional name ("tạm gọi là").
 - **Consequences:** —
   - *Refined by `DEC-134`: "guaranteed during partner reviews" means a production checklist within 24 hours before, no deployment in those 24 hours, one team member on call.*
   - *Amended by `DEC-180`: backups and the go-live checklist are rewritten provider-neutral; no old fields to remove — the rewrite starts from an empty database (NFR-037, `DEC-181`).*
+  - *Amended by `DEC-199`: Google Cloud Platform, Singapore (ADR 0010); backups kept up to 7 days.*
 
 ### DEC-132 — Demonstrator banner, footer and legal pages
 - **Date:** 2026-11-26
@@ -2188,6 +2191,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) The API contract of phase P1 is approved as version 1.0. It has two parts: `docs/api/README.md` for review and `docs/api/p1.openapi.yaml` for machines. It covers 33 operations in four batches: R-05 registration, R-06 sign-in and sessions, R-07 My account and notifications, R-08 account administration and audit log. (2) Conventions A-1 to A-11 apply to every endpoint of every phase. These include JSON under `/api`, instants in UTC, cookies with CSRF, Problem Details with stable codes, answers that never reveal whether an address has an account, paging, and tokens sent only in request bodies. The one exception is the RFC 8058 one-click unsubscribe. (3) Proposals P-A1 to P-A15 are decided as written, in particular: passwords of 8 to 128 characters; session endpoints under `/api/auth`; the reason for a refused sign-in given only after a correct password; notification texts written by the backend; administrator-only endpoints under `/api/admin`; a test account sets its own password from an emailed link. (4) The email change of the user flow UF-09 step 4 requires the current password (P-A9). (5) When a package is built, the `openapi.json` generated from the code must match this contract. The contract of each later phase is written one phase ahead.
 - **Rationale:** Item D-4 of `DEC-195`; review batch by batch with the product owner.
 - **Consequences:** API contract 1.0; roadmap item D-4 done. Phase D now waits only for D-2, which needs the product owner's designs. The hosting ADR for Google Cloud Platform comes before P1 is coded.
+
+### DEC-199 — Hosting on Google Cloud Platform (ADR 0010)
+- **Date:** 2026-12-06
+- **Closes:** — (hosting reopened by `DEC-195`)
+- **Decision:** (1) ADR 0010 is accepted and supersedes ADR 0007 (Railway): Cloud Run in `asia-southeast1` scaling to zero, Cloud SQL for PostgreSQL 18 (Enterprise edition, `db-f1-micro`), Cloud Scheduler, Secret Manager, Artifact Registry; one GCP project for staging and one for production (created at go-live); Terraform with its state on the product owner's machine. (2) Backups: 7 automated daily backups and 7 days of point-in-time recovery, stored in Singapore; the privacy notice states backups kept up to 7 days (replaces the 27 days of `DEC-192`). (3) Scheduled work is triggered by Cloud Scheduler through three authenticated job endpoints (every 5 minutes, every hour, every day), amending ADR 0006; emails are sent right after their transaction commits, with retries every 5 minutes and bounces read every hour, amending ADR 0008. (4) The production domain uses Cloud Run domain mapping (Preview), accepted for the demonstrator and revisited at the pilot. (5) The staging database is deleted between demonstrations and re-created empty by Terraform. (6) Monitoring with Cloud Logging (30 days), Error Reporting and a Cloud Monitoring uptime check; a budget alert at 16 USD and a Cloud Run spend cap; deployment from GitHub Actions with Workload Identity Federation. (7) The billing account is upgraded to a paid account before the 90-day trial ends. The cost after the trial is about 13 to 14.5 USD a month, within NFR-040.
+- **Rationale:** Research of 2026-12-06 (sources in ADR 0010): the only option within 20 USD a month where Google runs the database, backups and certificates.
+- **Consequences:** ADR 0010 accepted, ADR 0007 superseded, ADR 0006 and ADR 0008 amended; register 2.11 (notes on NFR-005 and NFR-032); roadmap: R-02's staging and R-41's production on GCP. To check on staging: the `vi-x-icu` collation, the Java cold start, the price of `db-f1-micro`.
 
 ---
 
