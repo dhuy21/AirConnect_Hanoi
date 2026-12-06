@@ -39,6 +39,8 @@ public class SecurityConfig {
 			.permitAll()
 			.requestMatchers(HttpMethod.DELETE, "/api/auth/session")
 			.permitAll()
+			.requestMatchers("/api/admin/**")
+			.hasRole("ADMINISTRATOR") // FR-ADM-021
 			.requestMatchers("/api/**")
 			.authenticated()
 			.anyRequest()

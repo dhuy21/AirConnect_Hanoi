@@ -47,7 +47,7 @@ public class EmailSettingsStore {
 			.update();
 	}
 
-	/** Whether the recipient's settings still allow an email of this group (FR-NOTIF-004). */
+	/** Whether the recipient's settings still allow an email of this group (FR-NOTIF-004), for an active account. */
 	boolean allows(UUID accountId, String emailGroup) {
 		String column = switch (emailGroup) {
 			case "review" -> "review_emails";
@@ -57,7 +57,9 @@ public class EmailSettingsStore {
 			case "alert" -> "alert_opt_in";
 			default -> throw new IllegalArgumentException(emailGroup);
 		};
-		return jdbc.sql("SELECT " + column + " FROM email_settings WHERE account_id = :id")
+		// A suspended account receives only account and security emails (FR-ACC-030).
+		return jdbc.sql("SELECT s." + column + " FROM email_settings s JOIN account a ON a.id = s.account_id"
+				+ " WHERE s.account_id = :id AND a.state = 'active'")
 			.param("id", accountId)
 			.query(Boolean.class)
 			.optional()
