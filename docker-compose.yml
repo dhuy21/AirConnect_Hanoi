@@ -28,7 +28,7 @@ services:
       AIRCONNECT_JOBS_LOCAL_SCHEDULER: "true"
       AIRCONNECT_EMAIL_ADDRESS_HASH_KEY: local-development-only   # not a secret: local data only
       AIRCONNECT_JWT_SECRET: local-development-only-signing-secret # not a secret: local data only
-      AIRCONNECT_EMAIL_ALLOW_LIST: team@example.org               # demonstrator mode: only these receive email
+      AIRCONNECT_EMAIL_ALLOW_LIST: team@example.org,admin@example.org # demonstrator mode: only these receive email
     ports:
       - "127.0.0.1:8080:8080"
     depends_on: [db, mail]

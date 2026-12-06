@@ -99,23 +99,33 @@ class ApiContractConformanceTest {
 		return media == null ? null : resolve(map(media.get("schema")), document);
 	}
 
-	/** Field names, each marked "*" when required. */
+	/** Field names, each marked "*" when required; the parts of an {@code allOf} are merged. */
 	private static Set<String> fields(Map<String, Object> schema, Map<String, Object> document) {
 		if (schema == null) {
 			return Set.of();
 		}
 		Set<String> required = new TreeSet<>();
+		Set<String> names = new TreeSet<>();
+		collect(schema, document, required, names);
+		Set<String> fields = new TreeSet<>();
+		for (String name : names) {
+			fields.add(required.contains(name) ? name + "*" : name);
+		}
+		return fields;
+	}
+
+	private static void collect(Map<String, Object> schema, Map<String, Object> document, Set<String> required,
+			Set<String> names) {
+		for (Object part : list(schema.get("allOf"))) {
+			collect(resolve(map(part), document), document, required, names);
+		}
 		for (Object name : list(schema.get("required"))) {
 			required.add((String) name);
 		}
-		Set<String> fields = new TreeSet<>();
 		Map<String, Object> properties = map(schema.get("properties"));
 		if (properties != null) {
-			for (String name : properties.keySet()) {
-				fields.add(required.contains(name) ? name + "*" : name);
-			}
+			names.addAll(properties.keySet());
 		}
-		return fields;
 	}
 
 	private static Map<String, Object> resolve(Map<String, Object> node, Map<String, Object> document) {

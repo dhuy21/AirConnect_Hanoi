@@ -103,6 +103,8 @@ class PasswordResets {
 					Instant now = clock.instant();
 					return accounts.useLink(LinkTokens.hash(token), PURPOSE, now).flatMap(sessions::byId).map((account) -> {
 						sessions.setPassword(account.id(), passwordEncoder.encode(newPassword), now);
+						// The emailed link proves the address: a test account set up by an administrator is verified (P-A14).
+						accounts.activate(account.id(), now);
 						passwordChanged(account);
 						return true;
 					}).orElse(false);

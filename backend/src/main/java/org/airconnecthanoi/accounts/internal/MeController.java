@@ -19,8 +19,10 @@ import org.airconnecthanoi.shared.web.SignedInAccount;
 import org.airconnecthanoi.shared.web.problem.Problem;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -35,14 +37,21 @@ public class MeController {
 
 	private final MyAccountService service;
 
+	private final AccountAdministration administration;
+
+	private final Sessions sessionService;
+
 	private final AccountStore accounts;
 
 	private final SessionStore sessions;
 
 	private final Clock clock;
 
-	MeController(MyAccountService service, AccountStore accounts, SessionStore sessions, Clock clock) {
+	MeController(MyAccountService service, AccountAdministration administration, Sessions sessionService,
+			AccountStore accounts, SessionStore sessions, Clock clock) {
 		this.service = service;
+		this.administration = administration;
+		this.sessionService = sessionService;
 		this.accounts = accounts;
 		this.sessions = sessions;
 		this.clock = clock;
@@ -140,6 +149,24 @@ public class MeController {
 			HttpServletResponse response) {
 		service.delete(who, body.password());
 		SessionCookies.clear(response);
+	}
+
+	@DeleteMapping("/api/me/roles/{role}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Parameter(name = "X-XSRF-TOKEN", in = ParameterIn.HEADER, required = true, schema = @Schema(type = "string"))
+	@ApiResponse(responseCode = "204", description = "Role given up")
+	@ApiResponse(responseCode = "401", description = "NOT_SIGNED_IN",
+			content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = Problem.class)))
+	@ApiResponse(responseCode = "409", description = "LAST_ADMINISTRATOR",
+			content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = Problem.class)))
+	public void giveUpMyRole(@AuthenticationPrincipal SignedInAccount who, @PathVariable String role,
+			HttpServletResponse response) {
+		if (!who.roles().contains(role)) {
+			return;
+		}
+		administration.remove(who, role, who.id(), role);
+		// Every other session ends; this browser keeps a renewed one (product owner, 2026-12-06).
+		SessionCookies.set(response, sessionService.renew(who), clock.instant());
 	}
 
 	private MyAccount view(UUID id) {
