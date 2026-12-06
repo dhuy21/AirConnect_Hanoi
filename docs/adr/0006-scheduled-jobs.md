@@ -1,10 +1,31 @@
 ---
-status: accepted (DEC-191)
+status: accepted (DEC-191); amended by ADR 0010
 date: 2026-11-28
 decision-makers: Product owner
 ---
 
 # ADR 0006 — Scheduled jobs
+
+## Amendment (2026-12-06, ADR 0010)
+
+On Cloud Run with request-based billing (ADR 0010), CPU is allocated only while
+a request is processed, so a scheduler inside the backend would not run. The
+jobs are therefore **triggered by Cloud Scheduler**, which calls three job
+endpoints of the backend in each environment, authenticated with an OIDC token
+of a dedicated service account (the backend checks the token; the endpoints are
+not part of the public API):
+
+| Call | Runs | Work |
+|---|---|---|
+| Every 5 minutes | Outbox retries (ADR 0008) | Sends emails whose first attempt failed; also keeps an instance warm most of the time |
+| Every hour | Air-quality fetch, alert check, failure check (FR-ADM-049), reading bounces (ADR 0008) | As before, in that order |
+| Every day (night, Hanoi time) | Retention deletions (NFR-012), 14-day help reminder (FR-NOTIF-023) | As before |
+
+Everything else in this ADR stays: each run is recorded (`scheduled_job_run`),
+missed runs are never replayed, every job is idempotent and safe if called
+twice, the PostgreSQL lock (ShedLock) prevents two instances from running the
+same job, and each job's logic is a service method that tests call directly.
+The in-process Spring scheduler is not used in deployed environments.
 
 ## Context and Problem Statement
 

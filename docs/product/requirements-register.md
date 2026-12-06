@@ -2,7 +2,9 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.10 | Product owner | 2026-11-28 |
+| Approved | 2.11 | Product owner | 2026-12-06 |
+
+**Changes in 2.11** (`DEC-199`, ADR 0010): notes only — NFR-005 (host Google Cloud Platform, data in Singapore, backups kept up to 7 days), NFR-032 (Google Cloud Platform, Singapore).
 
 **Changes in 2.10** (`DEC-193`, ADR 0009): NFR-018 clarified — "remember me" sessions end 30 days after sign-in; without it, browser-session cookies and an end after 24 hours without activity; one origin, no cross-origin cookies.
 
@@ -1320,7 +1322,7 @@ agreed by the product owner on 2026-11-26.**
 
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
-| NFR-005 | The privacy notice shall state the controllers and contact, the purposes, the data collected by each form, consent as legal basis, the processors (hosting, email, map tiles), storage and processing outside Vietnam, retention periods including the backup retention of the host (set in the hosting ADR), what is kept after an account is deleted (an internal identifier, and the email address in consent records), and people's rights. | Must | Agreed | — | `DEC-119`, `DEC-120`, `DEC-126`; `CON-001` | *Amended by `DEC-159`.* *In demonstrator mode the privacy notice describes the processing that actually takes place (`DEC-169`).* *Backup retention amended by `DEC-181`.* *`DEC-192`: host Railway (data in Singapore, provider based in the United States), backups kept up to 27 days (ADR 0007); email processor Scaleway, France (ADR 0008).* |
+| NFR-005 | The privacy notice shall state the controllers and contact, the purposes, the data collected by each form, consent as legal basis, the processors (hosting, email, map tiles), storage and processing outside Vietnam, retention periods including the backup retention of the host (set in the hosting ADR), what is kept after an account is deleted (an internal identifier, and the email address in consent records), and people's rights. | Must | Agreed | — | `DEC-119`, `DEC-120`, `DEC-126`; `CON-001` | *Amended by `DEC-159`.* *In demonstrator mode the privacy notice describes the processing that actually takes place (`DEC-169`).* *Backup retention amended by `DEC-181`.* *`DEC-192`: host Railway (data in Singapore, provider based in the United States), backups kept up to 27 days (ADR 0007); email processor Scaleway, France (ADR 0008).* *`DEC-199`: host Google Cloud Platform (data in Singapore), backups kept up to 7 days (ADR 0010); replaces the Railway note of `DEC-192`.* |
 | NFR-006 | The system shall record each consent (privacy notice accepted at registration — never pre-ticked —, alert-email opt-in and withdrawal, help-request acceptance, Need / Support agreement) with the date, the wording or notice version, and the channel. | Must | Agreed | — | `DEC-092`, `DEC-126`; FR-NOTIF-006 | — |
 | NFR-007 | The schema shall never hold the health status, birth date, sex or phone number of users. | Must | Agreed | — | `DEC-011`, `DEC-020`, `DEC-131` | *Rewritten by `DEC-180`: the rewrite starts from an empty database (no data migrated from the discarded code).* |
 | NFR-008 | Metadata (EXIF, including GPS location) shall be stripped from every uploaded image. | Must | Agreed | — | New — proposed by Claude; location is sensitive data (fact-check) | — |
@@ -1369,7 +1371,7 @@ agreed by the product owner on 2026-11-26.**
 
 | ID | Requirement | Priority | Status | BR | Sources | Notes |
 |---|---|---|---|---|---|---|
-| NFR-032 | The platform shall run on a .org or .com domain controlled by the team, on a managed host in the Singapore region. | Must | Agreed | — | `DEC-120` | Region recorded in an ADR. *Amended by `DEC-180`: the provider is chosen in an ADR with the Angular and Spring Boot architecture.* *Provider: Railway, Singapore region (`DEC-192`, ADR 0007).* |
+| NFR-032 | The platform shall run on a .org or .com domain controlled by the team, on a managed host in the Singapore region. | Must | Agreed | — | `DEC-120` | Region recorded in an ADR. *Amended by `DEC-180`: the provider is chosen in an ADR with the Angular and Spring Boot architecture.* *Provider: Railway, Singapore region (`DEC-192`, ADR 0007).* *Provider: Google Cloud Platform, Singapore (`DEC-199`, ADR 0010); replaces Railway.* |
 | NFR-033 | Database and uploaded files shall be backed up, and one restore tested; data loss at most 24 hours; restore within 1 working day. | Must | Agreed | — | `DEC-131` | — |
 | NFR-034 | The demonstrator shall run best effort. Within 24 hours before each scheduled partner review the team runs a production checklist of the main demonstration flows and deploys nothing; during the review one team member is on call. Maintenance happens outside 06:00–18:00 Hanoi time. | Should | Agreed | BR-008 | `DEC-131`; FR-DASH-018 | *Measure: `DEC-134`.* *Applies when demonstrator mode is on (FR-ACC-038).* *The maintenance window (outside 06:00–18:00 Hanoi time) applies in every mode (`DEC-181`).* |
 | NFR-035 | Application errors and uptime shall be monitored. | Must | Agreed | — | `DEC-131`, `DEC-116` | *Raised to Must by `DEC-180`.* |
