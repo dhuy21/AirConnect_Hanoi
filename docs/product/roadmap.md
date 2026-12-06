@@ -303,13 +303,13 @@ Milestone: The empty shell with the shared layout (band, header, footer) runs on
 | PRD stories | §4.1 #8 |
 | Screens | — |
 | Flows | — |
-| ADRs | 0002, 0003, 0004, 0007 |
+| ADRs | 0002, 0003, 0004, 0006, 0010 |
 | Register Must rows (3) | NFR-002, NFR-009, NFR-025 |
-| Status | In progress: security headers and demonstrator mode built (PR #63); staging postponed until the hosting decision (owner, 2026-12-05) |
+| Status | In progress: security headers and demonstrator mode built (PR #63); staging on Google Cloud described in Terraform, waiting for the product owner's first apply |
 
-**Builds.** Railway project on the Hobby plan with the `staging` environment: one backend service and one PostgreSQL service with its volume, region Singapore; per-pull-request environments switched off; deployment from GitHub Actions after CI passes; secrets as Railway environment variables; HTTPS on Railway's subdomain. Security headers: content security policy (own origin plus the map-tile host), HSTS, frame protection, `X-Content-Type-Options: nosniff`. Server-side input validation and one error format. Demonstrator mode as one configuration value read through one shared component (ADR 0002). While the mode is on: `X-Robots-Tag: noindex` on every response and the demonstrator label in the Open Graph tags of `index.html`. A public health endpoint (used by the uptime check in R-41). Fonts, icons and images are served by the platform; no third-party script.
+**Builds.** *Amended by `DEC-199` (ADR 0010):* a Google Cloud project for staging, described in Terraform (`infra/gcp`): Cloud Run service and Cloud SQL for PostgreSQL 18 in Singapore, secrets in Secret Manager, Cloud Scheduler calling the job endpoints with an OIDC token, deployment from GitHub Actions after CI passes through Workload Identity Federation, HTTPS on the `*.run.app` address. Security headers: content security policy (own origin plus the map-tile host), HSTS, frame protection, `X-Content-Type-Options: nosniff`. Server-side input validation and one error format. Demonstrator mode as one configuration value read through one shared component (ADR 0002). While the mode is on: `X-Robots-Tag: noindex` on every response and the demonstrator label in the Open Graph tags of `index.html`. A public health endpoint (used by the uptime check in R-41). Fonts, icons and images are served by the platform; no third-party script.
 
-**Set-up checks.** Singapore region available on a Hobby account (ADR 0007, not verified). Before the first migration: `SELECT collname FROM pg_collation WHERE collname = 'vi-x-icu';` — if missing, use the Java sort-key fallback of ADR 0004 and record it. How long Railway keeps service logs: server logs must be deleted after 30 days (NFR-012, ADR 0007, not verified); record the result and the action if longer. Spending alert at 16 USD and hard limit at 20 USD a month (ADR 0007). Per-pull-request environments off (NFR-036).
+**Set-up checks.** *Amended by `DEC-199`:* the checks of ADR 0010 "Confirmation", listed in `infra/gcp/README.md`: the `vi-x-icu` collation on Cloud SQL (if missing, use the Java sort-key fallback of ADR 0004 and record it); a job call refused without its token and accepted with it; the cold start measured; budget alert at 16 USD and the Cloud Run spend cap set (NFR-040).
 
 **Notes.** The demonstrator-mode switch is built here; FR-ACC-038 (the complete set of demonstrator mechanisms) is closed in R-37. NFR-009 and NFR-025 are cross-cutting (§2.3).
 

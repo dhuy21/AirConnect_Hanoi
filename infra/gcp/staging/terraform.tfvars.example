@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (ignored by git) and fill in.
+project_id       = "your-staging-project-id"
+database_enabled = true
+alert_email      = "team-address@example.org"
