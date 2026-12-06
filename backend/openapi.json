@@ -7,7 +7,190 @@
   "servers" : [ {
     "url" : "/"
   } ],
+  "tags" : [ {
+    "description" : "R-05 — registration and email verification (UF-07)",
+    "name" : "registration"
+  } ],
   "paths" : {
+    "/api/email-verifications" : {
+      "post" : {
+        "operationId" : "verifyEmail",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "The account is active"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "LINK_INVALID"
+          }
+        },
+        "tags" : [ "registration" ]
+      }
+    },
+    "/api/email-verifications/resend" : {
+      "post" : {
+        "operationId" : "resendEmailVerification",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmailRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NeutralAnswer"
+                }
+              }
+            },
+            "description" : "Accepted, whatever the state of the address (A-7)"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Too many requests from this network address"
+          }
+        },
+        "tags" : [ "registration" ]
+      }
+    },
+    "/api/registrations" : {
+      "post" : {
+        "operationId" : "register",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegistrationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NeutralAnswer"
+                }
+              }
+            },
+            "description" : "Accepted, whatever the state of the address (A-7)"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "DEMONSTRATOR_FORMS_LIMITED"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Too many requests from this network address"
+          }
+        },
+        "tags" : [ "registration" ]
+      }
+    },
+    "/api/registrations/settings" : {
+      "get" : {
+        "operationId" : "getRegistrationSettings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RegistrationSettings"
+                }
+              }
+            },
+            "description" : "Settings"
+          }
+        },
+        "tags" : [ "registration" ]
+      }
+    },
     "/api/version" : {
       "get" : {
         "operationId" : "version",
@@ -29,6 +212,133 @@
   },
   "components" : {
     "schemas" : {
+      "EmailRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ]
+      },
+      "FieldError" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "enum" : [ "VALIDATION_FAILED", "EMAIL_INVALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_COMMON", "LENGTH_OUT_OF_RANGE", "PRIVACY_NOTICE_NOT_ACCEPTED", "PRIVACY_NOTICE_OUTDATED", "UNDER_16", "LINK_INVALID", "DEMONSTRATOR_FORMS_LIMITED", "TOO_MANY_REQUESTS", "INVALID_CREDENTIALS", "EMAIL_NOT_VERIFIED", "ACCOUNT_SUSPENDED", "ACCOUNT_LOCKED", "NOT_SIGNED_IN", "REFRESH_INVALID", "CURRENT_PASSWORD_WRONG", "EMAIL_IN_USE", "LAST_ADMINISTRATOR", "NOT_FOUND", "FORBIDDEN" ]
+          },
+          "field" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "field" ]
+      },
+      "NeutralAnswer" : {
+        "type" : "object",
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "message" ]
+      },
+      "Problem" : {
+        "type" : "object",
+        "description" : "RFC 9457 Problem Details (convention A-5).",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "enum" : [ "VALIDATION_FAILED", "EMAIL_INVALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_COMMON", "LENGTH_OUT_OF_RANGE", "PRIVACY_NOTICE_NOT_ACCEPTED", "PRIVACY_NOTICE_OUTDATED", "UNDER_16", "LINK_INVALID", "DEMONSTRATOR_FORMS_LIMITED", "TOO_MANY_REQUESTS", "INVALID_CREDENTIALS", "EMAIL_NOT_VERIFIED", "ACCOUNT_SUSPENDED", "ACCOUNT_LOCKED", "NOT_SIGNED_IN", "REFRESH_INVALID", "CURRENT_PASSWORD_WRONG", "EMAIL_IN_USE", "LAST_ADMINISTRATOR", "NOT_FOUND", "FORBIDDEN" ]
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FieldError"
+            }
+          },
+          "lockedUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "suspensionReason" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "status", "title", "type" ]
+      },
+      "RegistrationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "dateOfBirth" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string"
+          },
+          "privacyNoticeAccepted" : {
+            "type" : "boolean"
+          },
+          "privacyNoticeVersion" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "dateOfBirth", "displayName", "email", "password", "privacyNoticeAccepted", "privacyNoticeVersion" ]
+      },
+      "RegistrationSettings" : {
+        "type" : "object",
+        "properties" : {
+          "displayNameMaxLength" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimumAge" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "passwordMaxLength" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "passwordMinLength" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "privacyNoticeVersion" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayNameMaxLength", "minimumAge", "passwordMaxLength", "passwordMinLength", "privacyNoticeVersion" ]
+      },
+      "TokenRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ]
+      },
       "VersionResponse" : {
         "type" : "object",
         "properties" : {

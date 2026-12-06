@@ -12,7 +12,9 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 /**
  * Security headers and HTTPS rules (NFR-025). Every request is allowed until
  * sign-in is built (roadmap R-06); the content security policy is written by
- * {@link ResponseHeadersFilter} because it carries a per-request nonce.
+ * {@link ResponseHeadersFilter} because it carries a per-request nonce. Requests
+ * that change data carry the {@code X-XSRF-TOKEN} header copied by Angular from
+ * the {@code XSRF-TOKEN} cookie (ADR 0009, convention A-4).
  */
 @Configuration
 public class SecurityConfig {
@@ -21,6 +23,7 @@ public class SecurityConfig {
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.authorizeHttpRequests((requests) -> requests.anyRequest().permitAll())
 			.sessionManagement((session) -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.csrf((csrf) -> csrf.spa())
 			.headers((headers) -> headers
 				.cacheControl((cache) -> cache.disable()) // set per path by SpaWebConfig
 				.frameOptions((frame) -> frame.deny())
