@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Draft | 0.2 (batch 1 approved) | Product owner | 2026-12-06 |
+| Draft | 0.4 (batches 1 and 2 approved) | Product owner | 2026-12-06 |
 
 Item **D-4** of the design phase (`DEC-195`): the HTTP API of phase P1, written
 **before** its code. The machine-readable contract is
@@ -17,7 +17,7 @@ It follows the [user flows](../product/user-flows.md), the
 | Batch | Content | State |
 |---|---|---|
 | **1** | Conventions; R-05 registration and email verification | **Approved** (2026-12-06) |
-| 2 | R-06 sign-in, sessions, password reset | To write |
+| **2** | R-06 sign-in, sessions, password reset | **Approved** (2026-12-06) |
 | 3 | R-07 My account, email settings, unsubscribe, notifications | To write |
 | 4 | R-08 staff roles, account administration, audit log, test accounts | To write |
 
@@ -120,3 +120,72 @@ Approved by the product owner on 2026-12-06.
 | P-A2 | Over the resend limit, the API still answers `202` and sends nothing; it never answers `429` for an address. | A `429` would reveal that the address has an unverified account (A-7). A general limit per network address still answers `429`. |
 | P-A3 | A small settings endpoint gives the form the privacy-notice version and the limits, instead of writing them twice. | One source for the notice version recorded in consents (NFR-006). |
 | P-A4 | Conventions A-1 to A-11 and the error format of §2 apply to every endpoint of every phase. | One style for the whole API. |
+
+---
+
+## 5. R-06 — Sign-in, sessions, password reset (UF-08)
+
+The refresh cookie `__Secure-REFRESH` is sent only to paths under `/api/auth`
+(ADR 0009), so the session endpoints live there (P-A5).
+
+| Endpoint | Purpose | Answers | Rows |
+|---|---|---|---|
+| `GET /api/auth/csrf` | Sets the `XSRF-TOKEN` cookie before the first form is sent (P-A8) | `204` | NFR-025, ADR 0009 |
+| `POST /api/auth/session` | Sign in: sets `__Host-ACCESS` and `__Secure-REFRESH` | `200` session info; `400`; `401` `INVALID_CREDENTIALS`; `403` (see below); `429` per network address | FR-ACC-012, NFR-018, NFR-021 |
+| `GET /api/auth/session` | Who is signed in (read by Angular at start) | `200` session info; `401` `NOT_SIGNED_IN` | NFR-018, NFR-019 |
+| `POST /api/auth/session/refresh` | New access token from the refresh token (rotation, reuse detection, 10-second grace) | `200` session info, new cookies; `401` `REFRESH_INVALID` (cookies cleared) | NFR-018, ADR 0009 |
+| `DELETE /api/auth/session` | Sign out: revokes the token family, clears both cookies | `204` | FR-ACC-013 |
+| `POST /api/password-resets` | Ask for a reset link | Always `202` neutral; 3 an hour per address, silently (as P-A2) | FR-ACC-014, NFR-020, NFR-021 |
+| `POST /api/password-resets/confirm` | Set a new password with the link's token | `204`; `400` `LINK_INVALID` or password codes | FR-ACC-014, NFR-017, NFR-019 |
+
+**Sign-in** body `{ "email": "…", "password": "…", "rememberMe": true }`.
+Session info (also returned by refresh and by `GET`):
+
+```json
+{
+  "accountId": "0193a5b2-…",
+  "displayName": "Nguyễn Thị Lan",
+  "roles": ["moderator"],
+  "representedSchoolId": null,
+  "isTestAccount": false,
+  "accessExpiresAt": "2026-12-06T08:45:00Z",
+  "unreadNotifications": 3
+}
+```
+
+The roles are for showing the right navigation only; every permission is
+checked again on the server (NFR-019).
+
+**What a failed sign-in reveals** (P-A6): an unknown address and a wrong
+password give the same `401` `INVALID_CREDENTIALS`, and the failure is counted
+for the account if there is one. Only **after a correct password** does the
+answer say why the person cannot enter:
+
+| Situation (correct password) | Answer |
+|---|---|
+| Email not verified | `403` `EMAIL_NOT_VERIFIED` — the screen offers "Send a new link" (UF-08 E3) |
+| Account suspended | `403` `ACCOUNT_SUSPENDED`, with the reason (`DEC-185` (4)) |
+| Temporarily locked (10 failures, 15 minutes) | `403` `ACCOUNT_LOCKED`, with `lockedUntil` |
+| Demonstrator mode, not a test account | `403` `DEMONSTRATOR_FORMS_LIMITED` |
+
+While an account is locked, a wrong password still gets `401`
+`INVALID_CREDENTIALS`, so nothing is learned about the account.
+
+**Password reset confirm** body `{ "token": "…", "newPassword": "…" }`: sets the
+password, ends every session of the account (token version and refresh
+families), lifts a temporary lock, sends the "password changed" email, and does
+not sign the person in (UF-08 A1, `DEC-183`).
+
+---
+
+## 6. Decisions of batch 2
+
+Approved by the product owner on 2026-12-06.
+
+| # | Decision | Reason |
+|---|---|---|
+| P-A5 | Session endpoints under `/api/auth/session` (sign in `POST`, sign out `DELETE`, refresh `POST …/refresh`). | The refresh cookie only reaches `/api/auth` (ADR 0009). |
+| P-A6 | The reason a person cannot enter (unverified, suspended, locked, demonstrator) is given **only after a correct password**; otherwise always `INVALID_CREDENTIALS`. | Nobody learns whether an address has an account by trying it (`DEC-183` (5)). |
+| P-A7 | Sign-in, refresh and `GET /api/auth/session` return the same session info, including the roles and the number of unread notifications for the bell. | One call at start shows the right header (wireframe shell, FR-NOTIF-045). |
+| P-A8 | `GET /api/auth/csrf` sets the CSRF cookie before the first form. | Registration and sign-in are the first requests that change data. |
+
