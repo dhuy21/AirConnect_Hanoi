@@ -1,13 +1,14 @@
 openapi: 3.1.0
 info:
   title: AirConnect Hanoi API — phase P1
-  version: 0.3.0
+  version: 1.0.0
   summary: Contract of phase P1, written before its code (D-4, DEC-195).
   description: |
     Conventions and review notes: docs/api/README.md.
     Batch 1 — R-05 registration and email verification.
     Batch 2 — R-06 sign-in, sessions and password reset.
     Batch 3 — R-07 My account, notifications, email settings and unsubscribe.
+    Batch 4 — R-08 staff roles, account administration, audit log, test accounts.
 servers:
   - url: /
 tags:
@@ -19,6 +20,8 @@ tags:
     description: R-07 — My account, notifications, email settings (UF-09, UF-10)
   - name: unsubscribe
     description: R-07 — unsubscribe without signing in (FR-NOTIF-005)
+  - name: admin
+    description: R-08 — account administration and audit log, administrators only (UF-30)
 
 paths:
   /api/registrations/settings:
@@ -405,8 +408,195 @@ paths:
         '200': { description: The email group switched off }
         '400': { $ref: '#/components/responses/Invalid' }
 
+  /api/me/roles/{role}:
+    delete:
+      tags: [me]
+      operationId: giveUpMyRole
+      summary: Give up one's own staff role (FR-ACC-033)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/Role'
+      responses:
+        '204': { description: Role given up }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/admin/accounts:
+    get:
+      tags: [admin]
+      operationId: searchAccounts
+      summary: Search accounts by part of the email, at least 3 characters (P-A12, FR-ADM-022)
+      parameters:
+        - name: email
+          in: query
+          required: true
+          schema: { type: string, minLength: 3, maxLength: 254 }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: A page of accounts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountSummaryPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/accounts/{id}:
+    get:
+      tags: [admin]
+      operationId: getAccount
+      summary: One account; never the age-confirmation and consent records (P-A13)
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/accounts/{id}/roles/{role}:
+    put:
+      tags: [admin]
+      operationId: grantRole
+      summary: Grant a staff role (FR-ACC-017); the person is notified
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Role'
+      responses:
+        '204': { description: Granted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [admin]
+      operationId: removeRole
+      summary: Remove a staff role; sessions refused at once (NFR-019)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Role'
+      responses:
+        '204': { description: Removed }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/admin/accounts/{id}/suspension:
+    post:
+      tags: [admin]
+      operationId: suspendAccount
+      summary: Suspend with a reason (FR-ACC-030, FR-ADM-023)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SuspensionRequest' }
+      responses:
+        '204': { description: Suspended }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [admin]
+      operationId: reinstateAccount
+      summary: Reinstate a suspended account (FR-ACC-035)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '204': { description: Reinstated }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/accounts/{id}/deletion:
+    post:
+      tags: [admin]
+      operationId: deleteAccount
+      summary: Delete an account with a reason category (FR-ACC-030, FR-ADM-023)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminDeletionRequest' }
+      responses:
+        '204': { description: Deleted }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/admin/test-accounts:
+    post:
+      tags: [admin]
+      operationId: createTestAccount
+      summary: Create a labelled test account; it receives a "set your password" link (P-A14)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TestAccountRequest' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountDetail' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/admin/audit-log:
+    get:
+      tags: [admin]
+      operationId: readAuditLog
+      summary: Read the audit log, newest first (FR-ADM-040, FR-ADM-041)
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: actorRole, in: query, schema: { type: string, enum: [editor, moderator, operator, administrator] } }
+        - { name: action, in: query, schema: { type: string } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: A page of entries
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditEntryPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   parameters:
+    AccountId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Role:
+      name: role
+      in: path
+      required: true
+      schema: { type: string, enum: [editor, moderator, operator, administrator] }
     Page:
       name: page
       in: query
@@ -693,6 +883,86 @@ components:
       properties:
         emailGroup: { type: string, enum: [review, help, report, staff, alert] }
 
+    AccountSummary:
+      type: object
+      required: [accountId, displayName, roles, state, createdAt, isTestAccount]
+      properties:
+        accountId: { type: string, format: uuid }
+        displayName: { type: string }
+        roles:
+          type: array
+          items: { type: string, enum: [editor, moderator, operator, administrator] }
+        state: { type: string, enum: [unverified, active, suspended] }
+        createdAt: { type: string, format: date-time }
+        lastSignInAt: { type: [string, 'null'], format: date-time }
+        isTestAccount: { type: boolean }
+
+    AccountSummaryPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AccountSummary' }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer }
+
+    AccountDetail:
+      allOf:
+        - $ref: '#/components/schemas/AccountSummary'
+        - type: object
+          properties:
+            email: { type: string, format: email }
+            suspensionReason: { type: [string, 'null'] }
+
+    SuspensionRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+
+    AdminDeletionRequest:
+      type: object
+      additionalProperties: false
+      required: [reasonCategory]
+      properties:
+        reasonCategory: { type: string, enum: [at_request, rule_breach, under_16, other] }
+
+    TestAccountRequest:
+      type: object
+      additionalProperties: false
+      required: [email, displayName]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        displayName: { type: string, minLength: 1, maxLength: 50 }
+
+    AuditEntry:
+      type: object
+      required: [id, actorRef, actorRole, action, itemType, itemRef, occurredAt]
+      properties:
+        id: { type: string, format: uuid }
+        actorRef: { type: string, format: uuid, description: Internal identifier, never a name or email (FR-ADM-042) }
+        actorRole: { type: string, enum: [editor, moderator, operator, administrator] }
+        action: { type: string, description: Action code of the physical schema §5.6 }
+        itemType: { type: string }
+        itemRef: { type: string, format: uuid }
+        relatedRef: { type: [string, 'null'], format: uuid }
+        deletionReason: { type: [string, 'null'], enum: [at_request, rule_breach, under_16, other, null] }
+        occurredAt: { type: string, format: date-time }
+
+    AuditEntryPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AuditEntry' }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer }
+
     ProblemCode:
       type: string
       description: Stable codes; each batch adds its own.
@@ -719,3 +989,4 @@ components:
         - EMAIL_IN_USE
         - LAST_ADMINISTRATOR
         - NOT_FOUND
+        - FORBIDDEN

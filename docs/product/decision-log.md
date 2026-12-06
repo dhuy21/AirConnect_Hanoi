@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.16 | Product owner | 2026-12-06 |
+| Approved | 2.17 | Product owner | 2026-12-06 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -2082,6 +2082,7 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) The school list is sorted A→Z; distance sorting exists only once "locate me" (FR-MAP-014) is built, since no place search is used (CON-005); FR-MAP-011 amended (PC-03). (2) In demonstrator mode, registration accepts only addresses on the team's allow-list, and an account registered this way is a labelled test account; NFR-001 and FR-ACC-036 amended (PC-14). (3) When a user changes their email address, the former address receives an "email address changed" email; FR-NOTIF-011 amended (PC-16). (4) Behaviour fixed for the flows, within existing rows: the home does not refresh by itself and always shows the time of measurement (PC-01); the address of a deactivated school, unpublished article or report, or a notification whose item is gone, shows "This content is no longer available" with a link to the list, without a reason (PC-04, PC-17); a school without a location shows "Location not available", has no nearest station and is listed but not on the map (PC-05); handbook articles are listed newest first (PC-06); after sending a report, a visitor sees that it will be checked before publication, and the publication email links to the report (PC-08); the submitter is not told when a report is unpublished (PC-09); the contact form shows an on-screen confirmation, sends no acknowledgment email, and prefills a signed-in sender's email (PC-10); neither email verification nor password reset signs the person in (PC-11); a person under 16 sees a short refusal and nothing is stored (PC-12); signing in with an unverified account shows "Verify your email" with "Send a new link", within NFR-020 and NFR-021 (PC-13); "My account" is reached from the user menu and shows all the data of the account and its activity, and technical records are requested through the contact form (PC-15); deleting an account needs the password again and a confirmation (PC-16); opening a notification marks it read (PC-17); without a linked school, the alert email cannot be switched on and the setting invites the user to link a school (PC-18). (5) Wording of empty states, validation, rate-limit and sign-in errors is set with the wireframes; sign-in, registration and reset messages never reveal whether an address has an account (PC-02, PC-07).
 - **Rationale:** Points raised while writing user flows batch 1; each decided by the product owner.
 - **Consequences:** Register v2.2 (Changes in 2.2): FR-MAP-011, NFR-001, FR-ACC-036, FR-NOTIF-011. PRD v1.1 (M2 story 3, notifications story 2). User flows batch 1 updated.
+  - *Amended by `DEC-198`: the email change of UF-09 step 4 also requires the current password (API contract P-A9).*
 
 ### DEC-184 — Findings of user flows batch 2 (UF-11 to UF-20)
 - **Date:** 2026-11-28
@@ -2180,6 +2181,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) The test plan (`docs/architecture/test-plan.md`) is approved as version 1.0. Its levels are unit, integration (on PostgreSQL 18), contract, architecture, permissions, accessibility, end-to-end, manual and security; its rules T-1 to T-9 apply to every package. (2) End-to-end tests use Playwright on Chromium, Firefox and WebKit, at 360 px and 1280 px, on every pull request. (3) Every Must row has at least one check. Tests name their rows (`@Covers`, `[ROW-ID]`), and manual checks are recorded in `docs/qa/manual-checks.md`. A script reports the coverage of the rows; CI fails only for rows of packages marked *Done*. (4) Code coverage is reported, not a gate. (5) The product owner checks real devices and in-app browsers by hand with a checklist (NFR-043). (6) Order inside phase D: D-3 came before D-2 while the product owner prepares the designs (Stitch, Figma); the three images of the discarded code are not used, only its logo.
 - **Rationale:** Item D-3 of `DEC-195`; choices of the product owner.
 - **Consequences:** Test plan 1.0; roadmap item D-3 done. Next: D-2 once the designs are received.
+
+### DEC-198 — API contract of phase P1 approved (D-4)
+- **Date:** 2026-12-06
+- **Closes:** — (design phase D, item D-4, `DEC-195`)
+- **Decision:** (1) The API contract of phase P1 is approved as version 1.0. It has two parts: `docs/api/README.md` for review and `docs/api/p1.openapi.yaml` for machines. It covers 33 operations in four batches: R-05 registration, R-06 sign-in and sessions, R-07 My account and notifications, R-08 account administration and audit log. (2) Conventions A-1 to A-11 apply to every endpoint of every phase. These include JSON under `/api`, instants in UTC, cookies with CSRF, Problem Details with stable codes, answers that never reveal whether an address has an account, paging, and tokens sent only in request bodies. The one exception is the RFC 8058 one-click unsubscribe. (3) Proposals P-A1 to P-A15 are decided as written, in particular: passwords of 8 to 128 characters; session endpoints under `/api/auth`; the reason for a refused sign-in given only after a correct password; notification texts written by the backend; administrator-only endpoints under `/api/admin`; a test account sets its own password from an emailed link. (4) The email change of the user flow UF-09 step 4 requires the current password (P-A9). (5) When a package is built, the `openapi.json` generated from the code must match this contract. The contract of each later phase is written one phase ahead.
+- **Rationale:** Item D-4 of `DEC-195`; review batch by batch with the product owner.
+- **Consequences:** API contract 1.0; roadmap item D-4 done. Phase D now waits only for D-2, which needs the product owner's designs. The hosting ADR for Google Cloud Platform comes before P1 is coded.
 
 ---
 

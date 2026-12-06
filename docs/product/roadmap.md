@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.3 | Product owner | 2026-12-06 |
+| Approved | 1.4 | Product owner | 2026-12-06 |
 
 This roadmap says in which order the MVP of the rewrite (Angular and Spring
 Boot, `DEC-170`) is built, in phases and work packages, and how each package is
@@ -347,7 +347,7 @@ approved by the product owner before the next starts.
 | **D-1** Physical database schema — **approved** (`DEC-196`, [schema](../architecture/database-schema.md)) | Tables, columns and types, keys, constraints, indexes and Flyway migration order for the whole domain model; Vietnamese collation and normalised search columns (ADR 0004); files in PostgreSQL (ADR 0005) | Domain model v2.2, roles and permissions, ADR 0004 to 0006 | Every entity and lifecycle of the domain model has its tables and constraints |
 | **D-2** Design system and mockups | Colours (including pollution levels), typography, spacing, components (buttons, fields, cards, tables, alerts, navigation); high-fidelity mockups of Home, School map, School page, Personal dashboard and one form, at 360 px and 1200 px | Approved wireframes v1.0, NFR-041 to NFR-049 | The product owner approves the mockups; the R-03 tokens are replaced by the design system |
 | **D-3** Test plan — **approved** (`DEC-197`, [test plan](../architecture/test-plan.md)) | Test levels (unit, integration, end-to-end, accessibility), what each package must cover, how acceptance is shown and recorded | Definition of Done (§2.5), NFR-039, NFR-041 | Approved by the product owner |
-| **D-4** API contract of P1 | OpenAPI description of the endpoints of R-04 to R-08, written before their code; later phases one phase ahead | PRD, user flows, register rows of P1, ADR 0002, ADR 0009 | Approved by the product owner; the generated `openapi.json` must match it |
+| **D-4** API contract of P1 — **approved** (`DEC-198`, [API contract](../api/README.md)) | OpenAPI description of the endpoints of R-04 to R-08, written before their code; later phases one phase ahead | PRD, user flows, register rows of P1, ADR 0002, ADR 0009 | Approved by the product owner; the generated `openapi.json` must match it |
 
 Risk: the mockups are reviewed by the product owner only, not by outside
 users (`DEC-195`).
