@@ -40,3 +40,8 @@ airconnect:
   version: '@project.version@'
   # Demonstrator mode (FR-ACC-038): one switch, read only through DemonstratorMode.
   demonstrator-mode: ${AIRCONNECT_DEMONSTRATOR_MODE:true}
+  # Scheduled work triggered by Cloud Scheduler with an OIDC token (ADR 0010, ADR 0006).
+  # When the invoker is empty (local development), the job endpoints refuse every call.
+  jobs:
+    audience: ${AIRCONNECT_JOBS_AUDIENCE:}
+    invoker: ${AIRCONNECT_JOBS_INVOKER:}

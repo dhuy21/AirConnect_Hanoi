@@ -25,3 +25,10 @@ frontend/coverage/
 !.vscode/extensions.json
 .DS_Store
 *.log
+
+# Terraform: the state holds the database password; it stays on the owner's machine (DEC-199)
+infra/**/.terraform/
+infra/**/*.tfstate
+infra/**/*.tfstate.*
+infra/**/terraform.tfvars
+infra/**/crash.log
