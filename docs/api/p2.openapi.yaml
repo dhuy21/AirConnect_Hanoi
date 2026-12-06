@@ -1,0 +1,483 @@
+openapi: 3.1.0
+info:
+  title: AirConnect Hanoi API — phase P2
+  version: 0.1.0
+  summary: Contract of phase P2, written before its code (DEC-195, one phase ahead).
+  description: |
+    Conventions, error format and review notes: docs/api/README.md (A-1 to A-11) and docs/api/p2.md.
+    Batch 1 — R-09 wards / communes, managed reference lists, school records, import.
+servers:
+  - url: /
+tags:
+  - name: reference
+    description: R-09 — fixed reference data, public
+  - name: admin-schools
+    description: R-09 — school records, import and managed lists, administrators only (UF-29)
+
+paths:
+  /api/wards-communes:
+    get:
+      tags: [reference]
+      operationId: listWardsCommunes
+      summary: The 126 wards and communes in force since 2025-07-01, in Vietnamese order (FR-SCH-004)
+      responses:
+        '200':
+          description: Wards and communes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WardCommune' }
+
+  /api/admin/reference-lists/{list}:
+    get:
+      tags: [admin-schools]
+      operationId: getReferenceList
+      summary: A managed list, retired items included (FR-ADM-031)
+      parameters:
+        - $ref: '#/components/parameters/ReferenceList'
+      responses:
+        '200':
+          description: The items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ReferenceItem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [admin-schools]
+      operationId: addReferenceItem
+      summary: Add an item to a managed list
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/ReferenceList'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReferenceItemName' }
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceItem' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/admin/reference-lists/{list}/{id}:
+    patch:
+      tags: [admin-schools]
+      operationId: updateReferenceItem
+      summary: Rename, retire or reinstate an item; items are never deleted (FR-ADM-031)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/ReferenceList'
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReferenceItemChange' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceItem' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/admin/schools:
+    get:
+      tags: [admin-schools]
+      operationId: searchSchools
+      summary: School records, by name or code without diacritics, in Vietnamese order (FR-SCH-014)
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 200 } }
+        - { name: wardCommuneId, in: query, schema: { type: string, format: uuid } }
+        - { name: level, in: query, schema: { $ref: '#/components/schemas/SchoolLevel' } }
+        - { name: active, in: query, schema: { type: boolean } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: A page of school records
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SchoolRecordPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [admin-schools]
+      operationId: createSchool
+      summary: Add a school (FR-ADM-027, FR-SCH-001)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SchoolInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SchoolRecord' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/admin/schools/{id}:
+    get:
+      tags: [admin-schools]
+      operationId: getSchool
+      summary: One school record with its source note (FR-SCH-027)
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The school record
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SchoolRecord' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [admin-schools]
+      operationId: updateSchool
+      summary: Edit a school directly, without review (FR-SCH-014)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SchoolInput' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SchoolRecord' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/admin/schools/{id}/deactivation:
+    post:
+      tags: [admin-schools]
+      operationId: deactivateSchool
+      summary: Deactivate a school (FR-SCH-011; effects on later modules come with their packages)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204': { description: Deactivated }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [admin-schools]
+      operationId: reactivateSchool
+      summary: Reactivate a school (FR-SCH-011)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204': { description: Reactivated }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/school-import/template:
+    get:
+      tags: [admin-schools]
+      operationId: getSchoolImportTemplate
+      summary: The spreadsheet template, CSV in UTF-8 with a header row and one example row (P-B1)
+      responses:
+        '200':
+          description: The template
+          content:
+            text/csv:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/school-import/preview:
+    post:
+      tags: [admin-schools]
+      operationId: previewSchoolImport
+      summary: Validate a spreadsheet and show each row as new, duplicate or invalid; nothing is stored (P-B2)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/ImportFile' }
+      responses:
+        '200':
+          description: The preview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportPreview' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/school-import:
+    post:
+      tags: [admin-schools]
+      operationId: importSchools
+      summary: Import the same spreadsheet; any invalid row and nothing is imported; duplicates are skipped (P-B3)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/ImportFile' }
+      responses:
+        '200':
+          description: Imported
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportResult' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ReferenceList:
+      name: list
+      in: path
+      required: true
+      schema: { type: string, enum: [difficulty-categories, pollution-cause-types, forwarded-to-units] }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    XsrfToken:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      description: Copy of the XSRF-TOKEN cookie (ADR 0009, convention A-4).
+      schema: { type: string }
+
+  responses:
+    Invalid:
+      description: Invalid input
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Not signed in (NOT_SIGNED_IN)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Not an administrator (FR-ADM-021)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Not found
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: Conflicting state (NAME_IN_USE, SCHOOL_DUPLICATE)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    WardCommune:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, description: Vietnamese form (FR-SCH-005) }
+
+    ReferenceItem:
+      type: object
+      required: [id, name, isRetired]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, maxLength: 100 }
+        isRetired: { type: boolean }
+
+    ReferenceItemName:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+
+    ReferenceItemChange:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        isRetired: { type: boolean }
+
+    SchoolLevel:
+      type: string
+      enum: [primary, lower_secondary, upper_secondary]
+
+    SchoolOwnership:
+      type: string
+      enum: [public, private, international]
+
+    SchoolInput:
+      type: object
+      additionalProperties: false
+      required: [officialName, fullAddress, wardCommuneId, level, ownership, sourceNote]
+      properties:
+        officialName: { type: string, minLength: 1, maxLength: 200 }
+        fullAddress: { type: string, minLength: 1, maxLength: 300 }
+        wardCommuneId: { type: string, format: uuid }
+        level: { $ref: '#/components/schemas/SchoolLevel' }
+        ownership: { $ref: '#/components/schemas/SchoolOwnership' }
+        latitude: { type: [number, 'null'], minimum: 20.5, maximum: 21.4 }
+        longitude: { type: [number, 'null'], minimum: 105.25, maximum: 106.05 }
+        generalEmail: { type: [string, 'null'], format: email, maxLength: 254 }
+        phone: { type: [string, 'null'], maxLength: 30 }
+        schoolCode: { type: [string, 'null'], maxLength: 20 }
+        sourceNote: { type: string, minLength: 1, maxLength: 500 }
+
+    SchoolRecord:
+      type: object
+      required: [id, officialName, fullAddress, wardCommune, level, ownership, sourceNote, isActive]
+      properties:
+        id: { type: string, format: uuid }
+        officialName: { type: string }
+        fullAddress: { type: string }
+        wardCommune: { $ref: '#/components/schemas/WardCommune' }
+        level: { $ref: '#/components/schemas/SchoolLevel' }
+        ownership: { $ref: '#/components/schemas/SchoolOwnership' }
+        latitude: { type: [number, 'null'] }
+        longitude: { type: [number, 'null'] }
+        generalEmail: { type: [string, 'null'] }
+        phone: { type: [string, 'null'] }
+        schoolCode: { type: [string, 'null'] }
+        sourceNote: { type: string }
+        isActive: { type: boolean }
+        participatingSince: { type: [string, 'null'], format: date-time }
+
+    SchoolRecordPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/SchoolRecord' }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer }
+
+    ImportFile:
+      type: object
+      required: [file]
+      properties:
+        file: { type: string, format: binary, description: 'CSV in UTF-8, at most 2 MB and 1,000 rows (P-B1)' }
+
+    ImportRow:
+      type: object
+      required: [line, status, errors]
+      properties:
+        line: { type: integer, description: Line number in the file, the header being line 1 }
+        status: { type: string, enum: [new, duplicate, invalid] }
+        officialName: { type: [string, 'null'] }
+        wardCommune: { type: [string, 'null'] }
+        errors:
+          type: array
+          items: { $ref: '#/components/schemas/FieldError' }
+        duplicateOf:
+          type: [string, 'null']
+          format: uuid
+          description: The existing school, or null when the duplicate is an earlier row of the same file
+
+    ImportPreview:
+      type: object
+      required: [newCount, duplicateCount, invalidCount, rows]
+      properties:
+        newCount: { type: integer }
+        duplicateCount: { type: integer }
+        invalidCount: { type: integer }
+        rows:
+          type: array
+          items: { $ref: '#/components/schemas/ImportRow' }
+
+    ImportResult:
+      type: object
+      required: [createdCount, skippedDuplicates]
+      properties:
+        createdCount: { type: integer }
+        skippedDuplicates:
+          type: array
+          items: { $ref: '#/components/schemas/ImportRow' }
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details (convention A-5).
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { $ref: '#/components/schemas/ProblemCode' }
+        detail: { type: string }
+        errors:
+          type: array
+          items: { $ref: '#/components/schemas/FieldError' }
+
+    FieldError:
+      type: object
+      required: [field, code]
+      properties:
+        field: { type: string }
+        code: { $ref: '#/components/schemas/ProblemCode' }
+
+    ProblemCode:
+      type: string
+      description: Codes of P1 (see p1.openapi.yaml) plus those added by P2.
+      enum:
+        - VALIDATION_FAILED
+        - LENGTH_OUT_OF_RANGE
+        - EMAIL_INVALID
+        - NOT_SIGNED_IN
+        - FORBIDDEN
+        - NOT_FOUND
+        - NAME_IN_USE
+        - SCHOOL_DUPLICATE
+        - LOCATION_OUTSIDE_HANOI
+        - WARD_COMMUNE_UNKNOWN
+        - FILE_INVALID
+        - IMPORT_HAS_INVALID_ROWS
