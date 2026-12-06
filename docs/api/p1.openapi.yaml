@@ -1,0 +1,214 @@
+openapi: 3.1.0
+info:
+  title: AirConnect Hanoi API — phase P1
+  version: 0.1.0
+  summary: Contract of phase P1, written before its code (D-4, DEC-195).
+  description: |
+    Conventions and review notes: docs/api/README.md.
+    Batch 1 — R-05 registration and email verification.
+servers:
+  - url: /
+tags:
+  - name: registration
+    description: R-05 — registration and email verification (UF-07)
+
+paths:
+  /api/registrations/settings:
+    get:
+      tags: [registration]
+      operationId: getRegistrationSettings
+      summary: What the registration form needs
+      description: Current privacy-notice version, minimum age and password lengths (P-A3).
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RegistrationSettings' }
+
+  /api/registrations:
+    post:
+      tags: [registration]
+      operationId: register
+      summary: Create an unverified account and send the verification email
+      description: |
+        Rows FR-ACC-003 to FR-ACC-009, NFR-006, NFR-017. The answer is the same `202`
+        when the address already has an account; nothing is sent then (UF-07 E3, DEC-183).
+        The date of birth is checked and never stored (FR-ACC-005).
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegistrationRequest' }
+      responses:
+        '202': { $ref: '#/components/responses/AcceptedNeutral' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /api/email-verifications:
+    post:
+      tags: [registration]
+      operationId: verifyEmail
+      summary: Confirm an email address with the link's token
+      description: Rows FR-ACC-006, NFR-020. Does not sign the person in (UF-07 step 6).
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+      responses:
+        '204': { description: The account is active }
+        '400': { $ref: '#/components/responses/Invalid' }
+
+  /api/email-verifications/resend:
+    post:
+      tags: [registration]
+      operationId: resendEmailVerification
+      summary: Ask for a new verification link
+      description: |
+        Rows NFR-020, NFR-021. Always `202`: over 3 links an hour for the account nothing is sent,
+        and the answer never reveals whether the address has an account (P-A2).
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailRequest' }
+      responses:
+        '202': { $ref: '#/components/responses/AcceptedNeutral' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+components:
+  parameters:
+    XsrfToken:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      description: Copy of the XSRF-TOKEN cookie (ADR 0009, convention A-4).
+      schema: { type: string }
+
+  responses:
+    AcceptedNeutral:
+      description: Accepted. The same answer whatever the state of the address (convention A-7).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/NeutralAnswer' }
+    Invalid:
+      description: Invalid input
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Not allowed, for example DEMONSTRATOR_FORMS_LIMITED (convention A-10)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    TooManyRequests:
+      description: Too many requests from this network address
+      headers:
+        Retry-After:
+          description: Seconds to wait
+          schema: { type: integer }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    RegistrationSettings:
+      type: object
+      required: [privacyNoticeVersion, minimumAge, passwordMinLength, passwordMaxLength, displayNameMaxLength]
+      properties:
+        privacyNoticeVersion: { type: string, maxLength: 100, examples: ['2026-12-draft-1'] }
+        minimumAge: { type: integer, const: 16 }
+        passwordMinLength: { type: integer, const: 8 }
+        passwordMaxLength: { type: integer, const: 128 }
+        displayNameMaxLength: { type: integer, const: 50 }
+
+    RegistrationRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password, displayName, dateOfBirth, privacyNoticeVersion, privacyNoticeAccepted]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: No composition rules; common and breached passwords are refused (NFR-017).
+        displayName: { type: string, minLength: 1, maxLength: 50 }
+        dateOfBirth:
+          type: string
+          format: date
+          description: Checked for 16 or older, never stored (FR-ACC-004, FR-ACC-005).
+        privacyNoticeVersion: { type: string, maxLength: 100 }
+        privacyNoticeAccepted:
+          type: boolean
+          const: true
+          description: Never pre-ticked by the form (NFR-006).
+
+    TokenRequest:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token: { type: string, minLength: 20, maxLength: 200 }
+
+    EmailRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+
+    NeutralAnswer:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          examples: ['If this address can receive it, an email is on its way.']
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details (convention A-5).
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { $ref: '#/components/schemas/ProblemCode' }
+        detail: { type: string }
+        errors:
+          type: array
+          items: { $ref: '#/components/schemas/FieldError' }
+
+    FieldError:
+      type: object
+      required: [field, code]
+      properties:
+        field: { type: string }
+        code: { $ref: '#/components/schemas/ProblemCode' }
+
+    ProblemCode:
+      type: string
+      description: Stable codes; each batch adds its own.
+      enum:
+        - VALIDATION_FAILED
+        - EMAIL_INVALID
+        - PASSWORD_TOO_SHORT
+        - PASSWORD_TOO_LONG
+        - PASSWORD_TOO_COMMON
+        - LENGTH_OUT_OF_RANGE
+        - PRIVACY_NOTICE_NOT_ACCEPTED
+        - PRIVACY_NOTICE_OUTDATED
+        - UNDER_16
+        - LINK_INVALID
+        - DEMONSTRATOR_FORMS_LIMITED
+        - TOO_MANY_REQUESTS
