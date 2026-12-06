@@ -152,7 +152,13 @@ public class Registration {
 	/** Uses the link's token; one refusal for an expired, used or replaced link (NFR-020). */
 	public void verify(String token) {
 		boolean verified = token != null && token.length() >= 20 && token.length() <= 200
-				&& Boolean.TRUE.equals(transaction.execute((status) -> store.verify(LinkTokens.hash(token), clock.instant())));
+				&& Boolean.TRUE.equals(transaction.execute((status) -> {
+					Instant now = clock.instant();
+					return store.useLink(LinkTokens.hash(token), "email_verification", now).map((id) -> {
+						store.activate(id, now);
+						return true;
+					}).orElse(false);
+				}));
 		if (!verified) {
 			throw ApiException.invalid(List.of(new FieldError("token", ProblemCode.LINK_INVALID)));
 		}
@@ -160,7 +166,7 @@ public class Registration {
 
 	private void sendVerificationLink(UUID accountId, String email, Instant now) {
 		String token = LinkTokens.newToken();
-		store.newVerificationLink(accountId, LinkTokens.hash(token), now, LINK_LIFETIME);
+		store.newLink(accountId, "email_verification", LinkTokens.hash(token), now, LINK_LIFETIME);
 		emails.queue(new OutgoingEmail(email, accountId, EmailKind.ACCOUNT_SECURITY, null, "email_verification",
 				"Confirm your email address", """
 						An AirConnect Hanoi account was created with this email address.

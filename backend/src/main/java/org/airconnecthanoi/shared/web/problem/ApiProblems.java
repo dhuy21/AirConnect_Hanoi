@@ -22,7 +22,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class ApiProblems extends ResponseEntityExceptionHandler {
 
-	private static final Map<Integer, ProblemCode> BY_STATUS = Map.of(400, ProblemCode.VALIDATION_FAILED, 403,
+	private static final Map<Integer, ProblemCode> BY_STATUS = Map.of(400, ProblemCode.VALIDATION_FAILED, 401, ProblemCode.NOT_SIGNED_IN, 403,
 			ProblemCode.FORBIDDEN, 404, ProblemCode.NOT_FOUND, 429, ProblemCode.TOO_MANY_REQUESTS);
 
 	@ExceptionHandler(ApiException.class)
@@ -31,6 +31,7 @@ public class ApiProblems extends ResponseEntityExceptionHandler {
 		if (!ex.errors().isEmpty()) {
 			problem.setProperty("errors", ex.errors());
 		}
+		ex.properties().forEach(problem::setProperty);
 		HttpHeaders headers = new HttpHeaders();
 		if (ex.retryAfter() != null) {
 			headers.set(HttpHeaders.RETRY_AFTER, Long.toString(Math.max(1, ex.retryAfter().toSeconds())));

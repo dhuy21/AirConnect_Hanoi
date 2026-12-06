@@ -60,6 +60,9 @@ airconnect:
     invoker: ${AIRCONNECT_JOBS_INVOKER:}
     # Local development only: runs the three cadences in the application itself.
     local-scheduler: ${AIRCONNECT_JOBS_LOCAL_SCHEDULER:false}
+  # Signing secret of the access tokens, at least 256 bits (ADR 0009): the application does not start without it.
+  auth:
+    jwt-secret: ${AIRCONNECT_JWT_SECRET:}
   # Version of the privacy notice accepted at registration (NFR-006); a draft until R-40.
   privacy-notice:
     version: ${AIRCONNECT_PRIVACY_NOTICE_VERSION:2026-12-draft-1}

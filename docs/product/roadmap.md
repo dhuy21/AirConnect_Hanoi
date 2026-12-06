@@ -426,13 +426,15 @@ Milestone: A person registers, receives the email, confirms it and signs in; an 
 | Flows | UF-08 |
 | ADRs | 0004, 0006, 0009 |
 | Register Must rows (5) | FR-ACC-012, FR-ACC-013, FR-ACC-014, NFR-018, NFR-019 |
-| Status | Not started |
+| Status | Backend and the Angular refresh interceptor done (2026-12-06), checked locally; screens wait for D-2 (`DEC-200`) |
 
 **Builds.** Sessions of ADR 0009: 15-minute JWT access token (HMAC-SHA256, secret as environment variable) and an opaque, rotating refresh token stored as a hash with its family; cookies `__Host-ACCESS` and `__Secure-REFRESH` (HttpOnly, Secure, SameSite=Lax); CSRF protection with `XSRF-TOKEN`; lifetimes ("remember me" 30 days from sign-in; without it a browser-session cookie and 24 hours without refresh; staff 12 hours, 2 hours without refresh); reuse detection with the 10-second grace period. Every request checks the token version and reads status and roles from PostgreSQL; permissions checked on the server, denied by default. Angular interceptor sharing one refresh. Sign-out. Password reset: neutral answer, 3 requests per hour per address, 1-hour single-use link, reset ends every session and does not sign in. Temporary lock of 15 minutes after 10 failed sign-ins, with the notice email, lifted by a reset. "Password changed" and "temporary lock" emails. Expired and revoked refresh tokens deleted by a daily job.
 
 **Set-up checks.** Signing secret of at least 256 bits per environment (ADR 0009).
 
 **Notes.** NFR-019 is cross-cutting (§2.3). FR-NOTIF-011 (all account and security emails) is closed in R-13; the retention rules of NFR-012 in R-39.
+
+**Set-up record (2026-12-06).** Decisions of the product owner: limits per network address raised for school networks shared by a class (60 an hour for registration, new links and reset requests; 100 an hour for sign-in); a reset link is sent only to an active account (a temporarily locked one included); the Angular interceptor is built with this package. `role_grant` is created here (staff lifetimes); roles are granted through R-08. The access token also carries its session's refresh family, checked on every request, so that sign-out and a detected reuse end the access token at once (ADR 0009 confirmation "sign-out makes both cookies useless"). Every `/api` path needs a signed-in account unless listed as public (`SecurityConfig`). New secret `AIRCONNECT_JWT_SECRET` (at least 256 bits); the application does not start without it. Until their tables exist, the session info gives `unreadNotifications` 0 (R-07) and `representedSchoolId` null (R-13). The daily clean-up of sessions is the first run recorded in `scheduled_job_run` (job `retention`). Checked locally with Docker Compose: sign-in with "remember me" (cookie attributes), session info, refresh, sign-out refusing both cookies, lock after 10 failures with its email, reset from the emailed link, sign-in with the new password.
 
 **Done when.** The ADR 0009 confirmation tests pass in CI (cookie attributes, CSRF refusal, revocation after password change or suspension, reuse detection and grace period, staff 2-hour and 12-hour limits, 30 days with "remember me", sign-out). On staging: sign in with "remember me", sign out, reset a password from the emailed link; the 11th failed sign-in locks the account for 15 minutes and sends the notice.
 

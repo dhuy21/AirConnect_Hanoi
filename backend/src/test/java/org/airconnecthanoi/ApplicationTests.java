@@ -1,5 +1,6 @@
 package org.airconnecthanoi;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -38,8 +39,10 @@ class ApplicationTests {
 	}
 
 	@Test
-	void unknownApiPathIsNotFound() throws Exception {
-		mvc.perform(get("/api/does-not-exist")).andExpect(status().isNotFound());
+	void unknownApiPathIsNotFoundOnceSignedIn() throws Exception {
+		// Without an account every /api path is refused first: denied by default (NFR-019, R-06).
+		mvc.perform(get("/api/does-not-exist")).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/does-not-exist").with(user("signed-in"))).andExpect(status().isNotFound());
 	}
 
 	@Test

@@ -245,7 +245,7 @@ class RegistrationTest {
 
 	@Test
 	void tooManyRegistrationsFromOneNetworkAddressAreRefused() throws Exception {
-		for (int i = 0; i < 10; i++) {
+		for (int i = 0; i < 60; i++) {
 			mvc.perform(postJson("/api/registrations", "{}", "203.0.113.7")).andExpect(status().isBadRequest());
 		}
 		mvc.perform(postJson("/api/registrations", "{}", "203.0.113.7"))

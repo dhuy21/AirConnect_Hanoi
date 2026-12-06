@@ -1,6 +1,7 @@
 package org.airconnecthanoi.shared.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -54,8 +55,11 @@ class SecurityHeadersTest {
 
 	@Test
 	void apiErrorsUseProblemDetails() throws Exception {
-		mvc.perform(get("/api/does-not-exist"))
+		mvc.perform(get("/api/does-not-exist").with(user("signed-in")))
 			.andExpect(status().isNotFound())
+			.andExpect(content().contentTypeCompatibleWith("application/problem+json"));
+		mvc.perform(get("/api/does-not-exist"))
+			.andExpect(status().isUnauthorized())
 			.andExpect(content().contentTypeCompatibleWith("application/problem+json"));
 	}
 

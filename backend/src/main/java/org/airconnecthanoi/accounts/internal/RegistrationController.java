@@ -25,8 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "registration", description = "R-05 — registration and email verification (UF-07)")
 public class RegistrationController {
 
-	/** Requests per network address and hour, for each endpoint that changes data (product owner, 2026-12-06). */
-	static final int REQUESTS_PER_HOUR = 10;
+	/** Requests per network address and hour; a school network may carry a whole class (product owner, 2026-12-06). */
+	static final int REQUESTS_PER_HOUR = 60;
 
 	static final String NEUTRAL = "If this address can receive it, an email is on its way.";
 

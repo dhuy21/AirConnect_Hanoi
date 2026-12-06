@@ -1,27 +1,51 @@
 package org.airconnecthanoi.shared.web;
 
+import java.io.IOException;
 import java.time.Duration;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
 /**
- * Security headers and HTTPS rules (NFR-025). Every request is allowed until
- * sign-in is built (roadmap R-06); the content security policy is written by
- * {@link ResponseHeadersFilter} because it carries a per-request nonce. Requests
- * that change data carry the {@code X-XSRF-TOKEN} header copied by Angular from
- * the {@code XSRF-TOKEN} cookie (ADR 0009, convention A-4).
+ * Security headers and HTTPS rules (NFR-025), and sessions (ADR 0009): every
+ * {@code /api} endpoint needs a signed-in account unless it is listed as public
+ * here (denied by default, NFR-019); permissions beyond that are checked by each
+ * endpoint. The content security policy is written by {@link ResponseHeadersFilter}
+ * because it carries a per-request nonce. Requests that change data carry the
+ * {@code X-XSRF-TOKEN} header copied by Angular from the {@code XSRF-TOKEN}
+ * cookie (ADR 0009, convention A-4).
  */
 @Configuration
 public class SecurityConfig {
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		http.authorizeHttpRequests((requests) -> requests.anyRequest().permitAll())
+	SecurityFilterChain securityFilterChain(HttpSecurity http, SessionAuthenticator authenticator) throws Exception {
+		http.authorizeHttpRequests((requests) -> requests
+			.requestMatchers(HttpMethod.GET, "/api/version", "/api/openapi", "/api/registrations/settings",
+					"/api/auth/csrf")
+			.permitAll()
+			.requestMatchers(HttpMethod.POST, "/api/registrations", "/api/email-verifications",
+					"/api/email-verifications/resend", "/api/auth/session", "/api/auth/session/refresh",
+					"/api/password-resets", "/api/password-resets/confirm")
+			.permitAll()
+			.requestMatchers(HttpMethod.DELETE, "/api/auth/session")
+			.permitAll()
+			.requestMatchers("/api/**")
+			.authenticated()
+			.anyRequest()
+			.permitAll())
+			.addFilterBefore(new AccessCookieFilter(authenticator), AnonymousAuthenticationFilter.class)
+			.exceptionHandling((handling) -> handling
+				.authenticationEntryPoint((request, response, ex) -> problem(response, 401, "NOT_SIGNED_IN"))
+				.accessDeniedHandler((request, response, ex) -> problem(response, 403, "FORBIDDEN")))
 			.sessionManagement((session) -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.csrf((csrf) -> csrf.spa())
 			.headers((headers) -> headers
@@ -30,5 +54,15 @@ public class SecurityConfig {
 				.httpStrictTransportSecurity((hsts) -> hsts.maxAgeInSeconds(Duration.ofDays(365).toSeconds()))
 				.referrerPolicy((referrer) -> referrer.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)));
 		return http.build();
+	}
+
+	/** Problem Details answer written before Spring MVC is reached (convention A-5). */
+	private static void problem(HttpServletResponse response, int status, String code) throws IOException {
+		response.setStatus(status);
+		response.setContentType("application/problem+json");
+		response.getWriter()
+			.write("{\"type\":\"/problems/" + code.toLowerCase(java.util.Locale.ROOT).replace('_', '-') + "\",\"title\":\""
+					+ (status == 401 ? "Unauthorized" : "Forbidden") + "\",\"status\":" + status + ",\"code\":\""
+					+ code + "\"}");
 	}
 }
