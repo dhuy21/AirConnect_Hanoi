@@ -34,7 +34,8 @@ public class SecurityConfig {
 			.permitAll()
 			.requestMatchers(HttpMethod.POST, "/api/registrations", "/api/email-verifications",
 					"/api/email-verifications/resend", "/api/auth/session", "/api/auth/session/refresh",
-					"/api/password-resets", "/api/password-resets/confirm")
+					"/api/password-resets", "/api/password-resets/confirm", "/api/unsubscribe",
+					"/api/unsubscribe/one-click")
 			.permitAll()
 			.requestMatchers(HttpMethod.DELETE, "/api/auth/session")
 			.permitAll()
@@ -47,7 +48,8 @@ public class SecurityConfig {
 				.authenticationEntryPoint((request, response, ex) -> problem(response, 401, "NOT_SIGNED_IN"))
 				.accessDeniedHandler((request, response, ex) -> problem(response, 403, "FORBIDDEN")))
 			.sessionManagement((session) -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-			.csrf((csrf) -> csrf.spa())
+			// RFC 8058 one-click unsubscribe is posted by mailbox providers, without a CSRF header (P-A11).
+			.csrf((csrf) -> csrf.spa().ignoringRequestMatchers("/api/unsubscribe/one-click"))
 			.headers((headers) -> headers
 				.cacheControl((cache) -> cache.disable()) // set per path by SpaWebConfig
 				.frameOptions((frame) -> frame.deny())

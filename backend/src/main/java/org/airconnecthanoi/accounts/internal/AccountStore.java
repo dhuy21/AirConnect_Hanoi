@@ -126,6 +126,79 @@ public class AccountStore {
 			.single();
 	}
 
+	/** A used email link: its account and purpose. */
+	record UsedLink(UUID accountId, String purpose) {
+	}
+
+	/** Uses a valid email-address link (registration or change of address, UF-07, UF-09). */
+	Optional<UsedLink> useAddressLink(String tokenHash, Instant now) {
+		return jdbc.sql("""
+				UPDATE email_link_token SET used_at = :now
+				WHERE token_hash = :hash AND purpose IN ('email_verification', 'email_change_verification')
+				  AND used_at IS NULL AND expires_at > :now
+				RETURNING account_id, purpose""")
+			.param("hash", tokenHash)
+			.param("now", utc(now))
+			.query((rs, row) -> new UsedLink(rs.getObject("account_id", UUID.class), rs.getString("purpose")))
+			.optional();
+	}
+
+	/** Account data shown on "My account" (FR-ACC-034). */
+	record Profile(UUID id, String email, String pendingEmail, String displayName, LocalDate ageConfirmedOn,
+			Instant createdAt, boolean testAccount) {
+	}
+
+	Profile profile(UUID id) {
+		return jdbc.sql("""
+				SELECT id, email, pending_email, display_name, age_confirmed_on, created_at, is_test_account
+				FROM account WHERE id = :id""")
+			.param("id", id)
+			.query((rs, row) -> new Profile(rs.getObject("id", UUID.class), rs.getString("email"),
+					rs.getString("pending_email"), rs.getString("display_name"),
+					rs.getObject("age_confirmed_on", LocalDate.class),
+					rs.getObject("created_at", OffsetDateTime.class).toInstant(), rs.getBoolean("is_test_account")))
+			.single();
+	}
+
+	void rename(UUID id, String displayName, Instant now) {
+		jdbc.sql("UPDATE account SET display_name = :name, updated_at = :now WHERE id = :id")
+			.param("id", id)
+			.param("name", displayName)
+			.param("now", utc(now))
+			.update();
+	}
+
+	void setPendingEmail(UUID id, String email, Instant now) {
+		jdbc.sql("UPDATE account SET pending_email = :email, updated_at = :now WHERE id = :id")
+			.param("id", id)
+			.param("email", email)
+			.param("now", utc(now))
+			.update();
+	}
+
+	/** Replaces the address by the verified pending one; returns the former address. */
+	Optional<String> applyPendingEmail(UUID id, Instant now) {
+		Optional<String> former = jdbc.sql("SELECT email FROM account WHERE id = :id AND pending_email IS NOT NULL")
+			.param("id", id)
+			.query(String.class)
+			.optional();
+		former.ifPresent((email) -> jdbc
+			.sql("UPDATE account SET email = pending_email, pending_email = NULL, updated_at = :now WHERE id = :id")
+			.param("id", id)
+			.param("now", utc(now))
+			.update());
+		return former;
+	}
+
+	int administrators() {
+		return jdbc.sql("SELECT count(*) FROM role_grant WHERE role = 'administrator'").query(Integer.class).single();
+	}
+
+	/** Deletes the account; its settings, tokens, sessions, roles, notifications and pending emails go with it. */
+	void delete(UUID id) {
+		jdbc.sql("DELETE FROM account WHERE id = :id").param("id", id).update();
+	}
+
 	/** Uses a valid link of this purpose: its account, or nothing when it expired, was used or was replaced. */
 	Optional<UUID> useLink(String tokenHash, String purpose, Instant now) {
 		return jdbc.sql("""

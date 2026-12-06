@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 
 import org.airconnecthanoi.notifications.EmailKind;
 import org.airconnecthanoi.notifications.Emails;
+import org.airconnecthanoi.notifications.Notifications;
 import org.airconnecthanoi.notifications.OutgoingEmail;
 import org.airconnecthanoi.shared.web.problem.ApiException;
 import org.airconnecthanoi.shared.web.problem.FieldError;
@@ -39,6 +40,8 @@ class PasswordResets {
 
 	private final Emails emails;
 
+	private final Notifications notifications;
+
 	private final TransactionTemplate transaction;
 
 	private final Clock clock;
@@ -46,13 +49,15 @@ class PasswordResets {
 	private final String resetUrl;
 
 	PasswordResets(AccountStore accounts, SessionStore sessions, PasswordPolicy passwordPolicy,
-			PasswordEncoder passwordEncoder, Emails emails, TransactionTemplate transaction, Clock clock,
+			PasswordEncoder passwordEncoder, Emails emails, Notifications notifications, TransactionTemplate transaction,
+			Clock clock,
 			@Value("${airconnect.public-url}") String publicUrl) {
 		this.accounts = accounts;
 		this.sessions = sessions;
 		this.passwordPolicy = passwordPolicy;
 		this.passwordEncoder = passwordEncoder;
 		this.emails = emails;
+		this.notifications = notifications;
 		this.transaction = transaction;
 		this.clock = clock;
 		// The token follows '#': browsers never send it to a server, so it stays out of every log.
@@ -80,6 +85,7 @@ class PasswordResets {
 
 							The link works once. If you did not ask for it, ignore this email: your password stays the same."""
 						.formatted(resetUrl + token), null));
+			notifications.notify(account.id(), "password_reset", null, null, true);
 		}));
 	}
 
@@ -97,17 +103,23 @@ class PasswordResets {
 					Instant now = clock.instant();
 					return accounts.useLink(LinkTokens.hash(token), PURPOSE, now).flatMap(sessions::byId).map((account) -> {
 						sessions.setPassword(account.id(), passwordEncoder.encode(newPassword), now);
-						emails.queue(new OutgoingEmail(account.email(), account.id(), EmailKind.ACCOUNT_SECURITY, null,
-								"password_changed", "Your password was changed", """
-										The password of your AirConnect Hanoi account was changed, and every session was ended.
-
-										If you did not change it, choose a new password at once and tell the team through the contact form."""
-									, null));
+						passwordChanged(account);
 						return true;
 					}).orElse(false);
 				}));
 		if (!done) {
 			throw ApiException.invalid(List.of(new FieldError("token", ProblemCode.LINK_INVALID)));
 		}
+	}
+
+	/** The "password changed" email and notification, in the caller's transaction (FR-NOTIF-011). */
+	void passwordChanged(SessionStore.Account account) {
+		emails.queue(new OutgoingEmail(account.email(), account.id(), EmailKind.ACCOUNT_SECURITY, null,
+				"password_changed", "Your password was changed", """
+						The password of your AirConnect Hanoi account was changed, and your other sessions were ended.
+
+						If you did not change it, choose a new password at once and tell the team through the contact form.""",
+				null));
+		notifications.notify(account.id(), "password_changed", null, null, true);
 	}
 }

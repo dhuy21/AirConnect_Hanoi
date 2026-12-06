@@ -16,8 +16,8 @@ import org.springframework.stereotype.Repository;
 public class EmailOutbox {
 
 	/** An email claimed for one sending attempt. */
-	public record Claimed(UUID id, String to, String kind, String eventType, String subject, String body,
-			Instant notAfter, int attempts, UUID demonstrationSessionId) {
+	public record Claimed(UUID id, String to, UUID accountId, String kind, String group, String eventType,
+			String subject, String body, Instant notAfter, int attempts, UUID demonstrationSessionId) {
 	}
 
 	private final JdbcClient jdbc;
@@ -54,13 +54,14 @@ public class EmailOutbox {
 				UPDATE email_outbox
 				SET state = 'sending', attempts = attempts + 1, next_attempt_at = :lease, updated_at = :now
 				WHERE id = :id AND next_attempt_at <= :now
-				RETURNING id, recipient_email, email_kind, event_type, subject, body_text, not_after, attempts,
-				  demonstration_session_id""")
+				RETURNING id, recipient_email, recipient_account_id, email_kind, email_group, event_type, subject,
+				  body_text, not_after, attempts, demonstration_session_id""")
 			.param("id", id)
 			.param("now", utc(now))
 			.param("lease", utc(leaseUntil))
 			.query((rs, row) -> new Claimed(rs.getObject("id", UUID.class), rs.getString("recipient_email"),
-					rs.getString("email_kind"), rs.getString("event_type"), rs.getString("subject"),
+					rs.getObject("recipient_account_id", UUID.class), rs.getString("email_kind"),
+					rs.getString("email_group"), rs.getString("event_type"), rs.getString("subject"),
 					rs.getString("body_text"), instant(rs.getObject("not_after", OffsetDateTime.class)),
 					rs.getInt("attempts"), rs.getObject("demonstration_session_id", UUID.class)))
 			.optional();

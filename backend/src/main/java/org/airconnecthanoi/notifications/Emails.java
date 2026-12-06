@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.airconnecthanoi.notifications.internal.EmailDispatcher;
 import org.airconnecthanoi.notifications.internal.EmailOutbox;
+import org.airconnecthanoi.notifications.internal.UnsubscribeLinks;
 import org.airconnecthanoi.shared.DemonstratorMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,15 +42,18 @@ public class Emails {
 
 	private final DemonstratorMode demonstratorMode;
 
+	private final UnsubscribeLinks unsubscribeLinks;
+
 	private final Clock clock;
 
 	private final String contactUrl;
 
-	public Emails(EmailOutbox outbox, EmailDispatcher dispatcher, DemonstratorMode demonstratorMode, Clock clock,
-			@Value("${airconnect.public-url}") String publicUrl) {
+	public Emails(EmailOutbox outbox, EmailDispatcher dispatcher, DemonstratorMode demonstratorMode,
+			UnsubscribeLinks unsubscribeLinks, Clock clock, @Value("${airconnect.public-url}") String publicUrl) {
 		this.outbox = outbox;
 		this.dispatcher = dispatcher;
 		this.demonstratorMode = demonstratorMode;
+		this.unsubscribeLinks = unsubscribeLinks;
 		this.clock = clock;
 		this.contactUrl = publicUrl.replaceAll("/+$", "") + "/contact";
 	}
@@ -59,6 +63,10 @@ public class Emails {
 	public void queue(OutgoingEmail email) {
 		String subject = (demonstratorMode.isOn() ? DEMONSTRATOR_MARK : "") + email.subject();
 		String body = email.body() + "\n\n-- \n" + FOOTER + "\nContact: " + contactUrl + "\n";
+		if (email.kind() != EmailKind.ACCOUNT_SECURITY && email.recipientAccountId() != null && email.group() != null) {
+			// Workflow and alert emails can be switched off from the email itself (FR-NOTIF-005).
+			body += "Stop these emails: " + unsubscribeLinks.pageLink(email.recipientAccountId(), email.group()) + "\n";
+		}
 		UUID id = outbox.add(email, subject, body, clock.instant());
 		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 			@Override

@@ -66,6 +66,9 @@ airconnect:
   # Version of the privacy notice accepted at registration (NFR-006); a draft until R-40.
   privacy-notice:
     version: ${AIRCONNECT_PRIVACY_NOTICE_VERSION:2026-12-draft-1}
+  # Version of the wording shown with the alert-email opt-in, recorded with each consent (FR-NOTIF-006).
+  alert-consent:
+    version: ${AIRCONNECT_ALERT_CONSENT_VERSION:2026-12-draft-1}
   # Address of the platform, used in email links and footers.
   public-url: ${AIRCONNECT_PUBLIC_URL:http://localhost:8080}
   # Email (ADR 0008). The hash key is a secret: the application does not start without it.

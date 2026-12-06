@@ -155,6 +155,17 @@ class SessionStore {
 			.single();
 	}
 
+	/** "Remember me" and the sign-in time of a session, kept when a password change renews it. */
+	record Origin(boolean rememberMe, Instant signedInAt) {
+	}
+
+	Optional<Origin> origin(UUID familyId) {
+		return jdbc.sql("SELECT remember_me, signed_in_at FROM refresh_token WHERE family_id = :family LIMIT 1")
+			.param("family", familyId)
+			.query((rs, row) -> new Origin(rs.getBoolean("remember_me"), instant(rs, "signed_in_at")))
+			.optional();
+	}
+
 	void revokeFamily(UUID familyId) {
 		jdbc.sql("UPDATE refresh_token SET state = 'revoked' WHERE family_id = :family AND state <> 'revoked'")
 			.param("family", familyId)

@@ -149,16 +149,37 @@ public class Registration {
 		}));
 	}
 
-	/** Uses the link's token; one refusal for an expired, used or replaced link (NFR-020). */
+	/**
+	 * Uses the link's token: confirms a new account's address, or a change of
+	 * address (UF-09 step 4); one refusal for an expired, used or replaced link (NFR-020).
+	 */
 	public void verify(String token) {
-		boolean verified = token != null && token.length() >= 20 && token.length() <= 200
-				&& Boolean.TRUE.equals(transaction.execute((status) -> {
+		boolean verified = false;
+		if (token != null && token.length() >= 20 && token.length() <= 200) {
+			try {
+				verified = Boolean.TRUE.equals(transaction.execute((status) -> {
 					Instant now = clock.instant();
-					return store.useLink(LinkTokens.hash(token), "email_verification", now).map((id) -> {
-						store.activate(id, now);
-						return true;
+					return store.useAddressLink(LinkTokens.hash(token), now).map((link) -> {
+						if ("email_verification".equals(link.purpose())) {
+							store.activate(link.accountId(), now);
+							return true;
+						}
+						return store.applyPendingEmail(link.accountId(), now).map((former) -> {
+							emails.queue(new OutgoingEmail(former, null, EmailKind.ACCOUNT_SECURITY, null,
+									"email_changed", "Your email address was changed", """
+											The email address of your AirConnect Hanoi account was changed to a new address.
+
+											If you did not change it, tell the team at once through the contact form.""",
+									null));
+							return true;
+						}).orElse(false);
 					}).orElse(false);
 				}));
+			}
+			catch (DuplicateKeyException ex) {
+				verified = false; // the new address was taken by another account in the meantime
+			}
+		}
 		if (!verified) {
 			throw ApiException.invalid(List.of(new FieldError("token", ProblemCode.LINK_INVALID)));
 		}

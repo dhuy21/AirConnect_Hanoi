@@ -10,6 +10,7 @@ import java.util.UUID;
 
 import org.airconnecthanoi.notifications.EmailKind;
 import org.airconnecthanoi.notifications.Emails;
+import org.airconnecthanoi.notifications.Notifications;
 import org.airconnecthanoi.notifications.OutgoingEmail;
 import org.airconnecthanoi.shared.DemonstratorMode;
 import org.airconnecthanoi.shared.web.SessionAuthenticator;
@@ -60,6 +61,8 @@ class Sessions implements SessionAuthenticator {
 
 	private final Emails emails;
 
+	private final Notifications notifications;
+
 	private final TransactionTemplate transaction;
 
 	private final Clock clock;
@@ -70,13 +73,15 @@ class Sessions implements SessionAuthenticator {
 	private final String timingHash;
 
 	Sessions(SessionStore store, AccessTokens accessTokens, PasswordEncoder passwordEncoder,
-			DemonstratorMode demonstratorMode, Emails emails, TransactionTemplate transaction, Clock clock,
+			DemonstratorMode demonstratorMode, Emails emails, Notifications notifications,
+			TransactionTemplate transaction, Clock clock,
 			@Value("${airconnect.public-url}") String publicUrl) {
 		this.store = store;
 		this.accessTokens = accessTokens;
 		this.passwordEncoder = passwordEncoder;
 		this.demonstratorMode = demonstratorMode;
 		this.emails = emails;
+		this.notifications = notifications;
 		this.transaction = transaction;
 		this.clock = clock;
 		this.passwordResetUrl = publicUrl.replaceAll("/+$", "") + "/password-reset";
@@ -111,6 +116,7 @@ class Sessions implements SessionAuthenticator {
 			transaction.executeWithoutResult((status) -> {
 				if (store.recordFailure(account.id(), LOCK_AFTER, now.plus(LOCK_FOR), now)) {
 					sendLockNotice(account);
+					notifications.notify(account.id(), "temporary_lock", null, null, true);
 				}
 			});
 			throw invalidCredentials();
@@ -162,6 +168,18 @@ class Sessions implements SessionAuthenticator {
 		return info(account, List.copyOf(signedIn.roles().stream().sorted().toList()), signedIn.accessExpiresAt());
 	}
 
+	/**
+	 * After a password change on "My account": every session has ended; the
+	 * browser that made the change gets a new one, with the same "remember me" and
+	 * sign-in time (ADR 0009, UF-09 step 3).
+	 */
+	Issued renew(SignedInAccount signedIn) {
+		Instant now = clock.instant();
+		SessionStore.Account account = store.byId(signedIn.id()).orElseThrow();
+		SessionStore.Origin origin = store.origin(signedIn.sessionId()).orElse(new SessionStore.Origin(false, now));
+		return newPair(account, UUID.randomUUID(), origin.rememberMe(), origin.signedInAt(), now);
+	}
+
 	/** Every request (NFR-019): a valid token of the current version, for an account that may be used. */
 	@Override
 	public Optional<SignedInAccount> authenticate(String accessToken) {
@@ -170,7 +188,7 @@ class Sessions implements SessionAuthenticator {
 				.filter((account) -> account.tokenVersion() == claims.tokenVersion() && usable(account)
 						&& store.familyOpen(claims.familyId()))
 				.map((account) -> new SignedInAccount(account.id(), Set.copyOf(store.roles(account.id())),
-						claims.expiresAt())));
+						claims.familyId(), claims.expiresAt())));
 	}
 
 	private Issued fromCurrentOfFamily(UUID familyId, Instant now) {
@@ -216,10 +234,10 @@ class Sessions implements SessionAuthenticator {
 		return "active".equals(account.state()) && (!demonstratorMode.isOn() || account.testAccount());
 	}
 
-	private static SessionInfo info(SessionStore.Account account, List<String> roles, Instant accessExpiresAt) {
-		// Notifications come with R-07 and school representatives with R-13.
+	private SessionInfo info(SessionStore.Account account, List<String> roles, Instant accessExpiresAt) {
+		// School representatives come with R-13.
 		return new SessionInfo(account.id(), account.displayName(), roles, null, account.testAccount(),
-				accessExpiresAt, 0);
+				accessExpiresAt, notifications.unreadCount(account.id()));
 	}
 
 	private void sendLockNotice(SessionStore.Account account) {
