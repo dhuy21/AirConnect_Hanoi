@@ -374,15 +374,19 @@ Milestone: A person registers, receives the email, confirms it and signs in; an 
 | PRD stories | §4.4 #1, §4.4 #7 |
 | Screens | — |
 | Flows | — |
-| ADRs | 0006, 0007, 0008 |
+| ADRs | 0006, 0008, 0010 |
 | Register Must rows (8) | FR-NOTIF-003, FR-NOTIF-007, FR-NOTIF-008, FR-NOTIF-009, FR-NOTIF-046, NFR-027, NFR-028, NFR-031 |
-| Status | Not started |
+| Status | Backend done (2026-12-06), checked locally; the set-up checks and reading bounces from the provider wait for the hosting phase (`DEC-200`) |
 
 **Builds.** The scheduler base of ADR 0006: Spring scheduled methods in the `Asia/Ho_Chi_Minh` zone, a PostgreSQL lock so one instance runs a job at a time, a job-run record per run, no replay of missed runs. One email component: outbox written in the same transaction as the event; dispatcher every minute with retries at increasing delays; email send log with masked addresses. Three kinds of email (account and security, workflow, alert). English templates; Vietnamese names kept. Sender "AirConnect Hanoi" from a no-reply address on the team's domain. Content rule: kind of event, school or item, link to the platform, no user-written text. In demonstrator mode: "[Demonstrator]" mark and the allow-list (environment variable) — any other address is refused and logged. Blocked-address list stored as a one-way hash. Job reading Scaleway's delivery status every 15 minutes and blocking hard-bounced or spam-reported addresses. `List-Unsubscribe` headers are prepared (links in R-07).
 
-**Set-up checks.** Register the team's .org or .com domain (needed now for sender authentication; it is pointed at production in R-41). Scaleway project in `fr-par`, Essential plan; SMTP and API credentials as environment variables. DNS: SPF and DKIM from Scaleway, DMARC with policy `none`. Check the exact Scaleway API fields that report a hard bounce and a spam complaint, and whether webhooks have left beta (ADR 0008, not verified).
+*Amended by `DEC-199` and `DEC-200`: emails are sent right after their transaction commits and retried by the 5-minute scheduled call (ADR 0008 as amended); bounces are read every hour, built with the provider in the hosting phase; the scheduler base is the job endpoints of R-02, and locally an in-application scheduler runs the same cadences.*
+
+**Set-up checks.** *Done in the hosting phase (`DEC-200`).* Register the team's .org or .com domain (needed now for sender authentication; it is pointed at production in R-41). Scaleway project in `fr-par`, Essential plan; SMTP and API credentials as environment variables. DNS: SPF and DKIM from Scaleway, DMARC with policy `none`. Check the exact Scaleway API fields that report a hard bounce and a spam complaint, and whether webhooks have left beta (ADR 0008, not verified).
 
 **Notes.** FR-NOTIF-003, FR-NOTIF-007 and FR-NOTIF-009 are cross-cutting (§2.3). The emails of each workflow are built in that workflow's package.
+
+**Set-up record (2026-12-06).** Spring Mail (SMTP), ShedLock 7.12.0 (lock table `shedlock`), Mailpit v1.34.1 in tests. Retries after 5 min, 15 min, 1 h and 4 h, then *failed* (5 attempts, product owner 2026-12-06). Address hashes are HMAC-SHA-256 with the secret `AIRCONNECT_EMAIL_ADDRESS_HASH_KEY`; the application does not start without it. Allow-list in `AIRCONNECT_EMAIL_ALLOW_LIST`. Left to later packages: the check of the recipient's email settings and the `List-Unsubscribe` headers (R-07, with the settings and unsubscribe links; the outbox gets its link column then, schema first); `scheduled_job_run` is filled from R-10. Checked locally with Docker Compose: migrations V2 and V3 applied on PostgreSQL 18; an allow-listed email reached Mailpit as "AirConnect Hanoi" with the "[Demonstrator]" mark and footer; an address outside the allow-list was refused and logged masked.
 
 **Done when.** From staging, a test email reaches a team inbox with SPF, DKIM and DMARC passing and "[Demonstrator]" in the subject; an address not on the allow-list is refused and logged; a test bounce puts the address on the blocked list and later sends to it are refused (ADR 0008 confirmation, first three items). A test shows that a job holding the lock is not started twice (ADR 0006).
 

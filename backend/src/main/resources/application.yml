@@ -17,6 +17,16 @@ spring:
   mvc:
     problemdetails:
       enabled: true        # one error format for the API (RFC 9457)
+  # SMTP of the email provider (ADR 0008); locally the Mailpit catcher of docker-compose.yml
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
 
 server:
   port: ${PORT:8080}
@@ -28,6 +38,9 @@ management:
     web:
       exposure:
         include: health
+  health:
+    mail:
+      enabled: false       # an unreachable mail server must not mark the application down
 
 springdoc:
   api-docs:
@@ -45,3 +58,13 @@ airconnect:
   jobs:
     audience: ${AIRCONNECT_JOBS_AUDIENCE:}
     invoker: ${AIRCONNECT_JOBS_INVOKER:}
+    # Local development only: runs the three cadences in the application itself.
+    local-scheduler: ${AIRCONNECT_JOBS_LOCAL_SCHEDULER:false}
+  # Address of the platform, used in email links and footers.
+  public-url: ${AIRCONNECT_PUBLIC_URL:http://localhost:8080}
+  # Email (ADR 0008). The hash key is a secret: the application does not start without it.
+  email:
+    from-address: ${AIRCONNECT_EMAIL_FROM:no-reply@example.org}
+    address-hash-key: ${AIRCONNECT_EMAIL_ADDRESS_HASH_KEY:}
+    # Demonstrator mode: the only addresses that may receive email, comma-separated (NFR-031).
+    allow-list: ${AIRCONNECT_EMAIL_ALLOW_LIST:}
