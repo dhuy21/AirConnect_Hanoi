@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.6 | Product owner | 2026-12-06 |
+| Approved | 1.7 | Product owner | 2026-12-07 |
 
 This roadmap says in which order the MVP of the rewrite (Angular and Spring
 Boot, `DEC-170`) is built, in phases and work packages, and how each package is
@@ -1764,7 +1764,7 @@ Points found while drafting; the product owner accepted each recommendation on
 | Q-04 | Cross-cutting rows besides the NFR examples: NFR-007, NFR-009, NFR-019, NFR-039, NFR-048, NFR-055, FR-ACC-011, FR-ADM-040, FR-NOTIF-002, FR-NOTIF-003, FR-NOTIF-007, FR-NOTIF-009, FR-NOTIF-040. | List confirmed. |
 | Q-05 | The two or three demonstrator wards / communes are not chosen (FR-ADM-028). | Chosen by the owner before P2; the spreadsheet is prepared from public sources with a source note per school (FR-SCH-027). |
 | Q-06 | "Production only at the end of P8" contradicts the Confirmation of ADR 0007; the Confirmation of ADR 0006 expects the fetch job in the skeleton. | Both Confirmation lines are amended with the approval of this roadmap: production checks in R-41, the fetch-job check in R-10. |
-| Q-07 | The VN_AQI bands are "to be specified" (glossary, PRD §8 #4). | The six bands of Decision 1459/QĐ-TCMT are recorded as a decision before P2. |
+| Q-07 | The VN_AQI bands are "to be specified" (glossary, PRD §8 #4). | The six bands of Decision 1459/QĐ-TCMT are recorded as a decision before P2. *Decided by `DEC-201` (Table 1 of the decision, official colours).* |
 | Q-08 | The daily-recommendation rule table (FR-ADM-019) is written nowhere. | The owner writes it (level × situation items → key) as a decision before P4. |
 | Q-09 | Real content is not planned anywhere. | A content track for the owner (§3). |
 | Q-10 | Which retention rules run while demonstrator mode is on (NFR-012 note, `DEC-169`). | Token clean-up, email send logs, alert logs and server logs follow their periods in every mode; content periods only with the mode off (R-39). |

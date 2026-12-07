@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 1.1 | Product owner | 2026-12-06 |
+| Approved | 1.2 | Product owner | 2026-12-07 |
 
 This document turns the logical [domain model](../product/domain-model.md) (v2.2)
 into the tables of the PostgreSQL 18 database (ADR 0004). It is item **D-1** of
@@ -679,7 +679,7 @@ the retention job, until WAQI answers (NFR-014, `DEC-129`).
 | `aq_index` | text | no | `vn_aqi` · `us_aqi` | FR-AQ-004 |
 | `position` | smallint | no | 1 to 6; unique with `aq_index` | `DEC-078` |
 | `label` | text | no | ≤ 50 (for example "Xấu", "Unhealthy") | FR-AQ-004 |
-| `colour` | text | no | `#rrggbb`; chosen in the design system (D-2) | FR-AQ-004, NFR-042 |
+| `colour` | text | no | `#rrggbb`; the official code (Decision 1459 for VN_AQI, US EPA for US AQI); made readable by the design system (`DEC-201`) | FR-AQ-004, NFR-042 |
 | `lower_bound` | integer | no | Position 4 starts at 151, position 6 at 301 | FR-DASH-016, CON-008 |
 | `upper_bound` | integer | yes | Empty only for position 6; greater than `lower_bound` | FR-AQ-004 |
 | `epa_description` | text | yes | Required exactly for US AQI levels; the official EPA text | FR-AQ-026 |
@@ -696,7 +696,7 @@ Approved by the product owner on 2026-12-05.
 | P-20 | A reading is unique per station and time of measurement. | Running the fetch twice cannot duplicate values (ADR 0006); "latest value" stays exact. |
 | P-21 | Parameter values are stored **exactly as the source gives them**. For the interim source (AQICN / WAQI), PM2.5, PM10 and the gases are **sub-indices on the US AQI scale, not concentrations in µg/m³**; the interface must label them as such (for example "PM2.5 index"). | Never convert values (FR-AQ-003); avoid showing an index as if it were a concentration. |
 | P-22 | Station coordinates are not limited to the Hanoi box of P-7. | The nearest station of a school near the city edge may stand just outside it. |
-| P-23 | Pollution levels are loaded by migration: US AQI bands from the US EPA now; the six VN_AQI bands once they are decided from Decision 1459 (roadmap Q-07, before P2); colours from the design system (D-2). | The levels are reference data, never edited in the interface (FR-AQ-004). |
+| P-23 | Pollution levels are loaded by migration: US AQI bands from the US EPA now; the six VN_AQI bands of Decision 1459 (roadmap Q-07, decided by `DEC-201`); colours as the official codes, made readable by the design system (`DEC-201`). | The levels are reference data, never edited in the interface (FR-AQ-004). |
 
 ---
 

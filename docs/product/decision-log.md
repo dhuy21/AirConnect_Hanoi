@@ -2,7 +2,7 @@
 
 | Status | Version | Owner | Last updated |
 |---|---|---|---|
-| Approved | 2.19 | Product owner | 2026-12-06 |
+| Approved | 2.20 | Product owner | 2026-12-07 |
 
 Open issues (`ISS`) and the product decisions (`DEC`) that close them.
 Conventions are in [`README.md`](README.md); source references
@@ -2205,6 +2205,13 @@ as a provisional name ("tạm gọi là").
 - **Decision:** (1) The backend of phase P1 (R-04 to R-08: migrations, services, API, tests) is coded now, from the approved schema (D-1), API contract (D-4) and test plan (D-3), one package at a time. The screens of these packages, and the colours and font of R-03, are built when the designs of D-2 are approved. (2) Hosting is Google Cloud Platform; no further hosting work (set-up, checks, research) is done until the product owner opens that phase. Packages are run and shown locally (Docker image, Mailpit for emails); the set-up checks that need the cloud, a domain or an email provider are done in that phase. The staging infrastructure already merged (R-02, `infra/gcp`) stays in the repository unused. (3) A package whose backend is built shows "Backend done; screens wait for D-2" in the roadmap; it is *Done* when its screens are built and its "Done when" is shown.
 - **Rationale:** The product owner, 2026-12-05 and 2026-12-06: code comes first; the hosting platform is known (GCP) and is not studied further before its phase. The backend depends only on documents already approved.
 - **Consequences:** `DEC-195` (1) and (4) amended; roadmap 1.6 (phase D note, §2.2). Next: R-04 backend.
+
+### DEC-201 — API contract of phase P2 approved; VN_AQI levels (Q-07)
+- **Date:** 2026-12-07
+- **Closes:** — (roadmap Q-07; contract of phase P2, `DEC-195` "one phase ahead")
+- **Decision:** (1) The API contract of phase P2 (`docs/api/p2.md`, `docs/api/p2.openapi.yaml`) is approved as version 1.0: 20 operations for R-09 to R-12, written and approved in three batches, decisions P-B1 to P-B19 as written there — among them a CSV (UTF-8) school import in two calls, preview then import, all or nothing for invalid rows and duplicates skipped; one air-quality value shape decided by the server; every map school returned at once; public levels, map and school page. (2) **Q-07:** the six VN_AQI levels are those of Table 1 of Decision 1459/QĐ-TCMT (12 November 2019, §1.4): 0–50 Tốt, 51–100 Trung bình, 101–150 Kém, 151–200 Xấu, 201–300 Rất xấu, 301–500 Nguy hại, with the RGB codes of the decision (0;228;0, 255;255;0, 255;126;0, 255;0;0, 143;63;151, 126;0;35); the US AQI categories are those of the US EPA. (3) Level colours are the official codes; the design system (D-2) makes them readable (level name always written, dark text on light colours, borders) instead of changing them (P-B19). The table is checked against the official PDF of the Vietnam Environment Administration before R-10 is coded.
+- **Rationale:** `DEC-195`: each phase's contract before its code; Q-07 had to be decided before P2. The levels come from the decision itself.
+- **Consequences:** Schema 1.2 (§6.4 colour rule, P-23); roadmap 1.7 (Q-07 decided). Still needed before P2 is coded: the demonstrator wards / communes and the school spreadsheet (Q-05, product owner); the WAQI notification before R-10 reaches staging (Q-02).
 
 ---
 
