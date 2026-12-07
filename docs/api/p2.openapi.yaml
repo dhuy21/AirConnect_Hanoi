@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AirConnect Hanoi API — phase P2
-  version: 0.1.0
+  version: 1.0.0
   summary: Contract of phase P2, written before its code (DEC-195, one phase ahead).
   description: |
     Conventions, error format and review notes: docs/api/README.md (A-1 to A-11) and docs/api/p2.md.
