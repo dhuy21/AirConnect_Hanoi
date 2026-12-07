@@ -6,6 +6,7 @@ info:
   description: |
     Conventions, error format and review notes: docs/api/README.md (A-1 to A-11) and docs/api/p2.md.
     Batch 1 — R-09 wards / communes, managed reference lists, school records, import.
+    Batch 2 — R-10 monitoring stations, Status page.
 servers:
   - url: /
 tags:
@@ -13,6 +14,8 @@ tags:
     description: R-09 — fixed reference data, public
   - name: admin-schools
     description: R-09 — school records, import and managed lists, administrators only (UF-29)
+  - name: admin-air-quality
+    description: R-10 — monitoring stations and Status page, administrators only (UF-29, UF-30)
 
 paths:
   /api/wards-communes:
@@ -263,6 +266,62 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /api/admin/stations:
+    get:
+      tags: [admin-air-quality]
+      operationId: listStations
+      summary: Monitoring stations from the data source, hidden ones included, with their latest reading (P-B9)
+      responses:
+        '200':
+          description: The stations, by name
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/StationAdmin' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/stations/{id}/hidden:
+    post:
+      tags: [admin-air-quality]
+      operationId: hideStation
+      summary: Hide a faulty station (FR-ADM-032); logged as station_visibility
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204': { description: Hidden }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [admin-air-quality]
+      operationId: showStation
+      summary: Show a hidden station again (FR-ADM-032); logged as station_visibility
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204': { description: Shown }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/status:
+    get:
+      tags: [admin-air-quality]
+      operationId: getStatus
+      summary: The Status page, first version (FR-ADM-048; the alert check comes with R-27)
+      responses:
+        '200':
+          description: The status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatusPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   parameters:
     Id:
@@ -443,6 +502,70 @@ components:
         skippedDuplicates:
           type: array
           items: { $ref: '#/components/schemas/ImportRow' }
+
+    StationType:
+      type: string
+      enum: [reference_station, sensor, community_station]
+
+    StationAdmin:
+      type: object
+      required: [id, name, stationType, latitude, longitude, source, isHidden]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        stationType: { $ref: '#/components/schemas/StationType' }
+        latitude: { type: number }
+        longitude: { type: number }
+        source: { type: string, description: Name of the air-quality source, e.g. AQICN }
+        isHidden: { type: boolean }
+        lastMeasuredAt: { type: [string, 'null'], format: date-time }
+        lastAqi: { type: [integer, 'null'], description: Index of the latest reading, in the source's own index }
+
+    JobRun:
+      type: object
+      required: [startedAt]
+      properties:
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: [string, 'null'], format: date-time }
+        outcome: { type: [string, 'null'], enum: [success, failure, null] }
+
+    StaleStation:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        lastMeasuredAt: { type: [string, 'null'], format: date-time }
+
+    FailedEmail:
+      type: object
+      required: [recipientMasked, eventType, outcome, at]
+      properties:
+        recipientMasked: { type: string, description: 'Partly masked, e.g. ng•••@ex•••.org (DEC-160)' }
+        eventType: { type: string }
+        outcome: { type: string, enum: [failed, hard_bounce, spam_complaint] }
+        at: { type: string, format: date-time }
+
+    StatusPage:
+      type: object
+      required: [stationsReporting, staleStations, emailFailuresLastHour, emailFailureRate24h, failedEmails]
+      properties:
+        lastSuccessfulFetchAt: { type: [string, 'null'], format: date-time }
+        lastFetchRun:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/JobRun'
+        stationsReporting: { type: integer, description: Visible stations with a reading of the last 2 hours }
+        staleStations:
+          type: array
+          description: Visible stations without a reading for more than 2 hours
+          items: { $ref: '#/components/schemas/StaleStation' }
+        emailFailuresLastHour: { type: integer, description: 'NFR-029: frequent at 5' }
+        emailFailureRate24h: { type: number, description: 'Share of failed emails in 24 hours, 0 to 1; NFR-029: frequent above 0.10' }
+        failedEmails:
+          type: array
+          description: Failed emails of the last 24 hours, newest first, at most 50
+          items: { $ref: '#/components/schemas/FailedEmail' }
 
     Problem:
       type: object
