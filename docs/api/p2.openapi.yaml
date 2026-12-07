@@ -7,6 +7,7 @@ info:
     Conventions, error format and review notes: docs/api/README.md (A-1 to A-11) and docs/api/p2.md.
     Batch 1 — R-09 wards / communes, managed reference lists, school records, import.
     Batch 2 — R-10 monitoring stations, Status page.
+    Batch 3 — R-11 air-quality values and nearest station; R-12 school map and school page.
 servers:
   - url: /
 tags:
@@ -16,6 +17,8 @@ tags:
     description: R-09 — school records, import and managed lists, administrators only (UF-29)
   - name: admin-air-quality
     description: R-10 — monitoring stations and Status page, administrators only (UF-29, UF-30)
+  - name: public-schools
+    description: R-11 and R-12 — school map, school page and air-quality values, public (UF-01, UF-02)
 
 paths:
   /api/wards-communes:
@@ -322,6 +325,50 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /api/air-quality/levels:
+    get:
+      tags: [public-schools]
+      operationId: listPollutionLevels
+      summary: The pollution levels of each index, for legends (FR-AQ-004, FR-AQ-009; P-B16)
+      responses:
+        '200':
+          description: The levels, by index then position
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PollutionLevel' }
+
+  /api/schools:
+    get:
+      tags: [public-schools]
+      operationId: listMapSchools
+      summary: The schools shown on the map, in Vietnamese order, searched without diacritics (FR-MAP-001, FR-MAP-011, FR-MAP-013; P-B15)
+      parameters:
+        - { name: q, in: query, description: 'Part of the name, address or ward / commune; diacritics optional', schema: { type: string, maxLength: 200 } }
+        - { name: wardCommuneId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Every school shown, with the number of results
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MapSchoolList' }
+
+  /api/schools/{id}:
+    get:
+      tags: [public-schools]
+      operationId: getSchoolPage
+      summary: The public school page with its nearest station and latest value (FR-MAP-019, FR-MAP-022, FR-SCH-021)
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The school page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SchoolPage' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
 components:
   parameters:
     Id:
@@ -566,6 +613,122 @@ components:
           type: array
           description: Failed emails of the last 24 hours, newest first, at most 50
           items: { $ref: '#/components/schemas/FailedEmail' }
+
+    AqIndex:
+      type: string
+      enum: [vn_aqi, us_aqi]
+
+    PollutionLevel:
+      type: object
+      required: [aqIndex, position, label, colour, lowerBound]
+      properties:
+        aqIndex: { $ref: '#/components/schemas/AqIndex' }
+        position: { type: integer, minimum: 1, maximum: 6 }
+        label: { type: string, description: 'Tốt … Nguy hại (QĐ 1459) or Good … Hazardous (US EPA)' }
+        colour: { type: string, pattern: '^#[0-9a-f]{6}$' }
+        lowerBound: { type: integer }
+        upperBound: { type: [integer, 'null'] }
+
+    HealthText:
+      type: object
+      required: [text, citation, isDraft]
+      properties:
+        text: { type: string }
+        citation: { type: string, description: 'US EPA; or the Ministry of Health advice and CV 5095/SGDĐT' }
+        isDraft: { type: boolean, description: 'Shown as "Draft — not yet reviewed by experts" (FR-AQ-025)' }
+
+    AirQualityValue:
+      type: object
+      description: |
+        The one shape of an air-quality value on every screen (P-B13). The server decides
+        whether it is up to date (2 hours, FR-AQ-020); when it is not, level and healthText are null
+        and the screen shows it greyed with its time. Never converted, combined or interpolated
+        (FR-AQ-003, FR-AQ-005, FR-AQ-017).
+      required: [aqIndex, indexLabel, aqi, measuredAt, isUpToDate, attribution]
+      properties:
+        aqIndex: { $ref: '#/components/schemas/AqIndex' }
+        indexLabel: { type: string, examples: ['US AQI — AQICN'] }
+        aqi: { type: integer, minimum: 0 }
+        level:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/PollutionLevel'
+        measuredAt: { type: string, format: date-time, description: The source's time of measurement (shown in Hanoi time) }
+        averagingPeriod: { type: [string, 'null'] }
+        isUpToDate: { type: boolean }
+        dominantPollutant: { type: [string, 'null'] }
+        pm25: { type: [number, 'null'] }
+        pm10: { type: [number, 'null'] }
+        pollutantsAre:
+          type: string
+          enum: [sub_index, concentration]
+          description: 'AQICN gives sub-indices, shown as "PM2.5 index", never as µg/m³ (schema P-21; P-B14)'
+        attribution: { type: string, description: 'WAQI and the originating agency (FR-AQ-006)' }
+        healthText:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/HealthText'
+
+    NearestStation:
+      type: object
+      required: [stationId, name, stationType, distanceKm, isFar]
+      properties:
+        stationId: { type: string, format: uuid }
+        name: { type: string }
+        stationType: { $ref: '#/components/schemas/StationType' }
+        distanceKm: { type: number, description: Straight-line distance (FR-AQ-016) }
+        isFar: { type: boolean, description: 'More than 10 km: the warning of FR-AQ-015' }
+        latestValue:
+          description: Null when the station has no reading at all ("No recent data", FR-AQ-021)
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/AirQualityValue'
+
+    MapSchool:
+      type: object
+      required: [id, officialName, fullAddress, wardCommune, level, ownership, publicInformationOnly]
+      properties:
+        id: { type: string, format: uuid }
+        officialName: { type: string }
+        fullAddress: { type: string }
+        wardCommune: { $ref: '#/components/schemas/WardCommune' }
+        level: { $ref: '#/components/schemas/SchoolLevel' }
+        ownership: { $ref: '#/components/schemas/SchoolOwnership' }
+        latitude: { type: [number, 'null'], description: A school without a location is in the list but has no marker }
+        longitude: { type: [number, 'null'] }
+        publicInformationOnly:
+          type: boolean
+          description: 'Demonstrator: "Public information only — this school does not report on the platform" (FR-MAP-005)'
+
+    MapSchoolList:
+      type: object
+      required: [items, totalItems]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/MapSchool' }
+        totalItems: { type: integer }
+
+    SchoolPage:
+      type: object
+      required: [id, officialName, fullAddress, wardCommune, level, ownership, publicInformationOnly]
+      properties:
+        id: { type: string, format: uuid }
+        officialName: { type: string }
+        fullAddress: { type: string }
+        wardCommune: { $ref: '#/components/schemas/WardCommune' }
+        level: { $ref: '#/components/schemas/SchoolLevel' }
+        ownership: { $ref: '#/components/schemas/SchoolOwnership' }
+        latitude: { type: [number, 'null'] }
+        longitude: { type: [number, 'null'] }
+        generalEmail: { type: [string, 'null'], description: "The school's own, when it publishes one (FR-SCH-021, FR-SCH-022)" }
+        phone: { type: [string, 'null'] }
+        publicInformationOnly: { type: boolean }
+        nearestStation:
+          description: Null when the school has no location
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/NearestStation'
 
     Problem:
       type: object
