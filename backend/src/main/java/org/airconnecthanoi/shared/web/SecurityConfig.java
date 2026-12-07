@@ -30,7 +30,7 @@ public class SecurityConfig {
 	SecurityFilterChain securityFilterChain(HttpSecurity http, SessionAuthenticator authenticator) throws Exception {
 		http.authorizeHttpRequests((requests) -> requests
 			.requestMatchers(HttpMethod.GET, "/api/version", "/api/openapi", "/api/registrations/settings",
-					"/api/auth/csrf")
+					"/api/auth/csrf", "/api/wards-communes")
 			.permitAll()
 			.requestMatchers(HttpMethod.POST, "/api/registrations", "/api/email-verifications",
 					"/api/email-verifications/resend", "/api/auth/session", "/api/auth/session/refresh",
