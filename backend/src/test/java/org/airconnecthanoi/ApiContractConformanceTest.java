@@ -16,15 +16,16 @@ import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
 /**
- * The API built so far matches the approved contract of phase P1 (D-4,
- * {@code docs/api/p1.openapi.yaml}; test plan §1 "Contract"): for every operation
- * of the contract that the code has, the same path, method, parameters, answer
- * codes, and the same fields and required fields of the request and success bodies.
- * The code has no {@code /api} operation outside a contract.
+ * The API built so far matches the approved contracts (D-4 for P1, DEC-201 for P2:
+ * {@code docs/api/p1.openapi.yaml}, {@code docs/api/p2.openapi.yaml}; test plan §1
+ * "Contract"): for every operation the code has, the same path, method,
+ * parameters, answer codes, and the same fields and required fields of the
+ * request and success bodies. The code has no {@code /api} operation outside a contract.
  */
 class ApiContractConformanceTest {
 
-	private static final Path CONTRACT = Path.of("../docs/api/p1.openapi.yaml");
+	private static final List<Path> CONTRACTS = List.of(Path.of("../docs/api/p1.openapi.yaml"),
+			Path.of("../docs/api/p2.openapi.yaml"));
 
 	private static final Path GENERATED = Path.of("openapi.json");
 
@@ -33,9 +34,11 @@ class ApiContractConformanceTest {
 
 	@Test
 	void implementedOperationsMatchTheContract() throws Exception {
-		Map<String, Object> contract = load(CONTRACT);
+		List<Map<String, Object>> contracts = new ArrayList<>();
+		for (Path path : CONTRACTS) {
+			contracts.add(load(path));
+		}
 		Map<String, Object> generated = load(GENERATED);
-		Map<String, Object> contractPaths = map(contract.get("paths"));
 		List<String> checked = new ArrayList<>();
 
 		for (Map.Entry<String, Object> path : map(generated.get("paths")).entrySet()) {
@@ -44,9 +47,16 @@ class ApiContractConformanceTest {
 				if (OUTSIDE_P1.contains(name)) {
 					continue;
 				}
-				Map<String, Object> expected = contractPaths.containsKey(path.getKey())
-						? map(map(contractPaths.get(path.getKey())).get(operation.getKey())) : null;
-				assertThat(expected).as("%s is not in the approved contract", name).isNotNull();
+				Map<String, Object> contract = null;
+				Map<String, Object> expected = null;
+				for (Map<String, Object> candidate : contracts) {
+					Map<String, Object> paths = map(candidate.get("paths"));
+					if (paths.containsKey(path.getKey()) && map(paths.get(path.getKey())).containsKey(operation.getKey())) {
+						contract = candidate;
+						expected = map(map(paths.get(path.getKey())).get(operation.getKey()));
+					}
+				}
+				assertThat(expected).as("%s is not in an approved contract", name).isNotNull();
 				Map<String, Object> actual = map(operation.getValue());
 
 				assertThat(actual.get("operationId")).as(name + " operationId").isEqualTo(expected.get("operationId"));

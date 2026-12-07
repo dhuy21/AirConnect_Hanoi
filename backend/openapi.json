@@ -8,6 +8,12 @@
     "url" : "/"
   } ],
   "tags" : [ {
+    "description" : "R-09 — fixed reference data, public",
+    "name" : "reference"
+  }, {
+    "description" : "R-09 — school records, import and managed lists, administrators only (UF-29)",
+    "name" : "admin-schools"
+  }, {
     "description" : "R-08 — account administration and audit log, administrators only (UF-30)",
     "name" : "admin"
   }, {
@@ -585,6 +591,861 @@
           }
         },
         "tags" : [ "admin" ]
+      }
+    },
+    "/api/admin/reference-lists/{list}" : {
+      "get" : {
+        "operationId" : "getReferenceList",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "list",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReferenceItem"
+                  }
+                }
+              }
+            },
+            "description" : "The items"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Unknown list"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      },
+      "post" : {
+        "operationId" : "addReferenceItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "list",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReferenceItemName"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferenceItem"
+                }
+              }
+            },
+            "description" : "Added"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Unknown list"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NAME_IN_USE"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      }
+    },
+    "/api/admin/reference-lists/{list}/{id}" : {
+      "patch" : {
+        "operationId" : "updateReferenceItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "list",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReferenceItemChange"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferenceItem"
+                }
+              }
+            },
+            "description" : "Saved"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NAME_IN_USE"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      }
+    },
+    "/api/admin/school-import" : {
+      "post" : {
+        "operationId" : "importSchools",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportResult"
+                }
+              }
+            },
+            "description" : "Imported"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "FILE_INVALID or IMPORT_HAS_INVALID_ROWS"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      }
+    },
+    "/api/admin/school-import/preview" : {
+      "post" : {
+        "operationId" : "previewSchoolImport",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportPreview"
+                }
+              }
+            },
+            "description" : "The preview"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "FILE_INVALID"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      }
+    },
+    "/api/admin/school-import/template" : {
+      "get" : {
+        "operationId" : "getSchoolImportTemplate",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "The template"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      }
+    },
+    "/api/admin/schools" : {
+      "get" : {
+        "operationId" : "searchSchools",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "wardCommuneId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "level",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "active",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolRecordPage"
+                }
+              }
+            },
+            "description" : "A page of school records"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      },
+      "post" : {
+        "operationId" : "createSchool",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolRecord"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "SCHOOL_DUPLICATE"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      }
+    },
+    "/api/admin/schools/{id}" : {
+      "get" : {
+        "operationId" : "getSchool",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolRecord"
+                }
+              }
+            },
+            "description" : "The school record"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      },
+      "put" : {
+        "operationId" : "updateSchool",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SchoolInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SchoolRecord"
+                }
+              }
+            },
+            "description" : "Saved"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Invalid input"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "SCHOOL_DUPLICATE"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      }
+    },
+    "/api/admin/schools/{id}/deactivation" : {
+      "delete" : {
+        "operationId" : "reactivateSchool",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Reactivated"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          }
+        },
+        "tags" : [ "admin-schools" ]
+      },
+      "post" : {
+        "operationId" : "deactivateSchool",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-XSRF-TOKEN",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deactivated"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_SIGNED_IN"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not an administrator"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          }
+        },
+        "tags" : [ "admin-schools" ]
       }
     },
     "/api/admin/test-accounts" : {
@@ -1710,6 +2571,27 @@
         },
         "tags" : [ "version-controller" ]
       }
+    },
+    "/api/wards-communes" : {
+      "get" : {
+        "operationId" : "listWardsCommunes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WardCommune"
+                  }
+                }
+              }
+            },
+            "description" : "Wards and communes"
+          }
+        },
+        "tags" : [ "reference" ]
+      }
     }
   },
   "components" : {
@@ -1964,13 +2846,82 @@
         "properties" : {
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION_FAILED", "EMAIL_INVALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_COMMON", "LENGTH_OUT_OF_RANGE", "PRIVACY_NOTICE_NOT_ACCEPTED", "PRIVACY_NOTICE_OUTDATED", "UNDER_16", "LINK_INVALID", "DEMONSTRATOR_FORMS_LIMITED", "TOO_MANY_REQUESTS", "INVALID_CREDENTIALS", "EMAIL_NOT_VERIFIED", "ACCOUNT_SUSPENDED", "ACCOUNT_LOCKED", "NOT_SIGNED_IN", "REFRESH_INVALID", "CURRENT_PASSWORD_WRONG", "EMAIL_IN_USE", "LAST_ADMINISTRATOR", "NOT_FOUND", "FORBIDDEN" ]
+            "enum" : [ "VALIDATION_FAILED", "EMAIL_INVALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_COMMON", "LENGTH_OUT_OF_RANGE", "PRIVACY_NOTICE_NOT_ACCEPTED", "PRIVACY_NOTICE_OUTDATED", "UNDER_16", "LINK_INVALID", "DEMONSTRATOR_FORMS_LIMITED", "TOO_MANY_REQUESTS", "INVALID_CREDENTIALS", "EMAIL_NOT_VERIFIED", "ACCOUNT_SUSPENDED", "ACCOUNT_LOCKED", "NOT_SIGNED_IN", "REFRESH_INVALID", "CURRENT_PASSWORD_WRONG", "EMAIL_IN_USE", "LAST_ADMINISTRATOR", "NOT_FOUND", "FORBIDDEN", "NAME_IN_USE", "SCHOOL_DUPLICATE", "LOCATION_OUTSIDE_HANOI", "WARD_COMMUNE_UNKNOWN", "FILE_INVALID", "IMPORT_HAS_INVALID_ROWS" ]
           },
           "field" : {
             "type" : "string"
           }
         },
         "required" : [ "code", "field" ]
+      },
+      "ImportPreview" : {
+        "type" : "object",
+        "properties" : {
+          "duplicateCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "invalidCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "newCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "rows" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportRow"
+            }
+          }
+        },
+        "required" : [ "duplicateCount", "invalidCount", "newCount", "rows" ]
+      },
+      "ImportResult" : {
+        "type" : "object",
+        "properties" : {
+          "createdCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "skippedDuplicates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportRow"
+            }
+          }
+        },
+        "required" : [ "createdCount", "skippedDuplicates" ]
+      },
+      "ImportRow" : {
+        "type" : "object",
+        "properties" : {
+          "duplicateOf" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FieldError"
+            }
+          },
+          "line" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "officialName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "wardCommune" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "errors", "line", "status" ]
       },
       "MyAccount" : {
         "type" : "object",
@@ -2116,7 +3067,7 @@
         "properties" : {
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION_FAILED", "EMAIL_INVALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_COMMON", "LENGTH_OUT_OF_RANGE", "PRIVACY_NOTICE_NOT_ACCEPTED", "PRIVACY_NOTICE_OUTDATED", "UNDER_16", "LINK_INVALID", "DEMONSTRATOR_FORMS_LIMITED", "TOO_MANY_REQUESTS", "INVALID_CREDENTIALS", "EMAIL_NOT_VERIFIED", "ACCOUNT_SUSPENDED", "ACCOUNT_LOCKED", "NOT_SIGNED_IN", "REFRESH_INVALID", "CURRENT_PASSWORD_WRONG", "EMAIL_IN_USE", "LAST_ADMINISTRATOR", "NOT_FOUND", "FORBIDDEN" ]
+            "enum" : [ "VALIDATION_FAILED", "EMAIL_INVALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_COMMON", "LENGTH_OUT_OF_RANGE", "PRIVACY_NOTICE_NOT_ACCEPTED", "PRIVACY_NOTICE_OUTDATED", "UNDER_16", "LINK_INVALID", "DEMONSTRATOR_FORMS_LIMITED", "TOO_MANY_REQUESTS", "INVALID_CREDENTIALS", "EMAIL_NOT_VERIFIED", "ACCOUNT_SUSPENDED", "ACCOUNT_LOCKED", "NOT_SIGNED_IN", "REFRESH_INVALID", "CURRENT_PASSWORD_WRONG", "EMAIL_IN_USE", "LAST_ADMINISTRATOR", "NOT_FOUND", "FORBIDDEN", "NAME_IN_USE", "SCHOOL_DUPLICATE", "LOCATION_OUTSIDE_HANOI", "WARD_COMMUNE_UNKNOWN", "FILE_INVALID", "IMPORT_HAS_INVALID_ROWS" ]
           },
           "detail" : {
             "type" : "string"
@@ -2146,6 +3097,42 @@
           }
         },
         "required" : [ "code", "status", "title", "type" ]
+      },
+      "ReferenceItem" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isRetired" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "isRetired", "name" ]
+      },
+      "ReferenceItemChange" : {
+        "type" : "object",
+        "properties" : {
+          "isRetired" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReferenceItemName" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ]
       },
       "RegistrationRequest" : {
         "type" : "object",
@@ -2196,6 +3183,120 @@
           }
         },
         "required" : [ "displayNameMaxLength", "minimumAge", "passwordMaxLength", "passwordMinLength", "privacyNoticeVersion" ]
+      },
+      "SchoolInput" : {
+        "type" : "object",
+        "properties" : {
+          "fullAddress" : {
+            "type" : "string"
+          },
+          "generalEmail" : {
+            "type" : "string"
+          },
+          "latitude" : {
+            "type" : "number"
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "longitude" : {
+            "type" : "number"
+          },
+          "officialName" : {
+            "type" : "string"
+          },
+          "ownership" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "schoolCode" : {
+            "type" : "string"
+          },
+          "sourceNote" : {
+            "type" : "string"
+          },
+          "wardCommuneId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "fullAddress", "level", "officialName", "ownership", "sourceNote", "wardCommuneId" ]
+      },
+      "SchoolRecord" : {
+        "type" : "object",
+        "properties" : {
+          "fullAddress" : {
+            "type" : "string"
+          },
+          "generalEmail" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "latitude" : {
+            "type" : "number"
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "longitude" : {
+            "type" : "number"
+          },
+          "officialName" : {
+            "type" : "string"
+          },
+          "ownership" : {
+            "type" : "string"
+          },
+          "participatingSince" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "schoolCode" : {
+            "type" : "string"
+          },
+          "sourceNote" : {
+            "type" : "string"
+          },
+          "wardCommune" : {
+            "$ref" : "#/components/schemas/WardCommune"
+          }
+        },
+        "required" : [ "fullAddress", "id", "isActive", "level", "officialName", "ownership", "sourceNote", "wardCommune" ]
+      },
+      "SchoolRecordPage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SchoolRecord"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems" ]
       },
       "SchoolRef" : {
         "type" : "object",
@@ -2317,6 +3418,19 @@
             "type" : "string"
           }
         }
+      },
+      "WardCommune" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
       }
     }
   }

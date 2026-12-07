@@ -14,6 +14,10 @@ spring:
   web:
     resources:
       add-mappings: false  # static files are served by SpaWebConfig
+  servlet:
+    multipart:
+      max-file-size: 2MB      # school import (P-B1)
+      max-request-size: 3MB
   mvc:
     problemdetails:
       enabled: true        # one error format for the API (RFC 9457)
